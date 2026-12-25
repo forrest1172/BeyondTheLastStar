@@ -1,0 +1,19 @@
+# Beyond the Last Star
+
+A first-person survival RPG for one to eight explorers. The crew lives aboard a pilotable ship and follows the Origin Signal across a persistent, procedurally generated galaxy.
+
+## An expedition
+
+1. Compare signal leads with fuel, supplies and the condition of the ship. Choose a destination in a seeded solar system.
+2. Pilot while crewmates walk the interior, prepare equipment or respond to ship events. A solo explorer must be able to perform essential jobs in sequence.
+3. Leave artificial gravity for zero-gravity EVA to mine an asteroid, or descend to explore generated terrain under planetary gravity.
+4. Decide how long to stay. A failing ship system, an unexpected transmission or a hostile creature can force a choice between salvage and a safe return.
+5. Craft from recovered materials, repair the ship and interpret evidence. Carry the consequences and the next lead into the following session.
+
+## What belongs to whom
+
+Characters retain individual skills and personal advancement. The crew shares ship improvements, stores, discoveries and evidence about the Origin Signal. Joining an established crew should make its current objective understandable. Rules for taking items between crews remain open.
+
+## Atmosphere
+
+Build dread through isolation and inconsistencies the crew can investigate. For example, a distress call might repeat the crew's own recent conversation. Give players a chance to recognize danger and retreat. Keep the source of the Signal unresolved during early prototypes.

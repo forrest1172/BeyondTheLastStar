@@ -1,0 +1,38 @@
+# Unity-generated state and builds
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild*/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/ExportedObj/
+/Assets/AssetStoreTools*/
+*.apk
+*.aab
+*.unitypackage
+*.log
+sysinfo.txt
+# IDE and OS
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.suo
+*.pidb
+*.pdb
+*.opendb
+*.VC.db
+.DS_Store
+Thumbs.db
+# Local credentials
+.env
+.env.*
+*.keystore
+*.jks
+*.pfx
+*.pem
