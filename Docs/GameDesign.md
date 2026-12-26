@@ -32,6 +32,10 @@ From Phase 3C onward, the responsible console shows equipment errors, warnings a
 
 The planned inventory makes a fabricated seal a carried item. Today it is shared ship state. A crew member should be able to collect it in Processing, pass it to a teammate or install it personally. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
 
+## Power loss aboard the ship
+
+Monitoring on Deck 4 provides local control over lighting, machinery and gravity. The crew can run at reduced output by shedding a load first. Demand above available supply causes a blackout. The battery-backed console retains the restart control and shows a countdown. A twenty-second safety restart prevents a stranded solo player. Hull motion, helm control and the EVA winch remain available. Power loss is a player-triggered drill in this prototype.
+
 ## First survey aboard Kestrel 07
 
 The pilot holds position on asteroid A-01 while a prospector at the right bridge chair watches signal quality and calls out corrections. Losing lock pauses the scan. Regaining it preserves the crew's work. A solo player can stop the ship and switch chairs. Anyone can operate an available station.

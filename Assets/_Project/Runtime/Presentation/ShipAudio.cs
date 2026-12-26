@@ -63,9 +63,10 @@ namespace BeyondTheLastStar.Presentation
         {
             var net = NetworkManager.Singleton;
             bool connected = net && net.IsConnectedClient;
-            if (connected != running)
+            bool powered = connected && vessel.Grid.Machinery;
+            if (powered != running)
             {
-                running = connected;
+                running = powered;
                 if (running) { motor.Play(); fan.Play(); }
                 else { motor.Stop(); fan.Stop(); }
             }

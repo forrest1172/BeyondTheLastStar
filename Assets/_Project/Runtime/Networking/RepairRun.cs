@@ -1,4 +1,5 @@
 using UnityEngine;
+using BeyondTheLastStar.Core.Power;
 using BeyondTheLastStar.Simulation;
 
 namespace BeyondTheLastStar.Networking
@@ -12,12 +13,53 @@ namespace BeyondTheLastStar.Networking
             new(-5.35f,-24.5f), new(5.35f,-24.5f), new(5.35f,-21.5f),
             new(-5.35f,-21.5f), new(-5.35f,-19), new(0,-19), new(0,-3.5f), new(4,-3.5f)
         };
+        private readonly bool power;
+        private int stage, wait;
+        private bool sawEconomy, sawTrip;
+        public RepairRun(bool power = false) => this.power = power;
+
         private int index, alarmTicks;
         private bool requested, passed;
 
         public Vector2 Drive(CrewPlayer player, Vector3 position)
         {
             bool host = player.IsServer;
+            if (power)
+            {
+                var grid = player.Vessel.Grid;
+                if (!requested)
+                {
+                    requested = true;
+                    player.PowerRpc(Switch.Economy, grid.State);
+                }
+                if (index < Route.Length && grid.Tripped && stage == 0 && !host)
+                    Debug.LogError("Power access allowed outside Monitoring");
+                if (grid.Economy && grid.Draw == 55 && grid.Gravity && !grid.Machinery) sawEconomy = true;
+                if (sawEconomy && grid.Tripped && !grid.Lights && !grid.Gravity && !grid.Machinery) sawTrip = true;
+                if (sawTrip && grid.Gravity && grid.Lights && grid.Machinery && !passed)
+                {
+                    passed = true;
+                    Debug.Log($"POWER PASS owner={player.OwnerClientId} restored={grid.Draw}");
+                }
+                if (host || passed) return Vector2.zero;
+                if (index == Route.Length)
+                {
+                    if (++wait < 50) return Vector2.zero;
+                    wait = 0;
+                    if (stage == 0 && grid.Draw == 90) player.PowerRpc(Switch.Machinery, grid.State);
+                    else if (stage == 1 && grid.Draw == 55) player.PowerRpc(Switch.Economy, grid.State);
+                    else if (stage == 2 && sawEconomy) player.PowerRpc(Switch.Machinery, grid.State);
+                    else if (stage == 3 && sawTrip) player.PowerRpc(Switch.Restart, grid.State);
+                    else return Vector2.zero;
+                    stage++;
+                    return Vector2.zero;
+                }
+                var goal = index < Route.Length - 2 ? Route[index] :
+                    index == Route.Length - 2 ? new Vector2(0, 1.9f) : new Vector2(-5, 1.65f);
+                var move = goal - new Vector2(position.x, position.z);
+                if (move.magnitude < .12f) index++;
+                return Vector2.ClampMagnitude(move * 4, 1);
+            }
             if (player.Vessel.Fault)
             {
                 alarmTicks++;

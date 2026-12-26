@@ -70,11 +70,11 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 16 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 18 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
-Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or HUD to D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press F. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
+Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or check the Monitoring console on D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press F. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Drill` with a current FourDeckTest build. The host attempts a remote reset and a client walks to the panel. Both must see the fault persist before it clears. This headless test skips playback. In a listening test, walk together on flat metal and stairs, check remote footfalls for duplicates, and compare the vent near medbay with the drive in Engineering.
 
@@ -101,3 +101,14 @@ In FourDeckTest, finish a scan, bank loose ore and leave the console. As host, p
 Enter the same host seed on the same machine. Choose **Load + local** or **Load + Relay**. Other crew join normally. The regular hosting buttons start fresh without erasing the checkpoint. Verify the ore report, cargo, remaining deposit, cutter heat and repair stage. Flight, crew locations, the regulator drill and the exterior light reset each session.
 
 For a network readback, run the Windows build with `-batchmode -nographics -testClient -testLoaded` against the loaded local host and inspect the first LOADED log entry.
+
+## Phase 3C power drill
+
+In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press F. Click controls on the local console. F or Escape closes it.
+
+1. Switch Machinery off to reduce demand from 90 to 55 kW. Select 60 kW output. The lighting and gravity should stay on. Check that machinery audio stops and the survey station reports isolation.
+2. Switch Machinery on while still at 60 kW. The requested 90 kW trips the breaker. Check the battery display and emergency strips. With a crew, have someone jump just before the trip to check that they keep drifting.
+3. Click Emergency Restart. Repeat and wait twenty seconds for automatic recovery. The timer also runs if you switch gravity off separately. Pilot motion is independent of cabin gravity.
+4. Check the regulator warning at Monitoring and reset it in Gravity. The separate regulator drill does not cause a trip by itself.
+
+Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedding, overload and recovery with two Windows players.

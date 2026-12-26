@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BeyondTheLastStar.Simulation;
+using BeyondTheLastStar.Core.Power;
 using BeyondTheLastStar.Core.Survey;
 using Unity.Netcode;
 using UnityEngine;
@@ -32,6 +33,28 @@ namespace BeyondTheLastStar.Networking
             && (IsServer || VesselFlight.AtSurvey(target));
         public bool Surveying => Vessel && Vessel.Survey.Operator == OwnerClientId;
         private bool consoleOpen;
+        public bool PowerOpen { get; private set; }
+        public string PowerReply { get; private set; }
+
+        public void ClosePower()
+        {
+            PowerOpen = false;
+            Capture(true);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void PowerRpc(Switch control, byte expected)
+        {
+            if (!Vessel || !Vessel.FourDeck) return;
+            bool authorized = Phase == EvaPhase.Cabin && !Piloting && !Surveying && Vessel.NearPower(motor.Position);
+            bool changed = Vessel.Grid.Request(control, expected, authorized);
+            if (changed && !Vessel.Grid.Machinery) Vessel.Survey.StopTools();
+            PowerReplyRpc(changed ? "" : !authorized ? "Access denied. Move closer to the panel." :
+                "Command rejected. Check the current breaker state.");
+        }
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        private void PowerReplyRpc(string message) => PowerReply = message;
         private VesselTraversal traversal;
         private SurveyRun surveyRun;
         private SealRun sealRun;
@@ -97,6 +120,8 @@ namespace BeyondTheLastStar.Networking
                 sealRun = new SealRun();
             if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testDrill") >= 0) repairRun = new RepairRun();
+            if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
+                Array.IndexOf(Environment.GetCommandLineArgs(), "-testPower") >= 0) repairRun = new RepairRun(true);
             if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testEva") >= 0) evaRun = new EvaRun();
             reportMining = Application.isBatchMode && IsOwner && !IsServer &&
@@ -167,6 +192,12 @@ namespace BeyondTheLastStar.Networking
                     Quaternion.Slerp(transform.rotation, rotation, blend));
             }
             if (!view) return;
+            if (PowerOpen)
+            {
+                if (!Vessel.NearPower(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
+                    helm.WasPressedThisFrame()) ClosePower();
+                return;
+            }
             if (consoleOpen != Surveying)
             {
                 consoleOpen = Surveying;
@@ -177,6 +208,14 @@ namespace BeyondTheLastStar.Networking
             if (consoleOpen) return;
             if (Keyboard.current?.escapeKey.isPressed == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
+            if (Vessel && Vessel.NearPower(motor.Position) && helm.WasPressedThisFrame())
+            {
+                PowerOpen = true;
+                PowerReply = "";
+                jump = false;
+                Capture(false);
+                return;
+            }
             if (Vessel && Vessel.FourDeck && (Phase != EvaPhase.Cabin || EvaMotion.Near(motor.Position)))
             {
                 if (helm.WasPressedThisFrame())
@@ -216,13 +255,14 @@ namespace BeyondTheLastStar.Networking
         public void ServiceRpc()
         {
             if (!Vessel || !Vessel.FourDeck || Phase != EvaPhase.Cabin || Piloting || Surveying) return;
-            if (VesselFlight.InReach(motor.Position, VesselFlight.Fabricator)) Vessel.Survey.Fabricate();
+            if (Vessel.Grid.Machinery && VesselFlight.InReach(motor.Position, VesselFlight.Fabricator)) Vessel.Survey.Fabricate();
             else if (VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) Vessel.Survey.Install();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void StationRpc(StationCommand command)
         {
+            if (Vessel && !Vessel.Grid.Machinery && (command == StationCommand.Cut || command == StationCommand.Scan)) return;
             if (!Vessel || !Vessel.Survey.Request(OwnerClientId, command,
                 VesselFlight.AtSurvey(motor.Position), Piloting)) return;
             if (command == StationCommand.Bank && Vessel.FourDeck) Vessel.Survey.CheckPump();
@@ -270,10 +310,10 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
         private void FlightStateRpc(int step, int seed, ulong pilot, bool automatic, double x, double y, double z,
             Quaternion rotation, Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool beacon, Cooling pump)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool beacon, Cooling pump, byte power, float recovery)
         {
             Vessel.Receive(step, seed, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity,
-                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump);
+                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump, power, recovery);
             if (reportMining && Vessel.Survey.Complete)
             {
                 reportMining = false;
@@ -430,7 +470,7 @@ namespace BeyondTheLastStar.Networking
         {
             var delta = motor.Position - previous;
             delta.y = 0;
-            if (Phase != EvaPhase.Cabin || Piloting || Surveying || delta.sqrMagnitude > .25f) { stride = 0; return; }
+            if (!Vessel.Grid.Gravity || Phase != EvaPhase.Cabin || Piloting || Surveying || delta.sqrMagnitude > .25f) { stride = 0; return; }
             if (delta.sqrMagnitude < .000001f || !Physics.Raycast(motor.Position, Vector3.down,
                 out var ground, 1.12f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
             stride += delta.magnitude;
@@ -478,7 +518,8 @@ namespace BeyondTheLastStar.Networking
                     Vessel.Ship.Position.x, Vessel.Ship.Position.y, Vessel.Ship.Position.z, Vessel.Ship.Rotation,
                     Vessel.Velocity, Vessel.Braking, Vessel.Survey.Operator, Vessel.Survey.Armed,
                     Vessel.Survey.Progress, Vessel.Survey.Result, Vessel.Survey.Cargo, Vessel.Survey.Buffer,
-                    Vessel.Survey.Heat, Vessel.Survey.Cutting, Vessel.Survey.Tripped, Vessel.Fault, Vessel.BeaconOnline, Vessel.Survey.Pump);
+                    Vessel.Survey.Heat, Vessel.Survey.Cutting, Vessel.Survey.Tripped, Vessel.Fault, Vessel.BeaconOnline, Vessel.Survey.Pump,
+                    Vessel.Grid.State, Vessel.Grid.Recovery);
             traversal?.Observe(OwnerClientId, motor.Position, Vessel);
             CheckDeck(motor.Position, motor.Velocity);
             CheckMovement(motor.Position);
@@ -508,7 +549,8 @@ namespace BeyondTheLastStar.Networking
                     return;
                 }
                 var facing = Quaternion.Euler(0, input.Yaw, 0);
-                motor.Step(input.Move, input.Sprint, input.Jump, facing, Vector3.down * 18, Time.fixedDeltaTime);
+                motor.Step(input.Move, input.Sprint, input.Jump, facing,
+                    Vessel.Grid.Gravity ? Vector3.down * 18 : Vector3.zero, Time.fixedDeltaTime);
                 transform.SetPositionAndRotation(motor.Position, facing);
                 return;
             }

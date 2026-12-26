@@ -3,6 +3,12 @@
 
 Keep adding rough ideas here. The [roadmap](Roadmap.md) holds milestone checks, [game design](GameDesign.md) describes the player experience, and [architecture](Architecture.md) records engineering decisions.
 
+### Event idea | Alien boarding
+
+An alien boards during an ordinary task and tries to split the crew. Test a single separation before committing to a wider horror loop. Could a false fault call draw one player to Engineering while another loses contact at the bridge? Give both players clues and a way to regroup. How should a solo player recognize the trap?
+
+Keep the layout provisional until the next ship mockup. Repeated room shapes make orientation difficult. Explore distinctive equipment, sightlines, light and sound for each compartment. The core loop is still open.
+
 ### Proposed first playtest
 
 Can two friends finish a mining run, swap jobs and want to go again? Start on Kestrel 07 with one deposit and two stations. One player lines up the ship. The other watches the cutter and calls out when to adjust or stop. The crew chooses whether to bank the ore or risk another cut. A solo player must be able to hold position and use both stations in sequence.

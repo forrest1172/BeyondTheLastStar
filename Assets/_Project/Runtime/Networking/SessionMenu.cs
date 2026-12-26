@@ -24,6 +24,7 @@ namespace BeyondTheLastStar.Networking
         private string seedText;
         private Simulation.VesselFlight vessel;
         private SurveyConsole survey;
+        private PowerConsole power;
         public int Seed => int.TryParse(seedText, out var seed) ? seed : Core.Astronomy.StarSystem.DefaultSeed;
 
         private void OnDisable()
@@ -114,6 +115,7 @@ namespace BeyondTheLastStar.Networking
                 navigation.gameObject.AddComponent<Shadow>();
                 survey = gameObject.AddComponent<SurveyConsole>();
                 survey.Build(canvas.transform, font, vessel);
+                if (vessel.FourDeck) power = new PowerConsole(canvas.transform, font);
             }
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
             Label(panel, "BEYOND THE LAST STAR", 158, 21);
@@ -159,12 +161,13 @@ namespace BeyondTheLastStar.Networking
         {
             var player = connected ? Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject : null;
             var crew = player ? player.GetComponent<CrewPlayer>() : null;
-            surveyOpen = crew && crew.Surveying;
+            power?.Show(crew);
+            surveyOpen = crew && (crew.Surveying || crew.PowerOpen);
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);
             bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
-            bool alert = outside || (playing && crew && vessel && vessel.Fault);
+            bool alert = outside || (playing && crew && vessel && vessel.Fault && Simulation.VesselFlight.AtRegulator(player.transform.position));
             faultHint.gameObject.SetActive(alert);
             if (alert)
             {
@@ -172,10 +175,7 @@ namespace BeyondTheLastStar.Networking
                 faultHint.text = outside ?
                     (vessel.BeaconOnline ? "NAV LIGHT ONLINE" : crew.AtBeacon ? "E    /    Reset navigation light" :
                     $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, Simulation.EvaMotion.Service):F1} m") :
-                    Simulation.VesselFlight.AtRegulator(p) ? "F    /    Reset gravity regulator" :
-                    "REGULATOR FAULT    /    D04   GRAVITY    /    " +
-                    (p.y > -9 ? "Take aft stairs down" : "Starboard   /   Amber panel") +
-                    $"    /    {Vector3.Distance(p, Simulation.VesselFlight.Regulator):F0} m";
+                    "F    /    Reset gravity regulator";
             }
             if (survey) survey.Show(crew, playing);
             if (playing && crew)

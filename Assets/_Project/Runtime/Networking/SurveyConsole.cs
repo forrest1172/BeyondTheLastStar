@@ -113,7 +113,7 @@ namespace BeyondTheLastStar.Networking
             bool showTarget = playing && !open && (pilot || (player && player.transform.position.z > 5));
             marker.gameObject.SetActive(showTarget && vessel.Rock.gameObject.activeSelf);
             cross.gameObject.SetActive(playing && pilot);
-            hud.gameObject.SetActive(playing && !open && (showTarget || survey.Armed || survey.Complete));
+            hud.gameObject.SetActive(playing && !open && (showTarget));
             if (!playing && !open) { locked = warned = tripped = false; return; }
 
             var fix = vessel.Fix;
@@ -125,6 +125,17 @@ namespace BeyondTheLastStar.Networking
                 (signal ? "SCANNING" : "PAUSED") : signal ? "LOCKED" : "STANDBY";
             string guide = vessel.Automatic ? "TAKE HELM" : fix.Guidance;
             string reading = $"A-01    {fix.Range:F0} m    /    {guide}    /    AZ {fix.Azimuth:+0;-0;0}°    EL {fix.Elevation:+0;-0;0}°";
+            if (!vessel.Grid.Machinery)
+            {
+                hud.gameObject.SetActive(false);
+                if (!open) return;
+                state.text = "OFFLINE";
+                state.color = Amber;
+                telemetry.text = "Auxiliary machinery isolated";
+                result.text = "Restore power at D04 Monitoring. Buffered ore is retained.";
+                fill.sizeDelta = new Vector2(0, 8);
+                return;
+            }
             if (survey.Complete)
             {
                 ShowCutter(survey, open, pilot, signal, reading);
@@ -161,7 +172,7 @@ namespace BeyondTheLastStar.Networking
                 _ => ""
             };
             hud.color = color;
-            hud.text = $"{(pilot || service.Length == 0 ? reading : service)}\n{mode}   {s.Heat:F0}% heat    /    {totals}";
+            hud.text = $"{reading}\n{mode}   {s.Heat:F0}% heat    /    {totals}";
             if (!open) return;
             state.color = color;
             state.text = $"{mode}    {s.Heat:F0}% heat";
@@ -212,6 +223,11 @@ namespace BeyondTheLastStar.Networking
             if (!user || !user.Surveying) return;
             command = "";
             var survey = vessel.Survey;
+            if (!vessel.Grid.Machinery && (key == "cut" || key == "scan"))
+            {
+                output.text = "Command rejected. Machinery has no power.";
+                return;
+            }
             switch (key)
             {
                 case "help":

@@ -168,6 +168,20 @@ namespace BeyondTheLastStar.Tests
         }
 
         [Test]
+        public void PowerCutStopsToolsWithoutLosingOrBankingOre()
+        {
+            var s = Ready();
+            s.Request(1, StationCommand.Cut, true, false);
+            s.Step(Fix(), 2, 42);
+            s.StopTools();
+            s.Step(Fix(), 6, 42);
+            Assert.IsFalse(s.Cutting);
+            Assert.AreEqual(2, s.Buffer);
+            Assert.AreEqual(0, s.Cargo);
+            Assert.AreEqual(10, s.Remaining);
+        }
+
+        [Test]
         public void QualityRewardsAlignmentAndStillness()
         {
             Assert.AreEqual(100, Fix().Quality);

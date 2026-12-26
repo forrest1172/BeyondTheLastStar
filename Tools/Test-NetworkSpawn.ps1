@@ -1,13 +1,14 @@
-param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power)
 $ErrorActionPreference = 'Stop'
+if ($Power -and ($Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Power alone' }
 if ($Seal) { $Survey = $true }
 if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
 if ($Survey) { $Vessel = $true }
 if ($Drill -and ($Survey -or $Solo -or $Vessel)) { throw 'Use -Drill alone' }
 if ($Eva -and ($Survey -or $Solo -or $Vessel -or $Drill)) { throw 'Use -Eva alone' }
-$scene = if ($Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+$scene = if ($Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
-$scenario = if ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
+$scenario = if ($Power) { '-testPower' } elseif ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 if ($Seal) { $scenario += ' -testSeal' }
 $checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
@@ -48,6 +49,12 @@ try {
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "EVA PASS observer=$id " | Select-Object -First 1)
                     continue
                 }
+                if ($Power) {
+                    if ($lines -match 'Power access allowed') { throw 'Engineering authority check failed' }
+                    $id = $matchesFound.Count
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "POWER PASS owner=$id restored=90" | Select-Object -First 1)
+                    continue
+                }
                 if ($Drill) {
                     $owner = $matchesFound.Count
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "DRILL PASS owner=$owner " | Select-Object -First 1)
@@ -74,7 +81,7 @@ try {
             }
         }
         if ($Eva -and $matchesFound.Count -eq 3) { $matchesFound.Line; return }
-        if ($Drill -and $matchesFound.Count -eq 2) {
+        if (($Drill -or $Power) -and $matchesFound.Count -eq 2) {
             $matchesFound.Line
             return
         }

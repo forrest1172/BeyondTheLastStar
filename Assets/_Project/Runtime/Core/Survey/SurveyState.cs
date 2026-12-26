@@ -44,6 +44,13 @@ namespace BeyondTheLastStar.Core.Survey
         public int Remaining => Deposit - Cargo - Buffer - Spent;
         public float CoolingRate => Pump == Cooling.Leaking || Pump == Cooling.SealReady ? 5 : 10;
 
+        public void StopTools()
+        {
+            Cutting = false;
+            Armed = false;
+            cutTime = 0;
+        }
+
         public void CheckPump()
         {
             if (Pump == Cooling.Normal && Cargo >= SealCost) Pump = Cooling.Leaking;
