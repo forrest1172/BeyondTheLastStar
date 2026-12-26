@@ -100,6 +100,22 @@ namespace BeyondTheLastStar.Tests
         }
 
         [Test]
+        public void DeckItemCannotBeTakenThroughLockerOrClaimedTwice()
+        {
+            var s = new SurveyState();
+            s.Restore(1, false, 1, Ore.Cobalt, 0, pump: Cooling.SealReady, carrier: 7);
+            Assert.IsFalse(s.Drop(0, UnityEngine.Vector3.zero));
+            Assert.IsTrue(s.Drop(7, UnityEngine.Vector3.one));
+            Assert.IsFalse(s.Stored);
+            Assert.IsFalse(s.Transfer(SurveyState.Vacant, 0));
+            Assert.IsFalse(s.Install(7));
+            Assert.IsTrue(s.Pickup(0));
+            Assert.IsFalse(s.Pickup(7));
+            Assert.IsTrue(s.Install(0));
+            Assert.AreEqual(10, s.Remaining);
+        }
+
+        [Test]
         public void SingleSlotCannotDuplicateOrStealPart()
         {
             var s = new SurveyState();

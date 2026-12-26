@@ -31,7 +31,7 @@ The playable prototype runs through 3D. The order and labels for 3E-3F are propo
 | 2A-2D - Complete | Survey, extraction, four-deck layout, audio, repair drill, tethered EVA and navigation light | A moving crew can mine, repair and recover an EVA player with a late observer. |
 | 3A-3B - Complete | Coolant seal fabrication and host mining checkpoints | Solo and co-op crews can restore cooling. Reload preserves cargo, depleted ore and seal state. |
 | 3C - Complete | Ship power and Engineering HMI | Solo Play Mode verified lights, audio, gravity and manual recovery. Two Windows players confirmed load shedding, overload and restart. |
-| 3D - Complete | Personal inventory and shared storage | Solo and two-player Windows runs verified storage and repair. The remote player handed the seal to the host. Despawn and schema 1 reload return it to Processing. |
+| 3D - Complete | Personal inventory and shared storage | Solo and two-player Windows runs verified storage and repair. The remote player dropped the seal for the host. Despawn and schema 1 reload return it to Processing. |
 | 3E - Proposed | Expanded seeded system and bridge navigation | Explore the system map, inspect planet and moon data, select a shared destination and see distance, bearing and estimated travel time. |
 | 3F - Proposed | Interplanetary travel | Fly from the starting planet to a second moving planet, brake into a safe approach and return. Both peers and a late joiner agree on destination and location. Crew can walk during transit. |
 
@@ -54,7 +54,7 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Phase 3D | Carried coolant seal
 
-Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then hands it to the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. Only one part exists in this prototype. Multiple item types and stacks remain open.
+Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. Only one part exists in this prototype. Multiple item types and stacks remain open.
 
 ### Phase 3C | Ship power
 

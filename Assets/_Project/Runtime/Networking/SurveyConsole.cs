@@ -167,7 +167,7 @@ namespace BeyondTheLastStar.Networking
             string service = s.Pump switch
             {
                 Cooling.Leaking => "COOLANT LEAK   /   D03 Processing   /   Make seal with 2 ore",
-                Cooling.SealReady => "SEAL READY   /   Hold I on foot for location",
+                Cooling.SealReady => "SEAL READY   /   Tab on foot for location",
                 Cooling.Repaired => "COOLING RESTORED",
                 _ => ""
             };

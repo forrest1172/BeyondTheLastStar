@@ -70,7 +70,7 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 20 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 22 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
@@ -89,9 +89,9 @@ Try this with a pilot coasting, then during a slow turn. Have a third player joi
 ## Phase 3A coolant seal
 
 1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
-2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press F at the press to spend two banked ore on one coolant seal in your pack. Hold I to inspect your slot and locate the seal.
-   - Press L by the same press to store it. Check the pack, then press L again to collect it. A crewmate can collect it too.
-   - Face a teammate on foot within 2 m. Hold I to check the recipient and press H to pass the part. Check that the orange case follows the carrier and a wall blocks transfer.
+2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press F at the press to open the fabricator HMI. Confirm no ore was spent. Click **Craft coolant seal** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
+   - Click **Store in locker** and **Take from locker**. Close with F, Escape or the Close button. Tab toggles the pack readout.
+   - Press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press E to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
    - Try disconnecting the carrier or loading a ready checkpoint. Collect the part at the D03 press.
 3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press F at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
 

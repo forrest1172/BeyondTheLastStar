@@ -88,7 +88,7 @@ namespace BeyondTheLastStar.Networking
         public bool Riding => deck && new MovingDeck.Frame(frameTime).Supports(motor.Position, motor.Velocity);
         private Field mode, active;
         public Field ActiveField => active;
-        private InputAction cycle, restore, inventory, locker, give;
+        private InputAction cycle, restore, inventory, dropItem, pickup;
         private Vector3 spawn, target;
         private Quaternion targetRotation;
         private int sequence, lastReceived, acknowledged, tick, testStep;
@@ -100,7 +100,8 @@ namespace BeyondTheLastStar.Networking
 
         private void ShowSealCase()
         {
-            bool carrying = Vessel.Survey.Carries(OwnerClientId);
+            var dropped = Vessel.Survey.DropPosition;
+            bool carrying = IsOwner ? dropped.HasValue : Vessel.Survey.Carries(OwnerClientId);
             if (!sealCase && carrying)
             {
                 sealCase = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -118,6 +119,8 @@ namespace BeyondTheLastStar.Networking
                 tint.SetColor("_BaseColor", new Color(1, .48f, .04f));
                 mesh.SetPropertyBlock(tint);
             }
+            if (IsOwner && carrying)
+                sealCase.transform.SetPositionAndRotation(dropped.Value, Quaternion.identity);
             if (sealCase && sealCase.activeSelf != carrying) sealCase.SetActive(carrying);
         }
         private float stride;
@@ -156,9 +159,9 @@ namespace BeyondTheLastStar.Networking
             restore = controls.AddAction("RestoreFloor", binding: "<Keyboard>/r");
             if (Vessel)
             {
-                inventory = controls.AddAction("Inventory", binding: "<Keyboard>/i");
-                locker = controls.AddAction("Locker", binding: "<Keyboard>/l");
-                give = controls.AddAction("Give", binding: "<Keyboard>/h");
+                inventory = controls.AddAction("Inventory", binding: "<Keyboard>/tab");
+                dropItem = controls.AddAction("DropItem", binding: "<Keyboard>/g");
+                pickup = controls.AddAction("PickUpItem", binding: "<Keyboard>/e");
                 helm = controls.AddAction("Helm", binding: "<Keyboard>/f");
                 navigate = controls.AddAction("NextBody", binding: "<Keyboard>/n");
                 rise = controls.AddAction("Ascend", binding: "<Keyboard>/space");
@@ -207,7 +210,7 @@ namespace BeyondTheLastStar.Networking
         private void Update()
         {
             if (!IsSpawned) return;
-            if (!IsOwner && Vessel && Vessel.FourDeck && !Application.isBatchMode) ShowSealCase();
+            if (Vessel && Vessel.FourDeck && !Application.isBatchMode) ShowSealCase();
             if (!IsOwner && !IsServer)
             {
                 float blend = 1 - Mathf.Exp(-16 * Time.deltaTime);
@@ -224,6 +227,12 @@ namespace BeyondTheLastStar.Networking
                     Quaternion.Slerp(transform.rotation, rotation, blend));
             }
             if (!view) return;
+            if (FabricatorOpen)
+            {
+                if (!AtPress || helm.WasPressedThisFrame() || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                    CloseFabricator();
+                return;
+            }
             if (PowerOpen)
             {
                 if (!Vessel.NearPower(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
@@ -258,13 +267,22 @@ namespace BeyondTheLastStar.Networking
                 else if (Phase == EvaPhase.Latched && leap.WasPressedThisFrame())
                     EvaRpc(EvaAction.Push, PushAim);
             }
-            if (Vessel && Vessel.FourDeck && helm.WasPressedThisFrame() &&
-                Vessel.ServiceHint(motor.Position, OwnerClientId) != null) ServiceRpc();
-            if (CanHandle && locker.WasPressedThisFrame()) LockerRpc(Vessel.Survey.Stored);
-            if (CanHandle && give.WasPressedThisFrame() && Vessel.Survey.Carries(OwnerClientId))
+            if (CanHandle)
             {
-                var recipient = Recipient();
-                if (recipient != SurveyState.Vacant) GiveRpc(recipient);
+                if (inventory.WasPressedThisFrame()) packOpen = !packOpen;
+                if (dropItem.WasPressedThisFrame()) DropRpc();
+                else if (pickup.WasPressedThisFrame() && CanPickup) PickupRpc();
+                if (helm.WasPressedThisFrame())
+                {
+                    if (AtPress)
+                    {
+                        FabricatorOpen = true;
+                        jump = false;
+                        Capture(false);
+                        return;
+                    }
+                    if (VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) ServiceRpc();
+                }
             }
             if (Vessel && Vessel.Fault && VesselFlight.AtRegulator(motor.Position) && helm.WasPressedThisFrame())
                 RepairRpc();
@@ -293,8 +311,23 @@ namespace BeyondTheLastStar.Networking
         public void ServiceRpc()
         {
             if (!Vessel || !Vessel.FourDeck || Phase != EvaPhase.Cabin || Piloting || Surveying) return;
-            if (Vessel.Grid.Machinery && VesselFlight.InReach(motor.Position, VesselFlight.Fabricator)) Vessel.Survey.Fabricate(OwnerClientId);
-            else if (VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) Vessel.Survey.Install(OwnerClientId);
+            if (VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) Vessel.Survey.Install(OwnerClientId);
+        }
+
+        public bool FabricatorOpen { get; private set; }
+        private bool packOpen;
+        private bool AtPress => CanHandle && VesselFlight.InReach(motor.Position, VesselFlight.Fabricator);
+
+        public void CloseFabricator()
+        {
+            FabricatorOpen = false;
+            Capture(true);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void CraftRpc()
+        {
+            if (AtPress && Vessel.Grid.Machinery) Vessel.Survey.Fabricate(OwnerClientId);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -312,42 +345,44 @@ namespace BeyondTheLastStar.Networking
             Vector3.Distance(a, b) <= 2 && !Physics.Linecast(a, b, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void GiveRpc(ulong recipient)
+        public void DropRpc()
         {
-            if (!CanHandle || !NetworkManager.ConnectedClients.TryGetValue(recipient, out var client) ||
-                !client.PlayerObject || !client.PlayerObject.TryGetComponent<CrewPlayer>(out var other) ||
-                !other.CanHandle || other.Vessel != Vessel || !Reachable(motor.Position, other.motor.Position)) return;
-            Vessel.Survey.Transfer(OwnerClientId, recipient);
+            if (!CanHandle || !Vessel.Survey.Carries(OwnerClientId)) return;
+            // Prefer the deck ahead. Fall back to the player's feet at a wall.
+            for (int i = 1; i >= 0; i--)
+            {
+                var start = motor.Position + transform.forward * (.8f * i);
+                if (!Physics.Raycast(start, Vector3.down, out var hit, 1.6f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.normal.y < .7f) continue;
+                var point = hit.point + Vector3.up * .13f;
+                if (!Reachable(motor.Position, point) || Physics.CheckBox(point, new Vector3(.21f,.065f,.21f),
+                    Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+                Vessel.Survey.Drop(OwnerClientId, point);
+                return;
+            }
         }
 
-        private ulong Recipient()
+        private bool CanPickup => CanHandle && Vessel.Survey.DropPosition is Vector3 point &&
+            Reachable(motor.Position, point);
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void PickupRpc()
         {
-            float best = .7f;
-            ulong id = SurveyState.Vacant;
-            foreach (var obj in NetworkManager.SpawnManager.SpawnedObjectsList)
-            {
-                if (!obj.IsPlayerObject || obj.IsOwner || !obj.TryGetComponent<CrewPlayer>(out var other) ||
-                    !other.CanHandle || !Reachable(motor.Position, obj.transform.position)) continue;
-                float aim = Vector3.Dot(view.transform.forward, (obj.transform.position - motor.Position).normalized);
-                if (aim <= best) continue;
-                best = aim;
-                id = obj.OwnerClientId;
-            }
-            return id;
+            if (CanPickup) Vessel.Survey.Pickup(OwnerClientId);
         }
 
         public string InventoryHint
         {
             get
             {
-                if (!CanHandle || inventory == null || !inventory.IsPressed()) return null;
+                if (!CanHandle) return null;
+                if (CanPickup) return "E   /   Pick up coolant seal";
+                if (!packOpen) return null;
                 var s = Vessel.Survey;
-                if (!s.Carries(OwnerClientId))
-                    return "PACK  0/1    /    " + (s.Stored ? "Seal in D03 Processing locker" :
-                        s.Pump == Cooling.SealReady ? $"Seal with crew {s.Carrier}" : "Locker empty");
-                var id = Recipient();
-                return "PACK  1/1    Coolant seal    /    " + (id == SurveyState.Vacant
-                    ? "Face crew within 2 m to give   /   L at D03 press" : $"H to give to crew {id}");
+                if (s.Carries(OwnerClientId)) return "PACK  1/1    Coolant seal    /    G   Drop    /    Tab   Close";
+                return "PACK  0/1    /    " + (s.Stored ? "Seal in D03 Processing locker" :
+                    s.DropPosition is Vector3 point ? $"Seal on deck   {Vector3.Distance(point, motor.Position):F1} m" :
+                    s.Pump == Cooling.SealReady ? $"Seal with crew {s.Carrier}" : "Empty");
             }
         }
 
@@ -402,10 +437,10 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
         private void FlightStateRpc(int step, int seed, ulong pilot, bool automatic, double x, double y, double z,
             Quaternion rotation, Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool beacon, Cooling pump, ulong carrier, byte power, float recovery)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool beacon, Cooling pump, ulong carrier, bool dropped, Vector3 drop, byte power, float recovery)
         {
             Vessel.Receive(step, seed, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity,
-                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump, carrier, power, recovery);
+                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump, carrier, dropped, drop, power, recovery);
             if (reportMining && Vessel.Survey.Complete)
             {
                 reportMining = false;
@@ -612,6 +647,7 @@ namespace BeyondTheLastStar.Networking
                     Vessel.Velocity, Vessel.Braking, Vessel.Survey.Operator, Vessel.Survey.Armed,
                     Vessel.Survey.Progress, Vessel.Survey.Result, Vessel.Survey.Cargo, Vessel.Survey.Buffer,
                     Vessel.Survey.Heat, Vessel.Survey.Cutting, Vessel.Survey.Tripped, Vessel.Fault, Vessel.BeaconOnline, Vessel.Survey.Pump, Vessel.Survey.Carrier,
+                    Vessel.Survey.DropPosition.HasValue, Vessel.Survey.DropPosition.GetValueOrDefault(),
                     Vessel.Grid.State, Vessel.Grid.Recovery);
             traversal?.Observe(OwnerClientId, motor.Position, Vessel);
             CheckDeck(motor.Position, motor.Velocity);

@@ -22,7 +22,7 @@ namespace BeyondTheLastStar.Networking
         {
             var survey = player.Vessel.Survey;
             ticks++;
-            if (ticks == 1) player.ServiceRpc();
+            if (ticks == 1) player.CraftRpc();
             if (survey.Pump == Cooling.SealReady && survey.Cargo == 0 && survey.Remaining == 10)
                 sawSeal = true;
             if (survey.Pump == Cooling.Repaired)
@@ -46,14 +46,19 @@ namespace BeyondTheLastStar.Networking
             if (index == 10)
             {
                 if (Vector3.Distance(position, confirmed) >= .3f || ticks % 10 != 0) return Vector2.zero;
-                if (!solo && player.IsServer)
+                if (survey.DropPosition.HasValue)
+                {
+                    recovered = true;
+                    if (solo || player.IsServer) player.PickupRpc();
+                }
+                else if (!solo && player.IsServer)
                 {
                     if (survey.Carries(player.OwnerClientId)) index++;
                 }
                 else if (survey.Pump == Cooling.Leaking)
                 {
-                    player.ServiceRpc();
-                    player.ServiceRpc();
+                    player.CraftRpc();
+                    player.CraftRpc();
                 }
                 else if (survey.Stored)
                 {
@@ -64,14 +69,9 @@ namespace BeyondTheLastStar.Networking
                 else if (survey.Carries(player.OwnerClientId))
                 {
                     if (!deposited) player.LockerRpc(false);
-                    else if (solo) index++;
-                    else
-                    {
-                        recovered = true;
-                        player.GiveRpc(0);
-                    }
+                    else if (solo && recovered) index++;
+                    else player.DropRpc();
                 }
-                else if (recovered && survey.Carries(0)) { recovered = false; Debug.Log("Seal handed to host"); }
                 return Vector2.zero;
             }
             if (index == Route.Length - 1)

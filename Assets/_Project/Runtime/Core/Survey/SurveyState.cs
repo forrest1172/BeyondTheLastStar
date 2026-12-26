@@ -58,12 +58,30 @@ namespace BeyondTheLastStar.Core.Survey
 
         // A single unique part can occupy one crew slot or the Processing locker.
         public ulong Carrier { get; private set; } = Vacant;
-        public bool Stored => Pump == Cooling.SealReady && Carrier == Vacant;
+        public Vector3? DropPosition { get; private set; }
+
+        public bool Drop(ulong caller, Vector3 position)
+        {
+            if (!Carries(caller)) return false;
+            Carrier = Vacant;
+            DropPosition = position;
+            return true;
+        }
+
+        public bool Pickup(ulong caller)
+        {
+            if (!DropPosition.HasValue || caller == Vacant) return false;
+            Carrier = caller;
+            DropPosition = null;
+            return true;
+        }
+
+        public bool Stored => !DropPosition.HasValue && Pump == Cooling.SealReady && Carrier == Vacant;
         public bool Carries(ulong id) => id != Vacant && Carrier == id;
 
         public bool Transfer(ulong from, ulong to)
         {
-            if (Pump != Cooling.SealReady || Carrier != from || from == to) return false;
+            if (Pump != Cooling.SealReady || DropPosition.HasValue || Carrier != from || from == to) return false;
             Carrier = to;
             return true;
         }
@@ -92,7 +110,7 @@ namespace BeyondTheLastStar.Core.Survey
 
         public void Restore(ulong occupant, bool armed, float progress, Ore result,
             int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false, Cooling pump = Cooling.Normal,
-            ulong carrier = Vacant)
+            ulong carrier = Vacant, Vector3? drop = null)
         {
             Operator = occupant;
             Armed = armed;
@@ -105,6 +123,7 @@ namespace BeyondTheLastStar.Core.Survey
             Tripped = tripped;
             Pump = pump;
             Carrier = pump == Cooling.SealReady ? carrier : Vacant;
+            DropPosition = pump == Cooling.SealReady && carrier == Vacant ? drop : null;
             cutTime = 0;
         }
 
