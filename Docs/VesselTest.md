@@ -1,4 +1,6 @@
-# Phase 1G | Kestrel 07
+# Phase 1H | Kestrel 07
+
+Before hosting, click **Host seed**, erase the default with Backspace and type up to nine digits. A blank field uses 7307. Clients automatically use the host's seed. Restart with the same number to repeat the initial arrangement. Press **N** while walking or piloting to cycle targets. The bottom line shows distance to centre in kilometres, azimuth (positive right) and elevation (positive up) relative to the view. A bearing near zero on both axes means you are looking at the target.
 
 Open Assets/_Project/Scenes/VesselTest.unity and enter Play Mode. On Windows, run Builds/VesselTest/VesselTest.exe. Both peers must use the same scene and matching builds. The training deck uses a different protocol version. See [session setup](NetworkTest.md) for local and Relay connection steps.
 
@@ -33,6 +35,8 @@ For a visual origin check, accelerate to 12 m/s, then coast past 150 m. Watch a 
 The right seat remains decorative. Hull crossing, pressure, exterior collisions and EVA are still future work.
 
 ## Verification
+
+Run the BeyondTheLastStar.Astronomy.Tests assembly in the Unity EditMode runner. In the vessel smoke test the host starts with seed 81421 and the client with 17. Both logs must report 81421 and matching coordinates for planet 2's moon at 120.25 seconds. This fixed-time comparison checks generation independently of network latency.
 
 Build only VesselTest as Windows x64 to the path above. Run `./Tools/Test-NetworkSpawn.ps1 -Vessel` from the repository root on a PowerShell installation that allows local scripts. The test drives two owners around the ship through normal command submission. Each process checks both authoritative routes, an airborne interval, the return to deck height and a change in the sampled ship pose. The test uses loopback. For visual testing, have one player watch the other traverse the ship while the exterior rolls past the windows.
 

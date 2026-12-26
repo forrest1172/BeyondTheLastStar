@@ -60,9 +60,17 @@ The prototype limits are 12 m/s speed, 8 m/s² thrust, 14 m/s² braking and 65 d
 
 GalacticPose stores position in double-precision metres. The prototype starts at a fixed nonzero anchor roughly one astronomical unit along X. This exercises small displacements at large coordinates from the first frame. Velocity, rotation and the ship-local motor remain floats. Flight protocol 3 sends three absolute doubles per pose. Peers interpolate in double precision and never exchange their rendering origins.
 
-ExteriorOrigin holds an absolute anchor per nearby exterior object. At a physics boundary, a peer that has travelled 32 m from its origin recentres the exterior around its displayed pose. It subtracts the new origin before casting each offset to float. The inverse ship pose and the local debris coordinates change together. The camera, crew, hull, gravity and velocity stay in the ship frame. The sky follows the observer and only its orientation changes. The planet is still background art.
+ExteriorOrigin holds an absolute anchor per nearby exterior object. At a physics boundary, a peer that has travelled 32 m from its origin recentres the exterior around its displayed pose. It subtracts the new origin before casting each offset to float. The inverse ship pose and the local debris coordinates change together. The camera, crew, hull, gravity and velocity stay in the ship frame. The sky follows the observer and only its orientation changes.
 
 On first sync or corrections over 256 m the receiving peer resets its presentation origin instead of interpolating across empty space. The prototype hides debris beyond 1,500 m from that origin and restores it on return. This is local visibility only. Future systems will need spatial interest management for network entities, precision budgets at interstellar distances and an exterior physics frame for EVA.
+
+## Phase 1H seeded system
+
+Vessel protocol 4 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
+
+The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
+
+OrbitalSky projects these records onto the sky using relative directions, angular size and stellar lighting. It sorts distant bodies first and uses a minimum visible disc size. Keep the shader array capacity aligned with StarSystem.Count. The ship's local debris remains separate. Navigation measures centre distance and angles relative to the current camera. There are no planetary colliders, terrain or landing mechanics.
 
 ## Spatial frames
 

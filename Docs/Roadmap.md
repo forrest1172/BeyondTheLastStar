@@ -12,7 +12,7 @@ Complete one measurable milestone at a time. Use placeholder geometry and defer 
 | 1E. Walkable ship | [Kestrel 07](VesselTest.md) passed two-player Windows loopback. Both observers confirmed both crew traversed the interior during scripted motion. |
 | 1F. Flight | Passed Windows loopback. A remote pilot maneuvered while the host walked to cargo. The server rejected a competing seat request. |
 | 1G. Spatial precision | Passed two-player origin shifts and a Play Mode 10,000 km snapshot round trip. Crew and camera retained their cabin positions. |
-| 1H. Seeded system | EditMode tests reproduce systems in different load orders. |
+| 1H. Seeded system | Passed six EditMode tests and two-player Windows loopback. Different starting seeds converged on the host seed and matching moon coordinates. |
 | 2. Cooperative flight | Walk while another player pilots, transition to EVA and return. Verify late join and rejection of invalid control requests. |
 | 3. Survival expedition | Mine an asteroid, craft a repair and survive a ship event solo and with a crew. Reload without duplicating cargo or restoring depleted ore. |
 | 4. Planetfall and horror | Land on seeded terrain, transition to planetary gravity, encounter a hostile creature and bring back an Origin Signal clue. |
@@ -20,3 +20,20 @@ Complete one measurable milestone at a time. Use placeholder geometry and defer 
 | 6. Dedicated authority | Run the same expedition on a headless server. Verify persistence and client recovery without a player host. |
 
 Before expanding content, measure frame time, network traffic and save size on the expedition prototype. Use those results to set streaming and replication budgets.
+
+## Proposed next steps | First ore run
+
+The [brainstorming list](ToDo.md) keeps the full vision. The immediate question is whether piloting and working a station are both enjoyable. Use Kestrel 07 and the existing flight range for a short test. Give the crew a reason to talk before building a larger ship.
+
+| Order | Playable change | Exit check |
+| --- | --- | --- |
+| 2A · Find and hold | Mark one nearby rock as a survey target. Give the pilot range and alignment cues. Give the prospector a local console that reports scan quality and the ore result. Add distinct acquisition and loss sounds. | A pair can find the target, hold a scan, recover after drifting off target and share a result. A solo pilot can brake, leave the seat and scan. Both peers see the same result. |
+| 2B · Cut and bank | Let the pilot hold the approach while the operator balances extraction and heat. Bank ore in one cargo bin. Use clear visual warnings and matching audio. | Stop safely with partial ore or risk one more cut. Both players agree on remaining ore and cargo. Repeated requests cannot duplicate ore. |
+| 2C · Hear the ship | Extend the sound system to material-based footsteps, machinery and directional alarms. Give one fault a local repair station. | A crewmate can find the fault by sound, and can also find it with audio muted. Remote footsteps play once per step. |
+| 2D · Leave and return | Open the airlock for a tethered inspection. Test the proposed look-directed push-off, inertial handoff and re-entry. | A second player can leave and return while the pilot moves. Late joiners see correct positions. The server rejects unauthorized controls. |
+
+### Playtest after 2B
+
+Aim for a ten-minute trip with two friends. Swap roles for a second run. Observe who waits, what information they call out, and whether they choose a second cut. Ask each player which decision they would change. Repeat solo. If the pilot simply waits, revise positioning or scanning before adding more jobs. If both roles are engaging, block out the [four-deck proposal](ToDo.md) and time a repair drill.
+
+Later experiments can vary deposits and hazards by seed, then add ore processing and a repair recipe. Revisit formal roles, AI substitutes, ship defence and three progression tracks after the basic trip works. These are proposals, not scheduled releases.

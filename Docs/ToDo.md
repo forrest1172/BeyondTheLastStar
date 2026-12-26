@@ -1,5 +1,29 @@
 # To do 
-## list for planned features and brainstorming
+## Planned features and brainstorming
+
+Keep adding rough ideas here. The [roadmap](Roadmap.md) holds milestone checks, [game design](GameDesign.md) describes the player experience, and [architecture](Architecture.md) records engineering decisions.
+
+### Proposed first playtest
+
+Can two friends finish a mining run, swap jobs and want to go again? Start on Kestrel 07 with one deposit and two stations. One player lines up the ship. The other watches the cutter and calls out when to adjust or stop. The crew chooses whether to bank the ore or risk another cut. A solo player must be able to hold position and use both stations in sequence.
+
+### Decisions to revisit after the playtest
+
+- **Ship size.** The notes below mention four to six decks and a three-level elevator. Try a four-deck blockout with stairs and a lift reaching every deck. Time the trip from bunks to an emergency station with the lift offline.
+- **Crew size.** Test whether two AI berths are extra seats or replacements for absent players. Keep the human limit at eight. Decide whether the captain's cabin counts toward the ten bunks.
+- **Command votes.** Decide how a solo player or two friends can change roles when one of the three command posts is vacant. Try informal jobs before enforcing permissions.
+- **Progression.** Keep personal skills, ship upgrades and shared crew discoveries separate. Decide what travels with a character who joins another ship.
+
+### Proposed mining ship layout
+
+| Deck | Spaces | Question for a walkthrough |
+| --- | --- | --- |
+| 1 · Command | Bridge, captain's quarters, security, CCTV and locked weapons storage | Can someone respond to a bridge incident without crossing the entire ship? |
+| 2 · Habitation | Bunks, medbay, kitchen, adjoining galley and meeting space | Can an injured crewmate reach treatment by stairs? |
+| 3 · Operations | Mining craft bay beside ore processing, storage, airlock and atmospheric landing craft bay | Can ore move from craft to storage without passing through living quarters? |
+| 4 · Engineering | Monitoring, engine room, reactor, gravity generator, water and oxygen production, future shield generator | Can the crew reach local controls after losing power? |
+
+The layout is a discussion draft. Preserve the original priority list and feature notes below as the design evolves.
 
 ### Priority
 1. Game loop-needs to be fun with friends.
