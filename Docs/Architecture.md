@@ -46,7 +46,15 @@ Kestrel 07 uses one ship-local physics scene. All crew positions, motor velociti
 
 VesselFlight.Sample evaluates a closed trajectory with translation, pitch, yaw and roll from Netcode server time. Applying the inverse pose to the exterior places scenery in the crew frame. This keeps interior colliders stationary, with constant deck gravity, while the windows show the vessel's motion. The player motor never inherits camera motion twice.
 
-This prototype assumes a single enclosed vessel. It has no inertial forces from manoeuvres, external physics or frame transfers across the sealed hatch. Future piloting needs authoritative ship motion and interpolation. Multiple vessels and disembarkation will require explicit per-occupant frame IDs and velocity conversion.
+This prototype assumes a single enclosed vessel. It has no inertial forces from manoeuvres, external physics or frame transfers across the sealed hatch. Multiple vessels and disembarkation will require explicit per-occupant frame IDs and velocity conversion.
+
+## Phase 1F helm
+
+The ship starts on its scripted path. Only a player within 1.85 m of the left chair can claim the empty helm. The server checks the player object's owner and authoritative position. It locks the pilot to the chair and returns them to the aisle on release. Other crew continue using ship-local movement.
+
+The server accepts sequenced thrust, rotation and brake commands from the pilot. Fixed steps integrate local thrust into world velocity and rotate the ship about its local axes. Clients receive pilot identity, pose, velocity and mode via their own player object. Presentation smooths toward the authoritative pose. Flight inputs are not predicted. Evaluate steering latency over Relay.
+
+The practice volume is bounded to a 62 m radius. Its limits are 12 m/s speed, 8 m/s² thrust, 14 m/s² braking and 65 degrees/s rotation. Leaving the seat, disconnecting or missing controls for 250 ms applies brakes. A fresh session restores the scripted path. These tuning values are provisional.
 
 ## Spatial frames
 

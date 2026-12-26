@@ -1,4 +1,4 @@
-# Phase 1E | Kestrel 07
+# Phase 1F | Kestrel 07
 
 Open Assets/_Project/Scenes/VesselTest.unity and enter Play Mode. On Windows, run Builds/VesselTest/VesselTest.exe. Both peers must use the same scene and matching builds. The training deck uses a different protocol version. See [session setup](NetworkTest.md) for local and Relay connection steps.
 
@@ -11,10 +11,29 @@ Choose Host locally for a solo walk. Use WASD, mouse, Shift and Space. Escape op
 | Right at the junction | Airlock | Look through the outer hatch window. The seal stays closed. |
 | Behind | Cargo bay | Walk between the strapped crates and return to the junction. |
 
-The seats and panels are scenery. The next flight milestone covers player control. There is no hull crossing, pressure simulation or EVA in this scene.
+## Manual flight
+
+Approach the left cockpit chair from the centre aisle. Press F when the helm prompt appears. One pilot can control the ship while the rest of the crew walks freely.
+
+| Input | Effect at the helm |
+| --- | --- |
+| F | Take the seat or return to the aisle |
+| W / S | Forward / reverse thrust |
+| A / D | Strafe left / right |
+| Space / Left Ctrl | Rise / descend |
+| Mouse | Pitch and yaw |
+| Q / E | Roll left / right |
+| X | Hold to brake |
+| Escape | Open menu and brake while seated |
+
+Thrust changes velocity. Release thrust to coast. Turning alone leaves the direction of travel unchanged. The HUD reports speed in metres per second. This practice area has a 62 m radius around the route origin. If RANGE LIMIT appears, brake and reverse away from the boundary. The ship stops automatically after release or pilot disconnection. Another player can take over. Starting a new session restores the scripted route.
+
+The right seat remains decorative. Hull crossing, pressure, exterior collisions and EVA are still future work.
 
 ## Verification
 
 Build only VesselTest as Windows x64 to the path above. Run `./Tools/Test-NetworkSpawn.ps1 -Vessel` from the repository root on a PowerShell installation that allows local scripts. The test drives two owners around the ship through normal command submission. Each process checks both authoritative routes, an airborne interval, the return to deck height and a change in the sampled ship pose. The test uses loopback. For visual testing, have one player watch the other traverse the ship while the exterior rolls past the windows.
 
 Build NetworkTest separately and run the script without -Vessel to exercise the original movement, gravity and moving deck scenarios.
+
+After the traversal test, the remote player takes the helm, commands translation and rotation, brakes and leaves. The host attempts to claim the occupied seat and walks to cargo. Check for FLIGHT PASS for both owners on both processes.

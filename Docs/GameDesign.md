@@ -12,6 +12,8 @@ A first-person survival RPG for one to eight explorers. The crew lives aboard a 
 
 ## What belongs to whom
 
+Planned interior expansion for Kestrel 07 includes a medbay for treatment, an antigravity generator for the ship's gravity system, a kitchen for preparation and a galley for shared meals. Layout and interactions remain open.
+
 Characters retain individual skills and personal advancement. The crew shares ship improvements, stores, discoveries and evidence about the Origin Signal. Joining an established crew should make its current objective understandable. Rules for taking items between crews remain open.
 
 ## Atmosphere

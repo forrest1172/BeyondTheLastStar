@@ -27,20 +27,26 @@ namespace BeyondTheLastStar.Networking
         private void Start()
         {
             Application.runInBackground = true;
-            aboard = FindAnyObjectByType<Simulation.VesselFlight>() != null;
+            var vessel = FindAnyObjectByType<Simulation.VesselFlight>();
+            aboard = vessel != null;
             var root = new GameObject("Session");
             transport = root.AddComponent<UnityTransport>();
             manager = root.AddComponent<NetworkManager>();
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = (ushort)(aboard ? 1 : 0),
+                ProtocolVersion = (ushort)(aboard ? 2 : 0),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true
             };
             manager.ConnectionApprovalCallback = Approve;
-            if (!aboard)
+            if (aboard)
+            {
+                manager.OnServerStarted += vessel.ResetFlight;
+                manager.OnClientDisconnectCallback += vessel.Release;
+            }
+            else
             {
                 var chamber = gameObject.AddComponent<Simulation.GravityChamber>();
                 manager.OnServerStarted += chamber.ResetField;
