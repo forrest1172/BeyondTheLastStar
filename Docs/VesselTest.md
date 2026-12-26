@@ -1,4 +1,4 @@
-# Phase 2A | Kestrel 07
+# Phase 2B | Kestrel 07
 
 Before hosting, click **Host seed**, erase the default with Backspace and type up to nine digits. A blank field uses 7307. Clients automatically use the host's seed. Restart with the same number to repeat the initial arrangement. Press **N** while walking or piloting to cycle targets. The bottom line shows distance to centre in kilometres, azimuth (positive right) and elevation (positive up) relative to the view. A bearing near zero on both axes means you are looking at the target.
 
@@ -41,7 +41,13 @@ For a visual origin check, accelerate to 12 m/s, then coast past 150 m. Watch a 
 
 Use `help` for commands, `status` for telemetry and `report` for the result. Both `abort` and leaving the station with `exit` or Escape discard unfinished progress. A completed report lasts until the session ends.
 
-For loopback checks run `./Tools/Test-NetworkSpawn.ps1 -Survey` and then `./Tools/Test-NetworkSpawn.ps1 -Survey -Solo`. Expect SURVEY PASS on both peers with matching ore and recovery in the paired run, then a solo pass after changing seats.
+## Cut and bank
+
+After the scan, click **Cut** or type `cut`. Each second of lock moves one unit from the 12-unit deposit to the buffer and adds 22 percentage points of heat. At 66% listen for the pulsing warning and check the red heat bar. Click **Bank** or enter `bank` to stop and transfer the buffer to shared cargo. Stop after three units on the first attempt. Heat drops by ten points per second when stopped or out of lock.
+
+Try a second run without banking. At 100% heat the cutter trips, buffered ore returns to the rock and banked cargo stays safe. Wait until 25% or lower and restart manually. Bank the final buffer even if the rock is empty. Cargo lasts for this session only.
+
+For loopback checks run `./Tools/Test-NetworkSpawn.ps1 -Survey` and then `./Tools/Test-NetworkSpawn.ps1 -Survey -Solo`. Expect SURVEY PASS on both peers with matching ore and recovery in the paired run, then a solo pass after changing seats. Both tests require two units banked and ten remaining.
 
 ## Verification
 

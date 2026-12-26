@@ -66,7 +66,7 @@ On first sync or corrections over 256 m the receiving peer resets its presentati
 
 ## Phase 1H seeded system
 
-Vessel protocol 5 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
+Vessel protocol 6 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
 
 The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
 
@@ -80,9 +80,11 @@ Subtract a local origin in double precision before conversion to Unity floats. R
 
 ## Survey authority and console
 
-Vessel protocol 5 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
+Vessel protocol 6 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
 
 Deposit stream v1 uses the host seed and a fixed A-01 identifier. Only the mineral varies in this prototype. The report lives for one session. SurveyConsole keeps typed input, buttons and lock tones local. Clients send predefined station commands. The console accepts no arbitrary code or administrative commands.
+
+The server owns one 12-unit deposit and one shared bin. Protocol 6 adds cargo, buffer, heat, cutting and thermal trip state. Every peer derives remaining ore from the initial deposit minus buffer and cargo. Cut enables extraction and Bank transfers the entire buffer once. Neither request accepts a client quantity. Losing lock suspends work and cools the cutter. Leaving stops work while preserving whole buffered units for the next operator. Session reset clears everything.
 
 ## Generation and persistence
 

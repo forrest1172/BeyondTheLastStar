@@ -152,13 +152,14 @@ namespace BeyondTheLastStar.Simulation
         }
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
-            Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore)
+            Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
+            int cargo, int buffer, float heat, bool cutting, bool tripped)
         {
             if (tick <= latest) return;
             SetSeed(seed);
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
-            Survey.Restore(surveyor, armed, progress, ore);
+            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped);
             Pilot = pilot;
             Automatic = automatic;
             Ship = new GalacticPose(position, rotation);

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BeyondTheLastStar.Core.Survey
 {
-    public enum StationCommand : byte { Enter, Exit, Scan, Abort }
+    public enum StationCommand : byte { Enter, Exit, Scan, Abort, Cut, Bank }
     public enum Ore : byte { Unknown, Iron, Nickel, Cobalt, Copper }
 
     // The pilot aligns the ship's forward axis, independent of the observer's view.
@@ -34,12 +34,28 @@ namespace BeyondTheLastStar.Core.Survey
         public Ore Result { get; private set; }
         public bool Complete => Result != Ore.Unknown;
 
-        public void Restore(ulong occupant, bool armed, float progress, Ore result)
+        public const int Deposit = 12;
+        public int Cargo { get; private set; }
+        public int Buffer { get; private set; }
+        public int Remaining => Deposit - Cargo - Buffer;
+        public float Heat { get; private set; }
+        public bool Cutting { get; private set; }
+        public bool Tripped { get; private set; }
+        private float cutTime;
+
+        public void Restore(ulong occupant, bool armed, float progress, Ore result,
+            int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false)
         {
             Operator = occupant;
             Armed = armed;
             Progress = progress;
             Result = result;
+            Cargo = cargo;
+            Buffer = buffer;
+            Heat = heat;
+            Cutting = cutting;
+            Tripped = tripped;
+            cutTime = 0;
         }
 
         public bool Request(ulong caller, StationCommand command, bool nearby, bool pilot)
@@ -55,11 +71,27 @@ namespace BeyondTheLastStar.Core.Survey
             if (command == StationCommand.Exit)
             {
                 Operator = Vacant;
+                Cutting = false;
+                cutTime = 0;
                 Armed = false;
                 if (!Complete) Progress = 0;
                 return true;
             }
-            if (!nearby || Complete) return false;
+            if (!nearby) return false;
+            if (Complete)
+            {
+                if (command == StationCommand.Cut && !Tripped && !Cutting && Remaining > 0)
+                {
+                    Cutting = true;
+                    return true;
+                }
+                if (command != StationCommand.Bank || (!Cutting && Buffer == 0)) return false;
+                Cutting = false;
+                cutTime = 0;
+                Cargo += Buffer;
+                Buffer = 0;
+                return true;
+            }
             if (command == StationCommand.Scan) Armed = true;
             else if (command == StationCommand.Abort)
             {
@@ -70,8 +102,42 @@ namespace BeyondTheLastStar.Core.Survey
             return true;
         }
 
+        private void StepCutter(bool locked, float seconds)
+        {
+            if (!Cutting || !locked)
+            {
+                Heat = Mathf.Max(0, Heat - 10 * seconds);
+                if (Heat <= 25) Tripped = false;
+                return;
+            }
+
+            // Work in whole units. A thermal trip releases unsecured ore back to A-01.
+            cutTime += seconds;
+            while (cutTime >= 1 && Cutting)
+            {
+                cutTime -= 1;
+                Heat = Mathf.Min(100, Heat + 22);
+                if (Heat >= 100)
+                {
+                    Tripped = true;
+                    Buffer = 0;
+                }
+                else Buffer++;
+                if (Tripped || Remaining == 0)
+                {
+                    Cutting = false;
+                    cutTime = 0;
+                }
+            }
+        }
+
         public void Step(SurveyFix fix, float seconds, int seed)
         {
+            if (Complete)
+            {
+                StepCutter(fix.Locked, seconds);
+                return;
+            }
             if (!Armed || !fix.Locked) return;
             Progress = Mathf.Min(1, Progress + seconds / Duration);
             if (Progress < 1) return;

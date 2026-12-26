@@ -23,7 +23,7 @@ Before expanding content, measure frame time, network traffic and save size on t
 
 ## First ore run
 
-Phase 2A is playable in [VesselTest](VesselTest.md). Before moving to 2B, try a Relay session, swap seats and check whether the pilot can recover lock from the operator's callouts. Check keyboard and mouse use at the console and listen for both lock cues. The larger four-deck layout remains a proposal for after the ore run playtest.
+Phases 2A and 2B are playable in [VesselTest](VesselTest.md). For the first ore run, try a Relay session, swap seats and check whether the pilot can recover lock from the operator's callouts. Check keyboard and mouse use at the console and listen for both lock cues. The larger four-deck layout remains a proposal for after the ore run playtest.
 
 The [brainstorming list](ToDo.md) keeps the full vision. The immediate question is whether piloting and working a station are both enjoyable. Use Kestrel 07 and the existing flight range for a short test. Give the crew a reason to talk before building a larger ship.
 
@@ -33,6 +33,10 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 | 2B · Cut and bank | Let the pilot hold the approach while the operator balances extraction and heat. Bank ore in one cargo bin. Use clear visual warnings and matching audio. | Stop safely with partial ore or risk one more cut. Both players agree on remaining ore and cargo. Repeated requests cannot duplicate ore. |
 | 2C · Hear the ship | Extend the sound system to material-based footsteps, machinery and directional alarms. Give one fault a local repair station. | A crewmate can find the fault by sound, and can also find it with audio muted. Remote footsteps play once per step. |
 | 2D · Leave and return | Open the airlock for a tethered inspection. Test the proposed look-directed push-off, inertial handoff and re-entry. | A second player can leave and return while the pilot moves. Late joiners see correct positions. The server rejects unauthorized controls. |
+
+### Audio collection for playtesting
+
+The prototype generates its own lock and warning tones. Priority recordings are a seamless cutter loop with start and stop sounds, a cargo latch, a thermal trip and a quiet ventilation loop. Prefer 48 kHz WAV, mono for positioned sources. Keep source URL, author, license and required credit with each recording. Confirm game redistribution rights before importing. Compare warnings with the cutter running and repeat muted.
 
 ### Playtest after 2B
 

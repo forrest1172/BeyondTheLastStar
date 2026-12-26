@@ -31,10 +31,16 @@ namespace BeyondTheLastStar.Networking
             if (lost && fix.Locked && survey.Progress > pausedAt + .05f) resumed = true;
             if (survey.Complete)
             {
-                if (!finished && (Solo || resumed))
+                if (survey.Operator == owner && survey.Cargo == 0)
+                {
+                    if (!survey.Cutting) console = StationCommand.Cut;
+                    else if (survey.Buffer >= 2) console = StationCommand.Bank;
+                }
+                if (!finished && (Solo || resumed) && survey.Cargo == 2 && survey.Remaining == 10 &&
+                    survey.Buffer == 0 && !survey.Cutting)
                 {
                     finished = true;
-                    Debug.Log($"SURVEY PASS owner={owner} ore={survey.Result} solo={Solo} recovered={resumed}");
+                    Debug.Log($"SURVEY PASS owner={owner} ore={survey.Result} solo={Solo} recovered={resumed} cargo={survey.Cargo} remaining={survey.Remaining}");
                 }
                 return Vector2.zero;
             }

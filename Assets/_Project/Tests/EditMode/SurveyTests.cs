@@ -57,6 +57,71 @@ namespace BeyondTheLastStar.Tests
             }
         }
 
+        private static SurveyState Ready()
+        {
+            var s = new SurveyState();
+            s.Request(1, StationCommand.Enter, true, false);
+            Assert.IsFalse(s.Request(1, StationCommand.Cut, true, false));
+            s.Request(1, StationCommand.Scan, true, false);
+            s.Step(Fix(), 6, 42);
+            return s;
+        }
+
+        [Test]
+        public void BankOnceAndPauseOutsideLock()
+        {
+            var s = Ready();
+            Assert.IsFalse(s.Request(2, StationCommand.Cut, true, false));
+            Assert.IsTrue(s.Request(1, StationCommand.Cut, true, false));
+            Assert.IsFalse(s.Request(1, StationCommand.Cut, true, false));
+            s.Step(Fix(150), 5, 42);
+            Assert.AreEqual(0, s.Buffer);
+            s.Step(Fix(), 3, 42);
+            Assert.IsFalse(s.Request(2, StationCommand.Bank, true, false));
+            Assert.IsTrue(s.Request(1, StationCommand.Bank, true, false));
+            Assert.IsFalse(s.Request(1, StationCommand.Bank, true, false));
+            Assert.AreEqual(3, s.Cargo);
+            Assert.AreEqual(9, s.Remaining);
+        }
+
+        [Test]
+        public void TripProtectsCargoAndRequiresCooldown()
+        {
+            var s = Ready();
+            s.Request(1, StationCommand.Cut, true, false);
+            s.Step(Fix(), 2, 42);
+            s.Request(1, StationCommand.Bank, true, false);
+            s.Request(1, StationCommand.Cut, true, false);
+            s.Step(Fix(), 3, 42);
+            Assert.IsTrue(s.Tripped);
+            Assert.AreEqual(2, s.Cargo);
+            Assert.AreEqual(10, s.Remaining);
+            Assert.IsFalse(s.Request(1, StationCommand.Cut, true, false));
+            s.Step(Fix(), 8, 42);
+            Assert.IsTrue(s.Request(1, StationCommand.Cut, true, false));
+        }
+
+        [Test]
+        public void ExitStopsCutterAndReplacementCanFinishDeposit()
+        {
+            var s = Ready();
+            s.Request(1, StationCommand.Cut, true, false);
+            s.Step(Fix(), 2, 42);
+            s.Request(1, StationCommand.Exit, false, false);
+            s.Step(Fix(), 10, 42);
+            Assert.AreEqual(2, s.Buffer);
+            s.Request(2, StationCommand.Enter, true, false);
+            for (int i = 0; i < 3; i++)
+            {
+                s.Request(2, StationCommand.Cut, true, false);
+                s.Step(Fix(), 4, 42);
+                s.Request(2, StationCommand.Bank, true, false);
+                s.Step(Fix(), 10, 42);
+            }
+            Assert.AreEqual(SurveyState.Deposit, s.Cargo);
+            Assert.IsFalse(s.Request(2, StationCommand.Cut, true, false));
+        }
+
         [Test]
         public void QualityRewardsAlignmentAndStillness()
         {

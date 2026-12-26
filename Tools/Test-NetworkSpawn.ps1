@@ -30,7 +30,7 @@ try {
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
                 if ($Survey) {
-                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SURVEY PASS owner=(\d+) ore=(\w+) solo=(\w+) recovered=(\w+)' | Select-Object -First 1)
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SURVEY PASS owner=(\d+) ore=(\w+) solo=(\w+) recovered=(\w+) cargo=2 remaining=10' | Select-Object -First 1)
                     continue
                 }
                 $complete = $true

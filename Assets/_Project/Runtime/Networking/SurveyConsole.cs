@@ -22,7 +22,8 @@ namespace BeyondTheLastStar.Networking
         private string command = "";
         private AudioSource speaker;
         private AudioClip acquired, lost;
-        private bool locked;
+        private bool locked, warned, tripped;
+        private AudioClip alarm;
 
         public void Build(Transform parent, Font face, VesselFlight ship)
         {
@@ -46,38 +47,40 @@ namespace BeyondTheLastStar.Networking
             Tile(screen, "Terminal", 0, -71, 650, 100, new Color(.01f,.03f,.05f));
             output = Write(screen, 0, -49, 604, 48, 14, Color.white, "", true);
             line = Write(screen, 0, -96, 604, 30, 16, Aqua, "", true);
-            string[] keys = { "help", "status", "scan", "abort", "report", "exit" };
+            string[] keys = { "help", "status", "scan", "abort", "report", "cut", "bank", "exit" };
             for (int i = 0; i < keys.Length; i++)
             {
                 string key = keys[i];
-                var button = Tile(screen, key, (i - 2.5f) * 110, -161, 100, 40,
+                var button = Tile(screen, key, (i - 3.5f) * 82, -161, 76, 40,
                     key == "scan" ? new Color(.05f,.42f,.4f) : Slate);
                 var action = button.gameObject.AddComponent<Button>();
                 action.targetGraphic = button.GetComponent<Image>();
                 action.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
                 action.onClick.AddListener(() => Execute(key));
-                Write(button, 0, 0, 96, 34, 15, Color.white, key.ToUpperInvariant());
+                Write(button, 0, 0, 74, 34, 14, Color.white, key.ToUpperInvariant());
             }
             screen.gameObject.SetActive(false);
             speaker = gameObject.AddComponent<AudioSource>();
             speaker.playOnAwake = false;
             acquired = Pulse(true);
             lost = Pulse(false);
+            alarm = Pulse(false, true);
             Show(null, false);
         }
 
-        private static AudioClip Pulse(bool up)
+        private static AudioClip Pulse(bool up, bool warning = false)
         {
             const int rate = 24000;
-            var samples = new float[4800];
+            var samples = new float[warning ? 12000 : 4800];
             float phase = 0;
             for (int i = 0; i < samples.Length; i++)
             {
                 float t = i / (float)samples.Length;
-                phase += 2 * Mathf.PI * Mathf.Lerp(360, 920, up ? t : 1-t) / rate;
+                phase += 2 * Mathf.PI * (warning ? 210 : Mathf.Lerp(360, 920, up ? t : 1-t)) / rate;
                 samples[i] = .15f * Mathf.Sin(phase) * Mathf.Sin(t * Mathf.PI);
+                if (warning) samples[i] *= Mathf.Abs(Mathf.Sin(3 * Mathf.PI * t));
             }
-            var clip = AudioClip.Create(up ? "Survey lock" : "Survey lost", samples.Length, 1, rate, false);
+            var clip = AudioClip.Create(warning ? "Thermal warning" : up ? "Survey lock" : "Survey lost", samples.Length, 1, rate, false);
             clip.SetData(samples, 0);
             return clip;
         }
@@ -92,6 +95,7 @@ namespace BeyondTheLastStar.Networking
         {
             if (acquired) Destroy(acquired);
             if (lost) Destroy(lost);
+            if (alarm) Destroy(alarm);
         }
 
         public void Show(CrewPlayer player, bool playing)
@@ -110,26 +114,57 @@ namespace BeyondTheLastStar.Networking
             marker.gameObject.SetActive(showTarget && vessel.Rock.gameObject.activeSelf);
             cross.gameObject.SetActive(playing && pilot);
             hud.gameObject.SetActive(playing && !open && (showTarget || survey.Armed || survey.Complete));
-            if (!playing && !open) { locked = false; return; }
+            if (!playing && !open) { locked = warned = tripped = false; return; }
 
             var fix = vessel.Fix;
             bool signal = fix.Locked && !vessel.Automatic;
-            if (locked != signal && !survey.Complete && (pilot || open))
+            if (locked != signal && (pilot || open))
                 speaker.PlayOneShot(signal ? acquired : lost);
             locked = signal;
             string mode = survey.Complete ? "COMPLETE" : survey.Armed ?
                 (signal ? "SCANNING" : "PAUSED") : signal ? "LOCKED" : "STANDBY";
             string guide = vessel.Automatic ? "TAKE HELM" : fix.Guidance;
             string reading = $"A-01    {fix.Range:F0} m    /    {guide}    /    AZ {fix.Azimuth:+0;-0;0}°    EL {fix.Elevation:+0;-0;0}°";
-            string report = $"A-01    /    {survey.Result.ToString().ToUpperInvariant()}    /    SURVEY COMPLETE";
-            hud.color = signal || survey.Complete ? Aqua : Amber;
-            hud.text = survey.Complete ? report : reading + $"    /    {mode}  {survey.Progress:P0}";
+            if (survey.Complete)
+            {
+                ShowCutter(survey, open, pilot, signal, reading);
+                return;
+            }
+            warned = tripped = false;
+            fill.GetComponent<Image>().color = Aqua;
+            hud.color = signal ? Aqua : Amber;
+            hud.text = reading + $"    /    {mode}  {survey.Progress:P0}";
             if (!open) return;
-            state.color = signal || survey.Complete ? Aqua : Amber;
+            state.color = signal ? Aqua : Amber;
             state.text = $"{mode}    {survey.Progress:P0}";
             telemetry.text = $"{fix.Range:F1} m      /      {fix.Angle:F1}°      /      {fix.Speed:F1} m/s      /      QUALITY  {(vessel.Automatic ? 0 : fix.Quality)}%";
             fill.sizeDelta = new Vector2(596 * survey.Progress, 8);
-            result.text = survey.Complete ? report : reading;
+            result.text = reading;
+        }
+
+        private void ShowCutter(SurveyState s, bool open, bool pilot, bool signal, string reading)
+        {
+            bool warning = s.Heat >= 66;
+            if ((pilot || open) && ((warning && !warned) || (s.Tripped && !tripped)))
+                speaker.PlayOneShot(alarm);
+            warned = warning;
+            tripped = s.Tripped;
+            string mode = s.Tripped ? "TRIPPED" : s.Remaining == 0 ? (s.Buffer > 0 ? "BANK ORE" : "DEPLETED") :
+                s.Cutting ? (!signal ? "PAUSED" : warning ? "BANK NOW" : "CUTTING") : "IDLE";
+            var color = warning || s.Tripped ? new Color(1, .36f, .24f) : signal ? Aqua : Amber;
+            string totals = $"{s.Result}   /   Rock {s.Remaining}    Buffer {s.Buffer}    Cargo {s.Cargo}/{SurveyState.Deposit}";
+            hud.color = color;
+            hud.text = $"{reading}\n{mode}   {s.Heat:F0}% heat    /    {totals}";
+            if (!open) return;
+            state.color = color;
+            state.text = $"{mode}    {s.Heat:F0}% heat";
+            telemetry.text = totals;
+            fill.GetComponent<Image>().color = color;
+            fill.sizeDelta = new Vector2(5.96f * s.Heat, 8);
+            result.text = s.Tripped ? "Buffer lost. Cutter resets at 25% heat." :
+                s.Cutting && warning ? "BANK before 100% or lose buffered ore." :
+                !signal ? reading : s.Remaining == 0 && s.Buffer == 0 ? "A-01 depleted. Cargo secured." :
+                "CUT extracts ore. BANK stops the cutter and secures the buffer.";
         }
 
         private void LateUpdate()
@@ -172,11 +207,25 @@ namespace BeyondTheLastStar.Networking
             switch (key)
             {
                 case "help":
-                    output.text = "scan starts or arms a survey. Hold alignment for 5 s. Loss pauses progress.\nstatus checks lock. abort clears progress. report reads ore. exit leaves the seat.";
+                    output.text = survey.Complete ? "cut extracts while locked. bank stops and stores ore. Cool below 78% before cutting.\nAt 100% the buffer is lost. Banked cargo stays safe." : "scan starts or arms a survey. Hold alignment for 5 s. Loss pauses progress.\nstatus checks lock. abort clears progress. report reads ore. exit leaves the seat.";
                     break;
                 case "status":
                     output.text = vessel.Automatic ? "Pilot needed. Leave the route using the left helm." :
                         $"Speed {vessel.Velocity.magnitude:F2} m/s   /   {vessel.Fix.Guidance}   /   Signal {vessel.Fix.Quality}%";
+                    break;
+                case "cut":
+                    if (!survey.Complete) output.text = "Scan A-01 first.";
+                    else if (survey.Tripped) output.text = "Wait for 25% heat.";
+                    else if (survey.Remaining == 0) output.text = "No ore left. Bank any remaining buffer.";
+                    else
+                    {
+                        user.StationRpc(StationCommand.Cut);
+                        output.text = "Cut requested. Each second of lock adds 22% heat. BANK before 100%.";
+                    }
+                    break;
+                case "bank":
+                    if (survey.Complete) user.StationRpc(StationCommand.Bank);
+                    output.text = survey.Complete ? "Stop and bank requested. Watch cargo for confirmation." : "Scan A-01 first.";
                     break;
                 case "scan":
                     if (!survey.Complete) user.StationRpc(StationCommand.Scan);
