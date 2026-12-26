@@ -12,6 +12,9 @@ namespace BeyondTheLastStar.Presentation
         private VesselFlight ship;
         private TextMesh status;
         private int lastState = -1;
+        private readonly Dictionary<Renderer, int> decks = new();
+
+        private bool Lit(Renderer item) => ship.Grid.Lights && ship.Decks.Lights(decks[item]);
         private bool fault;
         private MaterialPropertyBlock dim;
 
@@ -23,6 +26,9 @@ namespace BeyondTheLastStar.Presentation
             foreach (var part in transform.root.GetComponentsInChildren<MeshRenderer>())
             {
                 if (!part.sharedMaterial || part.transform.IsChildOf(transform)) continue;
+                var group = part.transform;
+                while (group.parent && group.parent != transform.root) group = group.parent;
+                decks[part] = DeckSystems.DeckIndex(group);
                 string material = part.sharedMaterial.name;
                 if (material == "Lamp") fixtures.Add(part);
                 else if (material == "Deck" || material == "Graphite" || material == "Bulkhead" ||
@@ -35,19 +41,20 @@ namespace BeyondTheLastStar.Presentation
         private void LateUpdate()
         {
             var grid = ship.Grid;
-            if (grid.State == lastState && fault == ship.Fault) return;
+            int state = grid.State | (ship.Decks.Breakers << 8);
+            if (state == lastState && fault == ship.Fault) return;
             fault = ship.Fault;
-            lastState = grid.State;
-            foreach (var item in fixtures) item.enabled = grid.Lights;
+            lastState = state;
+            foreach (var item in fixtures) item.enabled = Lit(item);
             foreach (var item in machines) item.enabled = grid.Machinery;
             foreach (var item in surfaces)
             {
-                if (!grid.Lights)
+                if (!Lit(item))
                 {
                     dim.SetColor("_BaseColor", item.sharedMaterial.GetColor("_BaseColor") * .28f);
                     dim.SetColor("_EmissionColor", Color.black);
                 }
-                item.SetPropertyBlock(grid.Lights ? null : dim);
+                item.SetPropertyBlock(Lit(item) ? null : dim);
             }
             status.text = grid.Tripped ? "BATTERY   /   RESTART" :
                 !grid.Gravity ? "GRAVITY OFF" : fault ? "CHECK REGULATOR" : $"{grid.Draw} / {grid.Supply} kW";

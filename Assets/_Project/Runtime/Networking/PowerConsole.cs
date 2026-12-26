@@ -5,21 +5,19 @@ using UnityEngine.UI;
 namespace BeyondTheLastStar.Networking
 {
     // Local battery-backed display. All switching goes through the operator's owner RPC.
-    internal sealed class PowerConsole
+    internal sealed class PowerConsole : ConsoleLayout
     {
         private static readonly Color Ink = new(.022f,.054f,.085f);
         private static readonly Color Slate = new(.067f,.14f,.18f);
         private static readonly Color Mint = new(.35f,.94f,.83f);
         private static readonly Color Amber = new(1,.68f,.29f);
         private readonly RectTransform root, bar;
-        private readonly Font font;
         private readonly Text meter, note, drill, mode;
         private readonly Text[] switches = new Text[4];
         private CrewPlayer crew;
 
-        public PowerConsole(Transform canvas, Font font)
+        public PowerConsole(Transform canvas, Font font) : base(font)
         {
-            this.font = font;
             root = Box(canvas, "Engineering console", 0, 0, 710, 458, Ink);
             Box(root, "Battery strip", 0, 227, 710, 4, Mint);
             Write(root, "D04    /    POWER DISTRIBUTION", -113, 191, 430, 22, Color.white);
@@ -79,39 +77,6 @@ namespace BeyondTheLastStar.Networking
             var rect = Box(root, key.ToString(), x,y,312,46,key == Switch.Restart ? new Color(.48f,.20f,.075f) : Slate);
             Click(rect, () => crew.PowerRpc(key, crew.Vessel.Grid.State));
             return Write(rect, "", 0,0,305,16, Color.white);
-        }
-
-        private static void Click(RectTransform rect, UnityEngine.Events.UnityAction action)
-        {
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = rect.GetComponent<Image>();
-            button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
-            button.onClick.AddListener(action);
-        }
-
-        private static RectTransform Box(Transform parent, string name, float x,float y,float w,float h,Color color)
-        {
-            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            image.transform.SetParent(parent,false);
-            image.color = color;
-            image.rectTransform.anchoredPosition = new Vector2(x,y);
-            image.rectTransform.sizeDelta = new Vector2(w,h);
-            return image.rectTransform;
-        }
-
-        private Text Write(Transform parent,string value,int x,int y,int width,int size,Color color)
-        {
-            var text = new GameObject("Readout",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
-            text.transform.SetParent(parent,false);
-            text.rectTransform.anchoredPosition = new Vector2(x,y);
-            text.rectTransform.sizeDelta = new Vector2(width,46);
-            text.alignment = TextAnchor.MiddleCenter;
-            text.font = font;
-            text.fontSize = size;
-            text.text = value;
-            text.color = color;
-            text.raycastTarget = false;
-            return text;
         }
     }
 }

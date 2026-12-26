@@ -66,7 +66,7 @@ On first sync or corrections over 256 m the receiving peer resets its presentati
 
 ## Phase 1H seeded system
 
-Vessel protocol 23 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
+Vessel protocol 25 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
 
 The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
 
@@ -80,7 +80,7 @@ Subtract a local origin in double precision before conversion to Unity floats. R
 
 ## Four-deck walkthrough
 
-FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 22 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
+FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 24 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
 
 ## Tethered inspection
 
@@ -92,13 +92,13 @@ The view stays aligned to the ship's up axis. The tether is a straight visual li
 
 ## Ship audio and repair drill
 
-FourDeckTest uses protocol 22 and VesselTest uses 23. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
+FourDeckTest uses protocol 24 and VesselTest uses 25. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
 
 Only server movement accumulates footstep distance. After 1.55 m of grounded horizontal travel a server RPC tells each client which impact to play at the crew avatar. Prediction and replay do not emit steps. Stair slopes use colliders named Ramp. Keep that name when editing the stairs. Emitters use local ship coordinates and distance attenuation without wall occlusion. Batch mode skips playback.
 
 ## Survey authority and console
 
-Vessel protocol 23 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
+Vessel protocol 25 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
 
 Deposit stream v1 uses the host seed and a fixed A-01 identifier. Only the mineral varies in this prototype. The report lives for one session. SurveyConsole keeps typed input, buttons and lock tones local. Clients send predefined station commands. The console accepts no arbitrary code or administrative commands.
 
@@ -131,3 +131,11 @@ Gravity loss removes acceleration from cabin movement without changing ship pose
 Derive system, planet and terrain streams from the world seed, generator version, stable object ID and purpose using a specified stable algorithm. Avoid runtime hash codes, shared random state and traversal-order dependencies. Physics outcomes come from the authority.
 
 Save the versioned seed and changes such as depleted deposits alongside ship, crew and Signal state. Key character records separately. Restore the matching baseline before applying changes. Reject unsupported versions without overwriting the save. Test reordered generation, save round trips and duplicate commands.
+
+## Deck access and services
+
+FourDeckTest builds 23 two-leaf doors at runtime from the lintels of the named rooms. The bridge approach, stairs, lift placeholder and exterior EVA hatch remain separate. The prototype expects corridor walls at x = +/-2 m, a 1.16 m lintel and 4 m deck spacing. Recheck these dimensions, door widths and the aft panels when replacing the blockout.
+
+DeckSystems assigns six stable slots per deck, with the final D01 slot unused. Changing the slot order requires a protocol bump. The server steps HydraulicDoor from authoritative player positions, keeps moving doorways clear of crew and validates button range, console deck, command and displayed settings. Flight snapshots carry two bits per mode, eight local isolation flags and five bits per aperture including the direction. Late joiners can render current travel without replaying previous audio. The settings reset with the session. PowerGrid remains the global supply. Deck switches isolate local fixtures and ventilation audio downstream without changing the prototype load budget. Doors and control panels remain usable on battery power.
+
+The two mono clips under Audio/Resources/Hydraulics are faded extracts of the supplied hydro_door_open_close.mp3, cut at 0.24-1.84 s and 2.33 s to the end. Each doorway has a spatial emitter. No emitter is needed on a headless server.

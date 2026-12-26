@@ -25,6 +25,7 @@ namespace BeyondTheLastStar.Networking
         private Simulation.VesselFlight vessel;
         private SurveyConsole survey;
         private PowerConsole power;
+        private DeckConsole deckConsole;
         private RectTransform fabricator;
         private Text materials, machineStatus;
         private Button craft, storage;
@@ -163,6 +164,7 @@ namespace BeyondTheLastStar.Networking
                 if (vessel.FourDeck)
                 {
                     power = new PowerConsole(canvas.transform, font);
+                    deckConsole = new DeckConsole(canvas.transform, font);
                     BuildFabricator(canvas.transform);
                 }
             }
@@ -211,8 +213,9 @@ namespace BeyondTheLastStar.Networking
             var player = connected ? Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject : null;
             var crew = player ? player.GetComponent<CrewPlayer>() : null;
             power?.Show(crew);
+            deckConsole?.Show(crew);
             ShowFabricator(crew);
-            surveyOpen = crew && (crew.Surveying || crew.PowerOpen || crew.FabricatorOpen);
+            surveyOpen = crew && (crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);

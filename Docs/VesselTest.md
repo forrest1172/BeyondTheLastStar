@@ -70,7 +70,7 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 22 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 24 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
@@ -115,3 +115,12 @@ In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passa
 4. Check the regulator warning at Monitoring and reset it in Gravity. The separate regulator drill does not cause a trip by itself.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedding, overload and recovery with two Windows players.
+
+## Deck controls and hydraulic doors
+
+1. From the aft crossway walk toward the bow. Find the cyan DECK CONTROL screen on the left before the first room. Press E to use it and E or Escape to leave.
+2. Approach a cyan door from either side. Check the opening sound, walk into the threshold, pause and then move clear. Check that both leaves retract and close with a separate sound. Repeat at the extra-wide D03 bays.
+3. Choose Soft lock. Verify that approach alone leaves the door closed. Press E beside the amber switch on either side. Allow three seconds and clear the threshold to see it shut.
+4. Choose Hard lock and verify that neither approach nor E opens it. Have a second player select Override. Confirm a six-second opening followed by automatic closure and a red switch. Return to Active before entering alone.
+5. Toggle Lights and Vent independently. Check the fixtures on the adjacent deck and listen near the mid-deck fan. Turn off the main lighting or machinery bus in Engineering and verify the local panel cannot bypass it. Reconnect and verify the current door modes and local switch states.
+6. The Windows -Seal run routes the operator to the D03 panel to soft-lock Processing. Both peers must observe the mode before the crew enter with the button, exchange the seal and complete the repair.

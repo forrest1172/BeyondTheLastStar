@@ -87,3 +87,7 @@ The prototype generates its own lock and warning tones. Priority recordings are 
 Aim for a ten-minute trip with two friends. Swap roles for a second run. Observe who waits, what information they call out, and whether they choose a second cut. Ask each player which decision they would change. Repeat solo. If the pilot simply waits, revise positioning or scanning before adding more jobs. If both roles are engaging, time a repair drill in the revised four-deck layout.
 
 Later experiments can vary deposits and hazards by seed, then expand the available recipes. Revisit formal roles, AI substitutes, ship defence and three progression tracks after the basic trip works. These are proposals, not scheduled releases.
+
+### Phase 3D follow-up | Deck access
+
+Verify the [deck control route](VesselTest.md) on all four levels. The current blockout supports automatic, soft-locked and hard-locked entrances, temporary overrides, local lighting and ventilation audio. Revisit solo lockout recovery and permanent panel positions with the next ship layout.

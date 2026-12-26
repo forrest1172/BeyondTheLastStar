@@ -15,6 +15,7 @@ namespace BeyondTheLastStar.Simulation
     {
         [SerializeField] private bool fourDeck;
         public bool FourDeck => fourDeck;
+        public DeckSystems Decks { get; private set; }
         public PowerGrid Grid { get; } = new();
         public Transform Switchboard { get; private set; }
         public bool NearPower(Vector3 p) => Switchboard && InReach(p, Switchboard.position);
@@ -35,7 +36,7 @@ namespace BeyondTheLastStar.Simulation
             if (!fourDeck) return null;
             if (NearPower(position)) return "E    /    Engineering power console";
             if (InReach(position, Fabricator)) return "E   /   Fabricator and locker";
-            if (!InReach(position, CoolantPump)) return null;
+            if (!InReach(position, CoolantPump)) return Decks.Hint(position);
             return Survey.Pump switch
             {
                 Cooling.Leaking => "Seal needed   /   D03 Processing",
@@ -95,6 +96,7 @@ namespace BeyondTheLastStar.Simulation
                 Audio = FindAnyObjectByType<ShipAudio>();
                 Switchboard = GameObject.Find("Engineering HMI").transform;
                 if (!Application.isBatchMode) Switchboard.gameObject.AddComponent<BusLighting>().Initialize(this);
+                Decks = new DeckSystems(Switchboard.root);
                 beacon = GameObject.Find("EVA beacon").GetComponent<Renderer>();
                 offline = beacon.sharedMaterial;
                 onlineLight = GameObject.Find("EVA guide").GetComponent<Renderer>().sharedMaterial;
@@ -135,6 +137,7 @@ namespace BeyondTheLastStar.Simulation
             Fault = false;
             BeaconOnline = false;
             Grid.Restart();
+            Decks?.Reset();
             drillTime = 25;
             Survey.Restore(Empty, false, 0, Ore.Unknown);
             Pilot = Empty;
@@ -192,6 +195,7 @@ namespace BeyondTheLastStar.Simulation
             Exterior.Rebase(displayed);
             if (!manager.IsServer) return;
             Grid.Step(Time.fixedDeltaTime);
+            Decks?.Step(manager, Time.fixedDeltaTime);
             if (fourDeck && drillTime > 0)
             {
                 drillTime -= Time.fixedDeltaTime;
@@ -219,7 +223,8 @@ namespace BeyondTheLastStar.Simulation
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, ulong carrier, bool dropped, Vector3 drop, byte power, float recovery)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, ulong carrier, bool dropped, Vector3 drop, byte power, float recovery,
+            ulong decks, ulong upper, ulong lower)
         {
             if (tick <= latest) return;
             SetSeed(seed);
@@ -228,6 +233,7 @@ namespace BeyondTheLastStar.Simulation
             Fault = fault;
             BeaconOnline = online;
             Grid.Restore(power, recovery);
+            Decks?.Apply(decks, upper, lower);
             Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump, carrier, dropped ? drop : (Vector3?)null);
             Pilot = pilot;
             Automatic = automatic;

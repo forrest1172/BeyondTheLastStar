@@ -10,7 +10,8 @@ namespace BeyondTheLastStar.Presentation
         [SerializeField] private Renderer beacon;
         [SerializeField] private Material warning, ready;
         [SerializeField] private Simulation.VesselFlight vessel;
-        private AudioSource motor, fan, alarm;
+        private AudioSource motor, alarm;
+        private readonly AudioSource[] fans = new AudioSource[4];
         private AudioClip pulse;
         private bool running;
 
@@ -35,7 +36,8 @@ namespace BeyondTheLastStar.Presentation
         {
             if (Application.isBatchMode) { enabled = false; return; }
             motor = Source(transform, new Vector3(7,-10,-14), drive, .22f, 9);
-            fan = Source(transform, new Vector3(-3,-1,-6), vent, .16f, 7);
+            for (int i = 0; i < fans.Length; i++)
+                fans[i] = Source(transform, new Vector3(-1, 2 - i * 4, -6), vent, .16f, 7);
             const int rate = 24000;
             var data = new float[rate * 2];
             for (int i = 0; i < rate; i++)
@@ -67,8 +69,17 @@ namespace BeyondTheLastStar.Presentation
             if (powered != running)
             {
                 running = powered;
-                if (running) { motor.Play(); fan.Play(); }
-                else { motor.Stop(); fan.Stop(); }
+                if (running) motor.Play();
+                else motor.Stop();
+            }
+            for (int i = 0; i < fans.Length; i++)
+            {
+                bool on = powered && vessel.Decks.Vent(i);
+                if (on != fans[i].isPlaying)
+                {
+                    if (on) fans[i].Play();
+                    else fans[i].Stop();
+                }
             }
             bool active = connected && vessel.Fault;
             if (active && !alarm.isPlaying) alarm.Play();

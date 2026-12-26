@@ -57,3 +57,9 @@ The Operations airlock takes a crewmate to a fixed handhold. Aim away from the s
 ## First field repair
 
 Banking the first two units of ore in FourDeckTest reveals a leaking cutter coolant pump. The crew can keep cutting with slower cooldowns or spend two ore of the surveyed type on a replacement seal. Processing fabricates it and Engineering fits it. Only the carrier can fit the part. The pump fails once per fresh expedition. A host can checkpoint banked mining progress and the current repair stage to resume on the same seed.
+
+## Hydraulic doors
+
+Room entrances default to active proximity operation. Cyan buttons indicate automatic mode, amber indicates a soft lock requiring E and red indicates hard lock. Both sides have a button. A door stays clear while a crew member crosses. A hard lock blocks both local buttons. A crewmate at the aft console can pulse the door open for six seconds or change its mode. A solo player can become isolated by entering a hard-locked room during a temporary override. Switch the room back to Active before entering alone.
+
+Each deck has independent lighting and ventilation fan controls near the aft stairs. Main power still comes from Engineering. Ventilation currently affects sound only. Atmosphere and pressure simulation are deferred.
