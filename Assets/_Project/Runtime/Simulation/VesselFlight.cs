@@ -1,6 +1,7 @@
 using System;
 using BeyondTheLastStar.Core;
 using BeyondTheLastStar.Core.Astronomy;
+using BeyondTheLastStar.Core.Survey;
 using BeyondTheLastStar.Presentation;
 using Unity.Mathematics;
 using Unity.Netcode;
@@ -14,6 +15,14 @@ namespace BeyondTheLastStar.Simulation
         public const ulong Empty = ulong.MaxValue;
         public static readonly Vector3 Chair = new(-2.65f, 1.08f, 9.12f);
         public static readonly Vector3 Aisle = new(-1.36f, 1.01f, 9);
+        public static readonly Vector3 SurveyChair = new(2.65f, 1.08f, 9.12f);
+        public static readonly Vector3 SurveyAisle = new(1.36f, 1.01f, 9);
+        public SurveyState Survey { get; } = new();
+        public Transform Rock { get; private set; }
+        private double3 rockPosition;
+        public SurveyFix Fix => new(Quaternion.Inverse(Ship.Rotation) *
+            GalacticPose.Relative(rockPosition, Ship.Position), Velocity.magnitude);
+        public static bool AtSurvey(Vector3 position) => Vector3.Distance(position, SurveyChair) < 1.85f;
         public ulong Pilot { get; private set; } = Empty;
         public bool Automatic { get; private set; } = true;
         // A nonzero system anchor exercises astronomical precision in every session.
@@ -36,6 +45,9 @@ namespace BeyondTheLastStar.Simulation
 
         private void Awake()
         {
+            Rock = transform.Find("Survey A-01");
+            var offset = Rock.localPosition;
+            rockPosition = StartPoint + new double3(offset.x, offset.y, offset.z);
             Exterior = new ExteriorOrigin(transform, StartPoint);
             if (!Application.isBatchMode) sky = new OrbitalSky(transform);
             SetSeed(StarSystem.DefaultSeed);
@@ -64,6 +76,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void ResetFlight()
         {
+            Survey.Restore(Empty, false, 0, Ore.Unknown);
             Pilot = Empty;
             Ship = displayed = Initial;
             Exterior.Reset(StartPoint);
@@ -78,7 +91,7 @@ namespace BeyondTheLastStar.Simulation
 
         public bool Claim(ulong owner, Vector3 position)
         {
-            if (Pilot != Empty || !Near(position)) return false;
+            if (Pilot != Empty || Survey.Operator == owner || !Near(position)) return false;
             Pilot = owner;
             Automatic = false;
             Braking = false;
@@ -88,6 +101,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void Release(ulong owner)
         {
+            Survey.Request(owner, StationCommand.Exit, false, false);
             if (Pilot != owner) return;
             Pilot = Empty;
             thrust = turn = Vector3.zero;
@@ -124,6 +138,7 @@ namespace BeyondTheLastStar.Simulation
                 Velocity = GalacticPose.Relative(Sample(t + 0.02).Position, Ship.Position) / 0.02f;
                 return;
             }
+            Survey.Step(Fix, Time.fixedDeltaTime, SystemData.Seed);
             if (Time.fixedTimeAsDouble - lastInput > 0.25)
             {
                 turn = thrust = Vector3.zero;
@@ -137,12 +152,13 @@ namespace BeyondTheLastStar.Simulation
         }
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
-            Vector3 velocity, bool braking)
+            Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore)
         {
             if (tick <= latest) return;
             SetSeed(seed);
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
+            Survey.Restore(surveyor, armed, progress, ore);
             Pilot = pilot;
             Automatic = automatic;
             Ship = new GalacticPose(position, rotation);
@@ -163,7 +179,7 @@ namespace BeyondTheLastStar.Simulation
         private void LateUpdate()
         {
             var manager = NetworkManager.Singleton;
-            if ((!manager || !manager.IsListening) && (latest != 0 || !Automatic || Exterior.Shifts > 0 ||
+            if ((!manager || !manager.IsListening) && (latest != 0 || Survey.Operator != Empty || Survey.Complete || !Automatic || Exterior.Shifts > 0 ||
                 !Ship.Position.Equals(StartPoint))) ResetFlight();
             if (snapPending) return;
             float blend = 1 - Mathf.Exp(-22 * Time.deltaTime);
@@ -185,7 +201,7 @@ namespace BeyondTheLastStar.Simulation
             }
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "F    /    Take helm" : "Helm occupied    /    " + state;
-            if (position.z > 5 && Pilot == Empty) return "COCKPIT    /    Approach left seat and press F";
+            if (position.z > 5) return "COCKPIT    /    F    Left: helm     Right: survey console";
             return $"KESTREL 07    /    {compartment}    /    {state}    {Velocity.magnitude:F1} m/s";
         }
     }

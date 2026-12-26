@@ -22,6 +22,7 @@ namespace BeyondTheLastStar.Networking
         private Text seedLabel, navigation;
         private string seedText;
         private Simulation.VesselFlight vessel;
+        private SurveyConsole survey;
         public int Seed => int.TryParse(seedText, out var seed) ? seed : Core.Astronomy.StarSystem.DefaultSeed;
 
         private void OnDisable()
@@ -52,7 +53,7 @@ namespace BeyondTheLastStar.Networking
             }
             if (vessel)
             {
-                navigation.gameObject.SetActive(!panel.gameObject.activeSelf);
+                navigation.gameObject.SetActive(!panel.gameObject.activeSelf && !surveyOpen);
                 if (navigation.gameObject.activeSelf && Camera.main)
                     navigation.text = vessel.Navigation(Camera.main.transform);
                 seedBox.SetActive(connect.activeSelf);
@@ -105,6 +106,8 @@ namespace BeyondTheLastStar.Networking
                 navigation.rectTransform.anchorMin = navigation.rectTransform.anchorMax = new Vector2(.5f, 0);
                 navigation.rectTransform.sizeDelta = new Vector2(740, 40);
                 navigation.gameObject.AddComponent<Shadow>();
+                survey = gameObject.AddComponent<SurveyConsole>();
+                survey.Build(canvas.transform, font, vessel);
             }
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
             Label(panel, "BEYOND THE LAST STAR", 158, 21);
@@ -124,15 +127,22 @@ namespace BeyondTheLastStar.Networking
             Refresh("Ready", false, false, false);
         }
 
+        private bool surveyOpen;
+
         public void Refresh(string message, bool listening, bool connected, bool busy)
         {
-            panel.gameObject.SetActive(!connected || Cursor.lockState != CursorLockMode.Locked);
-            gravityHint.gameObject.SetActive(!panel.gameObject.activeSelf);
-            if (!panel.gameObject.activeSelf)
+            var player = connected ? Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject : null;
+            var crew = player ? player.GetComponent<CrewPlayer>() : null;
+            surveyOpen = crew && crew.Surveying;
+            panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
+            bool playing = !panel.gameObject.activeSelf && !surveyOpen;
+            gravityHint.gameObject.SetActive(playing);
+            if (survey) survey.Show(crew, playing);
+            if (playing && crew)
             {
-                var player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject;
-                if (player && player.TryGetComponent<CrewPlayer>(out var crew))
-                    gravityHint.text = crew.Vessel ? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
+                    gravityHint.text = crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
+                        ? "F    /    Open survey console" : "Survey console occupied")
+                        : crew.Vessel ? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
                         : crew.Riding ? "MOVING DECK    /    Space   Jump off with deck velocity"
                         : Simulation.GravityChamber.Contains(player.transform.position)
                         ? $"GRAVITY BAY    /    {crew.ActiveField}       G   Cycle       R   Restore floor"

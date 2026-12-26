@@ -1,4 +1,4 @@
-# Phase 1H | Kestrel 07
+# Phase 2A | Kestrel 07
 
 Before hosting, click **Host seed**, erase the default with Backspace and type up to nine digits. A blank field uses 7307. Clients automatically use the host's seed. Restart with the same number to repeat the initial arrangement. Press **N** while walking or piloting to cycle targets. The bottom line shows distance to centre in kilometres, azimuth (positive right) and elevation (positive up) relative to the view. A bearing near zero on both axes means you are looking at the target.
 
@@ -32,7 +32,16 @@ Thrust changes velocity. Release thrust to coast. Turning alone leaves the direc
 
 For a visual origin check, accelerate to 12 m/s, then coast past 150 m. Watch a nearby rock cross a cockpit window and have another player stand on a deck marking. Neither should jump when the local origin changes. The debris field is finite. The distant planet and stars remain visible beyond it. Brake with X.
 
-The right seat remains decorative. Hull crossing, pressure, exterior collisions and EVA are still future work.
+## Survey A-01
+
+1. Take the left seat with F to end automatic flight. Steer toward the orange A-01 marker. Use the ship's azimuth and elevation readings to line up on the rock. The N key still cycles celestial navigation targets separately.
+2. Aim for 65 m and brake with X. Keep the target 35–95 m away, within 10° of straight ahead and ship speed at or below 2 m/s. Solo pilots can now press F to leave the helm.
+3. Approach the right chair from the aisle and press F. Click **Scan** or type `scan` and press Enter. You can arm the scanner before the pilot has a lock. Accumulate five seconds of lock to share the ore report.
+4. In co-op, turn away mid-scan and realign. Check the falling and rising tones, paused progress and automatic recovery. Repeat with sound muted to check the visual cues.
+
+Use `help` for commands, `status` for telemetry and `report` for the result. Both `abort` and leaving the station with `exit` or Escape discard unfinished progress. A completed report lasts until the session ends.
+
+For loopback checks run `./Tools/Test-NetworkSpawn.ps1 -Survey` and then `./Tools/Test-NetworkSpawn.ps1 -Survey -Solo`. Expect SURVEY PASS on both peers with matching ore and recovery in the paired run, then a solo pass after changing seats.
 
 ## Verification
 

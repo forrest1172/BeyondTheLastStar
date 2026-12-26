@@ -1,0 +1,84 @@
+using UnityEngine;
+
+namespace BeyondTheLastStar.Core.Survey
+{
+    public enum StationCommand : byte { Enter, Exit, Scan, Abort }
+    public enum Ore : byte { Unknown, Iron, Nickel, Cobalt, Copper }
+
+    // The pilot aligns the ship's forward axis, independent of the observer's view.
+    public readonly struct SurveyFix
+    {
+        public readonly float Range, Angle, Speed, Azimuth, Elevation;
+        public int Quality => Locked ? Mathf.RoundToInt(100 - Angle * 3 - Speed * 5 - Mathf.Abs(Range - 65) / 3) : 0;
+        public bool Locked => Range >= 35 && Range <= 95 && Angle <= 10 && Speed <= 2;
+        public string Guidance => Range > 95 ? "APPROACH" : Range < 35 ? "BACK AWAY" :
+            Speed > 2 ? "BRAKE" : Angle > 10 ? "ALIGN" : "ON TARGET";
+
+        public SurveyFix(Vector3 local, float speed)
+        {
+            Range = local.magnitude;
+            Speed = speed;
+            Angle = Vector3.Angle(Vector3.forward, local);
+            Azimuth = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+            Elevation = Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg;
+        }
+    }
+
+    public sealed class SurveyState
+    {
+        public const ulong Vacant = ulong.MaxValue;
+        public const float Duration = 5;
+        public ulong Operator { get; private set; } = Vacant;
+        public bool Armed { get; private set; }
+        public float Progress { get; private set; }
+        public Ore Result { get; private set; }
+        public bool Complete => Result != Ore.Unknown;
+
+        public void Restore(ulong occupant, bool armed, float progress, Ore result)
+        {
+            Operator = occupant;
+            Armed = armed;
+            Progress = progress;
+            Result = result;
+        }
+
+        public bool Request(ulong caller, StationCommand command, bool nearby, bool pilot)
+        {
+            if (caller == Vacant || pilot) return false;
+            if (command == StationCommand.Enter)
+            {
+                if (!nearby || Operator != Vacant) return false;
+                Operator = caller;
+                return true;
+            }
+            if (Operator != caller) return false;
+            if (command == StationCommand.Exit)
+            {
+                Operator = Vacant;
+                Armed = false;
+                if (!Complete) Progress = 0;
+                return true;
+            }
+            if (!nearby || Complete) return false;
+            if (command == StationCommand.Scan) Armed = true;
+            else if (command == StationCommand.Abort)
+            {
+                Armed = false;
+                Progress = 0;
+            }
+            else return false;
+            return true;
+        }
+
+        public void Step(SurveyFix fix, float seconds, int seed)
+        {
+            if (!Armed || !fix.Locked) return;
+            Progress = Mathf.Min(1, Progress + seconds / Duration);
+            if (Progress < 1) return;
+            // Survey A-01, deposit stream v1. No mutable global random state.
+            uint sample = unchecked(((uint)seed ^ 0xA010001u) * 2654435761u);
+            Result = (Ore)(1 + (sample >> 30));
+            Armed = false;
+        }
+    }
+}

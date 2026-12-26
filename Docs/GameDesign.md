@@ -25,3 +25,9 @@ A ship can keep moving while its gravity fails. Future generator damage or power
 Future traversal experiment: let a drifting player push off a surface within reach, aiming with the first-person view. Decide how surface angle limits the impulse and how to communicate reach. Keep unassisted drift free of continuous propulsion.
 
 Build dread through isolation and inconsistencies the crew can investigate. For example, a distress call might repeat the crew's own recent conversation. Give players a chance to recognize danger and retreat. Keep the source of the Signal unresolved during early prototypes.
+
+## First survey aboard Kestrel 07
+
+The pilot holds position on asteroid A-01 while a prospector at the right bridge chair watches signal quality and calls out corrections. Losing lock pauses the scan. Regaining it preserves the crew's work. A solo player can stop the ship and switch chairs. Anyone can operate an available station.
+
+The prototype HMI opens as a local screen overlay at the chair. Buttons and short typed commands perform the same tasks. The crew shares a mineral identification. Extraction, heat and cargo are reserved for Phase 2B.

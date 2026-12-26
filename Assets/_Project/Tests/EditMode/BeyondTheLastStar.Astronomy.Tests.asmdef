@@ -1,6 +1,6 @@
 {
     "name": "BeyondTheLastStar.Astronomy.Tests",
-    "references": ["BeyondTheLastStar.Astronomy", "Unity.Mathematics"],
+    "references": ["BeyondTheLastStar.Astronomy", "BeyondTheLastStar.Survey", "Unity.Mathematics"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

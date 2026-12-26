@@ -21,7 +21,9 @@ Complete one measurable milestone at a time. Use placeholder geometry and defer 
 
 Before expanding content, measure frame time, network traffic and save size on the expedition prototype. Use those results to set streaming and replication budgets.
 
-## Proposed next steps | First ore run
+## First ore run
+
+Phase 2A is playable in [VesselTest](VesselTest.md). Before moving to 2B, try a Relay session, swap seats and check whether the pilot can recover lock from the operator's callouts. Check keyboard and mouse use at the console and listen for both lock cues. The larger four-deck layout remains a proposal for after the ore run playtest.
 
 The [brainstorming list](ToDo.md) keeps the full vision. The immediate question is whether piloting and working a station are both enjoyable. Use Kestrel 07 and the existing flight range for a short test. Give the crew a reason to talk before building a larger ship.
 

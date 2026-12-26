@@ -1,14 +1,17 @@
-param([string]$Player, [switch]$Vessel)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo)
 $ErrorActionPreference = 'Stop'
+if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
+if ($Survey) { $Vessel = $true }
 $scene = if ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
-$scenario = if ($Vessel) { '-testVessel' } else { '-testMovement' }
+$scenario = if ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 $checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
 $peers = @()
 try {
-    foreach ($role in 'Host','Client') {
+    $roles = if ($Solo) { 'Host' } else { 'Host','Client' }
+    foreach ($role in $roles) {
         $log = Join-Path $env:TEMP "Beyond-$run-$role.log"
         $seed = if ($role -eq 'Host') { 81421 } else { 17 }
         $process = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -ArgumentList @(
@@ -26,6 +29,10 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
+                if ($Survey) {
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SURVEY PASS owner=(\d+) ore=(\w+) solo=(\w+) recovered=(\w+)' | Select-Object -First 1)
+                    continue
+                }
                 $complete = $true
                 foreach ($check in $checks) {
                     foreach ($owner in 0,1) {
@@ -37,7 +44,19 @@ try {
                 }
             }
         }
-        if ($matchesFound.Count -eq 2) {
+        if ($Survey -and $matchesFound.Count -eq $peers.Count) {
+            $ore = $matchesFound[0].Matches[0].Groups[2].Value
+            for ($i=0; $i -lt $peers.Count; $i++) {
+                $match = $matchesFound[$i].Matches[0].Groups
+                if ($match[1].Value -ne "$i" -or $match[2].Value -ne $ore -or $ore -eq 'Unknown' -or
+                    $match[3].Value -ne $Solo.ToString() -or (!$Solo -and $match[4].Value -ne 'True')) {
+                    throw 'Survey results did not agree'
+                }
+            }
+            $matchesFound.Line
+            return
+        }
+        if (!$Survey -and $matchesFound.Count -eq 2) {
             if ($Vessel) {
                 $samples = foreach ($peer in $peers) {
                     $result = Select-String -LiteralPath $peer.Log -Pattern 'SYSTEM PASS owner=0 seed=81421 moon=(.+)' | Select-Object -First 1
@@ -54,7 +73,7 @@ try {
             return
         }
     } while ((Get-Date) -lt $deadline)
-    throw "Timed out waiting for both peers to confirm spawn and $checks"
+    throw "Timed out waiting for $scenario. See the player logs above."
 }
 finally {
     foreach ($peer in $peers) {
