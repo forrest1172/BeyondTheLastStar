@@ -14,6 +14,9 @@ namespace BeyondTheLastStar.Simulation
     {
         [SerializeField] private bool fourDeck;
         public bool FourDeck => fourDeck;
+        public int Crossings { get; set; }
+        private Transform hatch;
+        public Material TetherMaterial { get; private set; }
         public ShipAudio Audio { get; private set; }
         public static readonly Vector3 Regulator = new(5, -10.5f, -3.5f);
         public bool Fault { get; private set; }
@@ -60,7 +63,12 @@ namespace BeyondTheLastStar.Simulation
 
         private void Awake()
         {
-            if (fourDeck) Audio = FindAnyObjectByType<ShipAudio>();
+            if (fourDeck)
+            {
+                Audio = FindAnyObjectByType<ShipAudio>();
+                hatch = GameObject.Find("EVA hatch").transform;
+                TetherMaterial = GameObject.Find("EVA rail").GetComponent<Renderer>().sharedMaterial;
+            }
             Rock = transform.Find("Survey A-01");
             var offset = Rock.localPosition;
             rockPosition = StartPoint + new double3(offset.x, offset.y, offset.z);
@@ -203,6 +211,12 @@ namespace BeyondTheLastStar.Simulation
 
         private void LateUpdate()
         {
+            if (hatch)
+            {
+                var p = hatch.localPosition;
+                p.z = Mathf.MoveTowards(p.z, Crossings > 0 ? 2.9f : 0, 7 * Time.deltaTime);
+                hatch.localPosition = p;
+            }
             var manager = NetworkManager.Singleton;
             if ((!manager || !manager.IsListening) && (latest != 0 || Survey.Operator != Empty || Survey.Complete || !Automatic || Exterior.Shifts > 0 ||
                 !Ship.Position.Equals(StartPoint))) ResetFlight();
@@ -227,6 +241,7 @@ namespace BeyondTheLastStar.Simulation
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "F    /    Take helm" : "Helm occupied    /    " + state;
             if (position.z > 5) return "COCKPIT    /    F    Left: helm     Right: survey console";
+            if (fourDeck && EvaMotion.Near(position)) return "F    /    Cycle airlock and attach tether";
             if (fourDeck)
             {
                 int deck = Mathf.Clamp(Mathf.RoundToInt((1 - position.y) / 4), 0, 3);

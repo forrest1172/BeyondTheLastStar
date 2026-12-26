@@ -1,22 +1,32 @@
-param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva)
 $ErrorActionPreference = 'Stop'
 if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
 if ($Survey) { $Vessel = $true }
 if ($Drill -and ($Survey -or $Solo -or $Vessel)) { throw 'Use -Drill alone' }
-$scene = if ($Drill) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+if ($Eva -and ($Survey -or $Solo -or $Vessel -or $Drill)) { throw 'Use -Eva alone' }
+$scene = if ($Drill -or $Eva) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
-$scenario = if ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
+$scenario = if ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 $checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
 $peers = @()
 try {
-    $roles = if ($Solo) { 'Host' } else { 'Host','Client' }
+    $roles = if ($Eva) { 'Host','Client','Late' } elseif ($Solo) { 'Host' } else { 'Host','Client' }
     foreach ($role in $roles) {
         $log = Join-Path $env:TEMP "Beyond-$run-$role.log"
         $seed = if ($role -eq 'Host') { 81421 } else { 17 }
+        if ($role -eq 'Late') {
+            $limit = (Get-Date).AddSeconds(60)
+            while (!(Test-Path -LiteralPath $peers[0].Log) -or
+                !(Select-String -LiteralPath $peers[0].Log -Pattern 'EVA OUTSIDE')) {
+                if ((Get-Date) -gt $limit) { throw 'EVA never reached exterior' }
+                Start-Sleep -Milliseconds 200
+            }
+        }
+        $startRole = if ($role -eq 'Late') { 'Client' } else { $role }
         $process = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -ArgumentList @(
-            "-test$role", $scenario, "-systemSeed $seed", '-batchmode', '-nographics', "-logFile `"$log`""
+            "-test$startRole", $scenario, "-systemSeed $seed", '-batchmode', '-nographics', "-logFile `"$log`""
         )
         $peers += [pscustomobject]@{ Process = $process; Log = $log }
         Write-Output "$role log $log"
@@ -30,6 +40,12 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
+                if ($Eva) {
+                    if ($lines -match 'EVA (unauthorized|inward|repeated)') { throw 'EVA validation failed' }
+                    $id = $matchesFound.Count
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "EVA PASS observer=$id " | Select-Object -First 1)
+                    continue
+                }
                 if ($Drill) {
                     $owner = $matchesFound.Count
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "DRILL PASS owner=$owner " | Select-Object -First 1)
@@ -50,6 +66,7 @@ try {
                 }
             }
         }
+        if ($Eva -and $matchesFound.Count -eq 3) { $matchesFound.Line; return }
         if ($Drill -and $matchesFound.Count -eq 2) {
             $matchesFound.Line
             return
@@ -66,7 +83,7 @@ try {
             $matchesFound.Line
             return
         }
-        if (!$Survey -and $matchesFound.Count -eq 2) {
+        if (!$Survey -and !$Eva -and $matchesFound.Count -eq 2) {
             if ($Vessel) {
                 $samples = foreach ($peer in $peers) {
                     $result = Select-String -LiteralPath $peer.Log -Pattern 'SYSTEM PASS owner=0 seed=81421 moon=(.+)' | Select-Object -First 1

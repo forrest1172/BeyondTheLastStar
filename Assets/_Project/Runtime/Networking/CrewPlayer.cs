@@ -35,6 +35,18 @@ namespace BeyondTheLastStar.Networking
         private VesselTraversal traversal;
         private SurveyRun surveyRun;
         private RepairRun repairRun;
+        private EvaRun evaRun;
+        private readonly EvaMotion eva = new();
+        public EvaPhase Phase { get; private set; }
+        private LineRenderer tether;
+        public string EvaHint => Phase switch
+        {
+            EvaPhase.Latched => (Quaternion.Euler(pitch, yaw, 0) * Vector3.forward).x >= .1f
+                ? "SPACE   Push off    /    F   Return" : "Look away from the hull to push off    /    F   Return",
+            EvaPhase.Drift => $"EVA   /   Tether {Vector3.Distance(motor.Position, EvaMotion.Anchor):F1} of {EvaMotion.Length:F1} m   /   F   Reel in",
+            EvaPhase.Reel => "EVA    /    Reeling in",
+            _ => "AIRLOCK    /    Cycling"
+        };
         private InputAction helm, rise, descend, rollLeft, rollRight, brake, navigate;
         private Vector2 steering;
         private int controlSequence, lastControl;
@@ -75,6 +87,8 @@ namespace BeyondTheLastStar.Networking
                 surveyRun = new SurveyRun(Array.IndexOf(Environment.GetCommandLineArgs(), "-soloSurvey") >= 0);
             if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testDrill") >= 0) repairRun = new RepairRun();
+            if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
+                Array.IndexOf(Environment.GetCommandLineArgs(), "-testEva") >= 0) evaRun = new EvaRun();
             if (!IsOwner || Application.isBatchMode) return;
             controls = InputSystem.actions.FindActionMap("Player", true).Clone();
             cycle = controls.AddAction("CycleGravity", binding: "<Keyboard>/g");
@@ -106,6 +120,7 @@ namespace BeyondTheLastStar.Networking
 
         public override void OnNetworkDespawn()
         {
+            SetPhase(EvaPhase.Cabin);
             if (Vessel && IsServer) Vessel.Release(OwnerClientId);
             controls?.Disable();
             if (!view) return;
@@ -150,6 +165,13 @@ namespace BeyondTheLastStar.Networking
             if (consoleOpen) return;
             if (Keyboard.current?.escapeKey.isPressed == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
+            if (Vessel && Vessel.FourDeck && (Phase != EvaPhase.Cabin || EvaMotion.Near(motor.Position)))
+            {
+                if (helm.WasPressedThisFrame())
+                    EvaRpc(Phase == EvaPhase.Cabin ? EvaAction.Exit : EvaAction.Return, Vector3.zero);
+                if (Phase == EvaPhase.Latched && leap.WasPressedThisFrame())
+                    EvaRpc(EvaAction.Push, Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
+            }
             if (Vessel && Vessel.Fault && VesselFlight.AtRegulator(motor.Position) && helm.WasPressedThisFrame())
                 RepairRpc();
             if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
@@ -168,7 +190,7 @@ namespace BeyondTheLastStar.Networking
             var delta = look.ReadValue<Vector2>() * 0.1f;
             yaw = Mathf.Repeat(yaw + delta.x, 360);
             pitch = Mathf.Clamp(pitch - delta.y, -85, 85);
-            jump |= leap.WasPressedThisFrame();
+            jump |= Phase == EvaPhase.Cabin && leap.WasPressedThisFrame();
             if (chamber && (cycle.WasPressedThisFrame() || restore.WasPressedThisFrame()))
                 ChangeFieldRpc(restore.WasPressedThisFrame());
         }
@@ -234,8 +256,42 @@ namespace BeyondTheLastStar.Networking
             if (chamber) chamber.Request(motor.Position, reset);
         }
 
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void EvaRpc(EvaAction action, Vector3 aim)
+        {
+            if (!Vessel || !Vessel.FourDeck || Piloting || Surveying) return;
+            if (eva.Request(action, motor.Position, aim)) SetPhase(eva.Phase);
+        }
+
+        private void SetPhase(EvaPhase next)
+        {
+            if (next == Phase) return;
+            bool crossing = next == EvaPhase.Outbound || next == EvaPhase.Inbound;
+            if (Vessel)
+            {
+                if (Phase == EvaPhase.Outbound || Phase == EvaPhase.Inbound) Vessel.Crossings--;
+                if (crossing) Vessel.Crossings++;
+            }
+            Phase = next;
+            if (Application.isBatchMode) return;
+            if (!tether && next != EvaPhase.Cabin)
+            {
+                tether = gameObject.AddComponent<LineRenderer>();
+                tether.sharedMaterial = Vessel.TetherMaterial;
+                tether.widthMultiplier = .035f;
+                tether.positionCount = 2;
+                tether.useWorldSpace = true;
+            }
+            if (tether) tether.enabled = !crossing && next != EvaPhase.Cabin;
+        }
+
         private void LateUpdate()
         {
+            if (tether && tether.enabled)
+            {
+                tether.SetPosition(0, EvaMotion.Anchor + new Vector3(-.4f, -.3f, .85f));
+                tether.SetPosition(1, transform.position - Vector3.up * .28f);
+            }
             if (deck && IsSpawned && IsOwner) deck.DisplayTime = frameTime;
             if (!view || !IsSpawned) return;
             if (Piloting || Surveying)
@@ -254,6 +310,13 @@ namespace BeyondTheLastStar.Networking
         private Command ReadCommand()
         {
             var input = new Command { Sequence = ++sequence, Yaw = yaw };
+            if (evaRun != null)
+            {
+                input.Move = evaRun.Drive(this, motor.Position, IsServer ? motor.Position : target, out bool claim);
+                if (claim) HelmRpc(true);
+                if (Piloting) FlyRpc(++controlSequence, Vessel.Velocity.magnitude < 4 ? Vector3.forward : Vector3.zero, Vector3.zero, false);
+                return input;
+            }
             if (repairRun != null)
             {
                 input.Move = repairRun.Drive(this, motor.Position);
@@ -324,7 +387,7 @@ namespace BeyondTheLastStar.Networking
         {
             var delta = motor.Position - previous;
             delta.y = 0;
-            if (Piloting || Surveying || delta.sqrMagnitude > .25f) { stride = 0; return; }
+            if (Phase != EvaPhase.Cabin || Piloting || Surveying || delta.sqrMagnitude > .25f) { stride = 0; return; }
             if (delta.sqrMagnitude < .000001f || !Physics.Raycast(motor.Position, Vector3.down,
                 out var ground, 1.12f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
             stride += delta.magnitude;
@@ -366,7 +429,7 @@ namespace BeyondTheLastStar.Networking
 
             if (!IsServer) return;
             if (Vessel && Vessel.FourDeck) Footfall(previous);
-            SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw);
+            SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw, Phase);
             if (Vessel && !IsOwner)
                 FlightStateRpc(tick, Vessel.SystemData.Seed, Vessel.Pilot, Vessel.Automatic,
                     Vessel.Ship.Position.x, Vessel.Ship.Position.y, Vessel.Ship.Position.z, Vessel.Ship.Rotation,
@@ -389,6 +452,16 @@ namespace BeyondTheLastStar.Networking
                     motor.Position = Piloting ? VesselFlight.Chair : VesselFlight.SurveyChair;
                     motor.Velocity = Vector3.zero;
                     transform.SetPositionAndRotation(motor.Position, Quaternion.identity);
+                    return;
+                }
+                if (Phase != EvaPhase.Cabin)
+                {
+                    if (IsServer)
+                    {
+                        eva.Step(ref motor, Vessel.Ship, Time.fixedDeltaTime);
+                        SetPhase(eva.Phase);
+                        transform.SetPositionAndRotation(motor.Position, Quaternion.Euler(0, input.Yaw, 0));
+                    }
                     return;
                 }
                 var facing = Quaternion.Euler(0, input.Yaw, 0);
@@ -425,10 +498,11 @@ namespace BeyondTheLastStar.Networking
 
         [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Server)]
         private void SnapshotRpc(int step, int ack, Vector3 position, Vector3 velocity, float angle,
-            Field shared, Field applied, double simulationTime, float deckYaw)
+            Field shared, Field applied, double simulationTime, float deckYaw, EvaPhase phase)
         {
             if (step <= tick) return;
             tick = step;
+            SetPhase(phase);
             frameTime = simulationTime;
             carriedYaw = deckYaw;
             remoteRiding = deck && new MovingDeck.Frame(frameTime).Supports(position, velocity);

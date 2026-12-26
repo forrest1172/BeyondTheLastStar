@@ -34,6 +34,10 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 | 2C · Hear the ship | Extend the sound system to material-based footsteps, machinery and directional alarms. Give one fault a local repair station. | A crewmate can find the fault by sound, and can also find it with audio muted. Remote footsteps play once per step. |
 | 2D · Leave and return | Open the airlock for a tethered inspection. Test the proposed look-directed push-off, inertial handoff and re-entry. | A second player can leave and return while the pilot moves. Late joiners see correct positions. The server rejects unauthorized controls. |
 
+### Phase 2D walkthrough
+
+Use the [airlock drill](VesselTest.md) to check handoff, winch return and crew visibility during flight. Repeat over Relay with a turning pilot. Check whether the inspection distance and push direction are easy to judge before extending EVA.
+
 ### Four-deck blockout
 
 [FourDeckTest](VesselTest.md) is available for a layout trial alongside the original mining scene. The second blockout extends the main passage by 5 m and consolidates security. Check that the wider bays leave enough clearance for future equipment. Time the route from Bunks A to Gravity without sprinting or using a lift. Repeat with a second player approaching from the opposite direction. Record missed turns and places where crew obstruct each other before refining the layout or adding directional machinery audio.

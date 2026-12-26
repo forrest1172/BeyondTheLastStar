@@ -39,3 +39,7 @@ The crew enters on Command facing the bridge. The forward hull tapers to the bri
 ## Hear the ship
 
 A warning from the gravity regulator gives the crew a reason to leave the bridge. Follow the alarm or use deck, room, range and panel cues to find the local reset. The first drill leaves gravity intact so we can evaluate navigation and communication independently of movement changes.
+
+## Tethered inspection
+
+The Operations airlock takes a crewmate to a fixed handhold. Aim away from the ship to choose a single push, then coast while looking around. The suit has no continuous thrust. A short tether and powered return let a solo player recover even if the ship turns. The first inspection is a traversal exercise without tools or rewards.

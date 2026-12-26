@@ -147,7 +147,9 @@ namespace BeyondTheLastStar.Networking
             if (alert)
             {
                 var p = player.transform.position;
-                faultHint.text = Simulation.VesselFlight.AtRegulator(p) ? "F    /    Reset gravity regulator" :
+                faultHint.text = crew.Phase != Simulation.EvaPhase.Cabin ?
+                    "REGULATOR FAULT    /    Return through the airlock before servicing D04" :
+                    Simulation.VesselFlight.AtRegulator(p) ? "F    /    Reset gravity regulator" :
                     "REGULATOR FAULT    /    D04   GRAVITY    /    " +
                     (p.y > -9 ? "Take aft stairs down" : "Starboard   /   Amber panel") +
                     $"    /    {Vector3.Distance(p, Simulation.VesselFlight.Regulator):F0} m";
@@ -155,7 +157,8 @@ namespace BeyondTheLastStar.Networking
             if (survey) survey.Show(crew, playing);
             if (playing && crew)
             {
-                    gravityHint.text = crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
+                    gravityHint.text = crew.Phase != Simulation.EvaPhase.Cabin ? crew.EvaHint :
+                        crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
                         ? "F    /    Open survey console" : "Survey console occupied")
                         : crew.Vessel ? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
                         : crew.Riding ? "MOVING DECK    /    Space   Jump off with deck velocity"

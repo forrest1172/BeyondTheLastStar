@@ -70,10 +70,16 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 9 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 11 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
 Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or HUD to D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press F. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Drill` with a current FourDeckTest build. The host attempts a remote reset and a client walks to the panel. Both must see the fault persist before it clears. This headless test skips playback. In a listening test, walk together on flat metal and stairs, check remote footfalls for duplicates, and compare the vent near medbay with the drive in Engineering.
+
+## Phase 2D airlock drill
+
+Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press F to transfer to the outside handhold. Look away from the hull and tap Space once. Turning your head changes your view while you coast. WASD provides no thrust. Press F to reel back in, including from the handhold without launching.
+
+Try this with a pilot coasting, then during a slow turn. Have a third player join during drift. Check that the tether stays attached and everyone sees the same return. Run `./Tools/Test-NetworkSpawn.ps1 -Eva` for a Windows loopback check with a moving pilot, an EVA client and a late observer.
