@@ -58,3 +58,16 @@ Build only VesselTest as Windows x64 to the path above. Run `./Tools/Test-Networ
 Build NetworkTest separately and run the script without -Vessel to exercise the original movement, gravity and moving deck scenarios.
 
 After the traversal test, the remote player takes the helm, commands translation and rotation, coasts, brakes and leaves. The host attempts to claim the occupied seat and walks to cargo. Each peer must travel over 120 m from takeover, cross at least three origin shifts during manual flight, keep settled cabin positions within 5 mm and keep exterior shift error below 1 mm. Check for FLIGHT PASS and ORIGIN PASS for both owners on both processes. Local shift counts can differ.
+
+## FourDeckTest walkthrough
+
+Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/FourDeckTest.exe. All peers need this layout. Choose Host locally and turn away from the bridge. Follow the corridor to the aft arrows, turn left at the first landing and follow DOWN. Use the adjacent flight on each intermediate landing. The HUD shows the nearest deck.
+
+| Deck | Port rooms from bow to stern | Starboard rooms from bow to stern |
+| --- | --- | --- |
+| Command | Captain, CCTV, briefing | Security, armory, lockers |
+| Habitation | Bunks A, medbay, kitchen | Bunks B, mess hall, galley |
+| Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
+| Engineering | Monitoring, reactor, water | Engine room, gravity, oxygen |
+
+The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.

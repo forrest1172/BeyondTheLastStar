@@ -12,6 +12,8 @@ namespace BeyondTheLastStar.Simulation
     // Only exterior geometry lives below this transform. Aboard, the ship is the physics frame.
     public sealed class VesselFlight : MonoBehaviour
     {
+        [SerializeField] private bool fourDeck;
+        public bool FourDeck => fourDeck;
         public const ulong Empty = ulong.MaxValue;
         public static readonly Vector3 Chair = new(-2.65f, 1.08f, 9.12f);
         public static readonly Vector3 Aisle = new(-1.36f, 1.01f, 9);
@@ -203,6 +205,13 @@ namespace BeyondTheLastStar.Simulation
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "F    /    Take helm" : "Helm occupied    /    " + state;
             if (position.z > 5) return "COCKPIT    /    F    Left: helm     Right: survey console";
+            if (fourDeck)
+            {
+                int deck = Mathf.Clamp(Mathf.RoundToInt((1 - position.y) / 4), 0, 3);
+                string section = deck switch { 0 => "COMMAND", 1 => "HABITATION", 2 => "OPERATIONS", _ => "ENGINEERING" };
+                string route = position.z < -13 ? "STAIRWELL" : "STAIRS AFT";
+                return $"D0{deck + 1}    /    {section}    /    {route}    /    {state}";
+            }
             return $"KESTREL 07    /    {compartment}    /    {state}    {Velocity.magnitude:F1} m/s";
         }
     }

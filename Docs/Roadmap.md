@@ -34,6 +34,10 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 | 2C · Hear the ship | Extend the sound system to material-based footsteps, machinery and directional alarms. Give one fault a local repair station. | A crewmate can find the fault by sound, and can also find it with audio muted. Remote footsteps play once per step. |
 | 2D · Leave and return | Open the airlock for a tethered inspection. Test the proposed look-directed push-off, inertial handoff and re-entry. | A second player can leave and return while the pilot moves. Late joiners see correct positions. The server rejects unauthorized controls. |
 
+### Four-deck blockout
+
+[FourDeckTest](VesselTest.md) is available for a layout trial alongside the original mining scene. Time the route from Bunks A to Gravity without sprinting or using a lift. Repeat with a second player approaching from the opposite direction. Record missed turns and places where crew obstruct each other before refining the layout or adding directional machinery audio.
+
 ### Audio collection for playtesting
 
 The prototype generates its own lock and warning tones. Priority recordings are a seamless cutter loop with start and stop sounds, a cargo latch, a thermal trip and a quiet ventilation loop. Prefer 48 kHz WAV, mono for positioned sources. Keep source URL, author, license and required credit with each recording. Confirm game redistribution rights before importing. Compare warnings with the cutter running and repeat muted.

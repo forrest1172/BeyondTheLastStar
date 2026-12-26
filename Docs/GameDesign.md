@@ -31,3 +31,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 The pilot holds position on asteroid A-01 while a prospector at the right bridge chair watches signal quality and calls out corrections. Losing lock pauses the scan. Regaining it preserves the crew's work. A solo player can stop the ship and switch chairs. Anyone can operate an available station.
 
 The prototype HMI opens as a local screen overlay at the chair. Buttons and short typed commands perform the same tasks. The crew shares a mineral identification. After identification the operator can cut continuously, banking small loads safely or holding out for another unit. The pilot sees the same heat and cargo totals and can call for a stop. A thermal trip releases unsecured ore back to the rock. This costs time while preserving the ability to finish the deposit.
+
+## Four-deck layout trial
+
+The crew enters on Command facing the bridge. An aft stairwell connects Habitation, Operations and Engineering. Each landing identifies the deck and direction of travel. The lift is offline for the first emergency route trial. Room labels indicate intended functions. The working helm and survey station remain on Command.

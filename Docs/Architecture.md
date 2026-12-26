@@ -78,6 +78,10 @@ Use double-precision metres in a galactic frame. Track a crew member aboard ship
 
 Subtract a local origin in double precision before conversion to Unity floats. Rebase local bodies, cameras and effects together at a physics boundary. Preserve velocities and relative offsets. Clients may have different origins. Exchange frame IDs and positions independent of each client's origin. Test distant crews before choosing the server physics partition strategy.
 
+## Four-deck walkthrough
+
+FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 7 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
+
 ## Survey authority and console
 
 Vessel protocol 6 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
