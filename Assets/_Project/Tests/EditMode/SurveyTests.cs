@@ -75,15 +75,15 @@ namespace BeyondTheLastStar.Tests
             s.Request(1, StationCommand.Cut, true, false);
             s.Step(Fix(), 2, 42);
             s.CheckPump();
-            Assert.IsFalse(s.Fabricate(7));
+            Assert.IsFalse(s.Print(Design.Seal, 7));
             s.Request(1, StationCommand.Bank, true, false);
             s.CheckPump();
             Assert.AreEqual(Cooling.Leaking, s.Pump);
             s.Step(Fix(), 1, 42);
             Assert.AreEqual(39, s.Heat);
             Assert.IsFalse(s.Install(7));
-            Assert.IsTrue(s.Fabricate(7));
-            Assert.IsFalse(s.Fabricate(7));
+            Assert.IsTrue(s.Print(Design.Seal, 7));
+            Assert.IsFalse(s.Print(Design.Seal, 7));
             Assert.AreEqual(0, s.Cargo);
             Assert.AreEqual(10, s.Remaining);
             Assert.AreEqual(5, s.CoolingRate);
@@ -104,15 +104,35 @@ namespace BeyondTheLastStar.Tests
         {
             var s = new SurveyState();
             s.Restore(1, false, 1, Ore.Cobalt, 0, pump: Cooling.SealReady, carrier: 7);
-            Assert.IsFalse(s.Drop(0, UnityEngine.Vector3.zero));
-            Assert.IsTrue(s.Drop(7, UnityEngine.Vector3.one));
+            Assert.IsFalse(s.Inventory.Drop(0, UnityEngine.Vector3.zero));
+            Assert.IsTrue(s.Inventory.Drop(7, UnityEngine.Vector3.one));
             Assert.IsFalse(s.Stored);
-            Assert.IsFalse(s.Transfer(SurveyState.Vacant, 0));
+            Assert.IsFalse(s.Inventory.Move(Design.Seal, SurveyState.Vacant, 0));
             Assert.IsFalse(s.Install(7));
-            Assert.IsTrue(s.Pickup(0));
-            Assert.IsFalse(s.Pickup(7));
+            Assert.IsTrue(s.Inventory.Pickup(0, 0));
+            Assert.IsFalse(s.Inventory.Pickup(7, 0));
             Assert.IsTrue(s.Install(0));
             Assert.AreEqual(10, s.Remaining);
+        }
+
+        [Test]
+        public void LibraryUnlocksAndPrintsReserveRepairStock()
+        {
+            var s = new SurveyState();
+            Assert.IsTrue(s.Unlocked(Design.Seal));
+            Assert.IsFalse(s.Unlocked(Design.Capsule));
+            s.Restore(1, false, 1, Ore.Cobalt, 3, pump: Cooling.Leaking);
+            Assert.IsFalse(s.Print((Design)255, 1));
+            Assert.IsFalse(s.Print(Design.Mount, 1));
+            Assert.IsTrue(s.Print(Design.Capsule, 1));
+            Assert.IsFalse(s.Install(1));
+            Assert.IsFalse(s.Print(Design.Capsule, 2));
+            Assert.IsTrue(s.Print(Design.Seal, 2));
+            Assert.IsTrue(s.Inventory.Drop(2, UnityEngine.Vector3.one));
+            Assert.IsFalse(s.Inventory.Pickup(1, 1));
+            Assert.IsTrue(s.Inventory.Pickup(3, 1));
+            Assert.AreEqual(9, s.Remaining);
+            Assert.AreEqual(0, s.Cargo);
         }
 
         [Test]
@@ -120,17 +140,17 @@ namespace BeyondTheLastStar.Tests
         {
             var s = new SurveyState();
             s.Restore(1, false, 1, Ore.Cobalt, 5, pump: Cooling.Leaking);
-            Assert.IsTrue(s.Fabricate(0));
-            Assert.IsFalse(s.Fabricate(0));
-            Assert.IsFalse(s.Transfer(0, 0));
-            Assert.IsFalse(s.Transfer(SurveyState.Vacant, 2));
-            Assert.IsTrue(s.Transfer(0, 2));
+            Assert.IsTrue(s.Print(Design.Seal, 0));
+            Assert.IsFalse(s.Print(Design.Seal, 0));
+            Assert.IsFalse(s.Inventory.Move(Design.Seal, 0, 0));
+            Assert.IsFalse(s.Inventory.Move(Design.Seal, SurveyState.Vacant, 2));
+            Assert.IsTrue(s.Inventory.Move(Design.Seal, 0, 2));
             Assert.IsFalse(s.Install(0));
-            Assert.IsFalse(s.Transfer(0, SurveyState.Vacant));
-            Assert.IsTrue(s.Transfer(2, SurveyState.Vacant));
+            Assert.IsFalse(s.Inventory.Move(Design.Seal, 0, SurveyState.Vacant));
+            Assert.IsTrue(s.Inventory.Move(Design.Seal, 2, SurveyState.Vacant));
             Assert.IsTrue(s.Stored);
             Assert.IsFalse(s.Install(SurveyState.Vacant));
-            Assert.IsTrue(s.Transfer(SurveyState.Vacant, 0));
+            Assert.IsTrue(s.Inventory.Move(Design.Seal, SurveyState.Vacant, 0));
             Assert.IsTrue(s.Install(0));
             Assert.IsFalse(s.Carries(0));
             Assert.AreEqual(3, s.Cargo);

@@ -24,7 +24,11 @@ namespace BeyondTheLastStar.Simulation
         private Renderer beacon;
         private Material offline, onlineLight;
         public bool BeaconOnline { get; private set; }
-        public void RestoreBeacon() => BeaconOnline = true;
+        public void RestoreBeacon()
+        {
+            BeaconOnline = true;
+            Survey.Inventory.RecoverBeaconFile();
+        }
         public Material TetherMaterial { get; private set; }
         public ShipAudio Audio { get; private set; }
         public static readonly Vector3 Fabricator = new(-5.6f, -6.55f, -9.5f);
@@ -35,13 +39,13 @@ namespace BeyondTheLastStar.Simulation
         {
             if (!fourDeck) return null;
             if (NearPower(position)) return "E    /    Engineering power console";
-            if (InReach(position, Fabricator)) return "E   /   Fabricator and locker";
+            if (InReach(position, Fabricator)) return "E   /   3D printer and locker";
             if (!InReach(position, CoolantPump)) return Decks.Hint(position);
             return Survey.Pump switch
             {
                 Cooling.Leaking => "Seal needed   /   D03 Processing",
                 Cooling.SealReady => Survey.Carries(viewer) ? "E   /   Install coolant seal" :
-                    Survey.DropPosition.HasValue ? "Seal on deck   /   Tab to locate" : Survey.Stored ? "Seal in D03 Processing locker" : $"Seal carried by crew {Survey.Carrier}",
+                    Survey.Seal.Dropped ? "Seal on deck   /   Tab to locate" : Survey.Stored ? "Seal in D03 Processing locker" : $"Seal carried by crew {Survey.Seal.Carrier}",
                 _ => "Cutter cooling normal"
             };
         }
@@ -223,7 +227,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, ulong carrier, bool dropped, Vector3 drop, byte power, float recovery,
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
             ulong decks, ulong upper, ulong lower)
         {
             if (tick <= latest) return;
@@ -234,7 +238,8 @@ namespace BeyondTheLastStar.Simulation
             BeaconOnline = online;
             Grid.Restore(power, recovery);
             Decks?.Apply(decks, upper, lower);
-            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump, carrier, dropped ? drop : (Vector3?)null);
+            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump, restoreSeal: false);
+            prints.Apply(Survey.Inventory);
             Pilot = pilot;
             Automatic = automatic;
             Ship = new GalacticPose(position, rotation);

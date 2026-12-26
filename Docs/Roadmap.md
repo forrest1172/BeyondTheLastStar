@@ -54,7 +54,7 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Phase 3D | Carried coolant seal
 
-Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. Only one part exists in this prototype. Multiple item types and stacks remain open.
+Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. The D03 printer now handles multiple designs and duplicate utility parts in the locker. Personal packs still hold one part each.
 
 ### Phase 3C | Ship power
 
@@ -91,3 +91,7 @@ Later experiments can vary deposits and hazards by seed, then expand the availab
 ### Phase 3D follow-up | Deck access
 
 Verify the [deck control route](VesselTest.md) on all four levels. The current blockout supports automatic, soft-locked and hard-locked entrances, temporary overrides, local lighting and ventilation audio. Revisit solo lockout recovery and permanent panel positions with the next ship layout.
+
+### Phase 3D follow-up | Crew print library
+
+Verify the [D03 printer checks](VesselTest.md). Three authored STL designs cover starter, survey and EVA rewards. Later decisions include new sources of files, feedstock types, utility part functions and print duration.

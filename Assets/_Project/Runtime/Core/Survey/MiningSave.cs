@@ -7,7 +7,7 @@ namespace BeyondTheLastStar.Core.Survey
     // One host-owned FourDeckTest mining checkpoint per seed.
     public static class MiningSave
     {
-        public const int Schema = 1;
+        public const int Schema = 2;
         private const int DepositVersion = 1;
 
         [Serializable]
@@ -17,7 +17,8 @@ namespace BeyondTheLastStar.Core.Survey
             public Ore ore;
             public Cooling pump;
             public float heat;
-            public bool tripped;
+            public bool tripped, beaconFile;
+            public Design[] prints;
         }
 
         private static string FileName(string directory, int seed) =>
@@ -34,7 +35,7 @@ namespace BeyondTheLastStar.Core.Survey
 
         private static SurveyState Validate(Record r, int seed, int generator)
         {
-            if (r == null || r.schema != Schema || r.generator != generator ||
+            if (r == null || (r.schema != 1 && r.schema != Schema) || r.generator != generator ||
                 r.deposit != DepositVersion || r.seed != seed)
                 throw new InvalidDataException("Incompatible mining save.");
 
@@ -49,6 +50,19 @@ namespace BeyondTheLastStar.Core.Survey
             var result = new SurveyState();
             result.Restore(SurveyState.Vacant, false, 1, r.ore, r.cargo, heat: r.heat,
                 tripped: r.tripped, pump: r.pump);
+            if (r.schema == Schema)
+            {
+                if (r.prints == null || r.prints.Length > SurveyState.Deposit)
+                    throw new InvalidDataException("Invalid print inventory.");
+                result.Inventory.Reset(r.beaconFile);
+                foreach (var id in r.prints)
+                {
+                    if (!result.Unlocked(id)) throw new InvalidDataException("Unknown or locked design.");
+                    result.Inventory.Add(new PrintedPart(id, SurveyState.Vacant));
+                }
+                if (result.Inventory.Stored(Design.Seal) != (r.pump == Cooling.SealReady ? 1 : 0))
+                    throw new InvalidDataException("Seal count does not match pump.");
+            }
             if (result.Remaining != r.remaining) throw new InvalidDataException("Ore totals do not match.");
             return result;
         }
@@ -62,10 +76,13 @@ namespace BeyondTheLastStar.Core.Survey
             Directory.CreateDirectory(directory);
             string path = FileName(directory, seed);
             if (File.Exists(path)) Read(directory, seed, generator);
+            var prints = new Design[state.Inventory.Parts.Count];
+            for (int i = 0; i < prints.Length; i++) prints[i] = state.Inventory.Parts[i].Id;
             var record = new Record
             {
                 schema = Schema, generator = generator, deposit = DepositVersion, seed = seed,
                 ore = state.Result, cargo = state.Cargo, remaining = state.Remaining,
+                prints = prints, beaconFile = state.Inventory.BeaconFile,
                 pump = state.Pump, heat = state.Heat, tripped = state.Tripped
             };
             Validate(record, seed, generator);

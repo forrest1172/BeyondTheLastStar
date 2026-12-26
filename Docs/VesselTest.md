@@ -70,7 +70,7 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 24 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 26 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
@@ -89,7 +89,7 @@ Try this with a pilot coasting, then during a slow turn. Have a third player joi
 ## Phase 3A coolant seal
 
 1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
-2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press E at the press to open the fabricator HMI. Confirm no ore was spent. Click **Craft coolant seal** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
+2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press E at the 3D printer. Select **coolant_seal.stl** and confirm no ore was spent. Click **Print to pack** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
    - Click **Store in locker** and **Take from locker**. Close with E, Escape or the Close button. Tab toggles the pack readout.
    - Press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press E to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
    - Try disconnecting the carrier or loading a ready checkpoint. Collect the part at the D03 press.
@@ -124,3 +124,10 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 4. Choose Hard lock and verify that neither approach nor E opens it. Have a second player select Override. Confirm a six-second opening followed by automatic closure and a red switch. Return to Active before entering alone.
 5. Toggle Lights and Vent independently. Check the fixtures on the adjacent deck and listen near the mid-deck fan. Turn off the main lighting or machinery bus in Engineering and verify the local panel cannot bypass it. Reconnect and verify the current door modes and local switch states.
 6. The Windows -Seal run routes the operator to the D03 panel to soft-lock Processing. Both peers must observe the mode before the crew enter with the button, exchange the seal and complete the repair.
+
+## D03 printer checks
+
+1. Before surveying, inspect the printer on D03. Only coolant_seal.stl should be available. The two other entries show how to recover them.
+2. Scan A-01 and bank at least three ore. Select sample_capsule.stl and print one for one ore. Verify the remaining two ore are reserved for the leaking pump. Store the capsule and print the seal. Install it on D04.
+3. Restore the EVA beacon. Have another player select beacon_mount.stl and print it for three banked ore. Check G drop, E pickup and locker retrieval. A full pack or disabled machinery should prevent printing.
+4. Save mining progress with the cutter stopped and buffer empty. Reload as host and join from another player. Check the crew files, locker counts and remaining ore. Confirm the mount file stays available even though the EVA drill resets.

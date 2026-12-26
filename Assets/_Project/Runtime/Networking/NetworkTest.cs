@@ -39,7 +39,7 @@ namespace BeyondTheLastStar.Networking
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = (ushort)(aboard ? (vessel.FourDeck ? 24 : 25) : 13),
+                ProtocolVersion = (ushort)(aboard ? (vessel.FourDeck ? 26 : 27) : 13),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true
@@ -52,7 +52,9 @@ namespace BeyondTheLastStar.Networking
                     vessel.ResetFlight();
                     if (pending == null) return;
                     vessel.Survey.Restore(SurveyState.Vacant, false, 1, pending.Result, pending.Cargo,
-                        heat: pending.Heat, tripped: pending.Tripped, pump: pending.Pump);
+                        heat: pending.Heat, tripped: pending.Tripped, pump: pending.Pump, restoreSeal: false);
+                    vessel.Survey.Inventory.Reset(pending.Inventory.BeaconFile);
+                    foreach (var part in pending.Inventory.Parts) vessel.Survey.Inventory.Add(part);
                     pending = null;
                 };
                 manager.OnClientDisconnectCallback += vessel.Release;

@@ -26,50 +26,7 @@ namespace BeyondTheLastStar.Networking
         private SurveyConsole survey;
         private PowerConsole power;
         private DeckConsole deckConsole;
-        private RectTransform fabricator;
-        private Text materials, machineStatus;
-        private Button craft, storage;
-        private CrewPlayer operatorPlayer;
-
-        private void BuildFabricator(Transform canvas)
-        {
-            fabricator = Box(canvas, "D03 Fabricator", 0, 416, 408);
-            fabricator.GetComponent<Image>().color = new Color(.025f, .065f, .10f, .99f);
-            Label(fabricator, "D03   /   PROCESSING", 172, 15).color = Color.cyan;
-            Label(fabricator, "FABRICATOR", 135, 26);
-            var recipe = Box(fabricator, "Recipe", 64, 340, 78);
-            recipe.GetComponent<Image>().color = new Color(.055f, .16f, .21f);
-            Label(recipe, "Coolant seal   x1", 15, 19);
-            materials = Label(recipe, "", -15, 15);
-            machineStatus = Label(fabricator, "", 0, 15);
-            craft = Button(fabricator, "Craft coolant seal", -49, () => operatorPlayer.CraftRpc()).GetComponent<Button>();
-            storage = Button(fabricator, "Locker", -102, () => operatorPlayer.LockerRpc(operatorPlayer.Vessel.Survey.Stored)).GetComponent<Button>();
-            Button(fabricator, "Close    /    E", -155, () => operatorPlayer.CloseFabricator());
-            fabricator.gameObject.SetActive(false);
-        }
-
-        private void ShowFabricator(CrewPlayer crew)
-        {
-            if (!fabricator) return;
-            operatorPlayer = crew;
-            fabricator.gameObject.SetActive(crew && crew.FabricatorOpen);
-            if (!fabricator.gameObject.activeSelf) return;
-            var s = crew.Vessel.Survey;
-            bool held = s.Carries(crew.OwnerClientId);
-            bool online = crew.Vessel.Grid.Machinery;
-            bool ready = s.Pump == Core.Survey.Cooling.Leaking && s.Cargo >= Core.Survey.SurveyState.SealCost;
-            materials.text = $"Cost   {Core.Survey.SurveyState.SealCost} ore      /      Banked   {s.Cargo}";
-            craft.interactable = online && ready;
-            storage.interactable = held || s.Stored;
-            storage.GetComponentInChildren<Text>().text = held ? "Store in locker" : s.Stored ? "Take from locker" : "Locker empty";
-            machineStatus.color = craft.interactable || held ? Color.cyan : new Color(1, .73f, .37f);
-            machineStatus.text = !online ? "Offline   /   Restore machinery power" :
-                held ? "Seal in pack   /   Fit at D04 pump" : s.Stored ? "Seal in locker" :
-                s.DropPosition.HasValue ? "Seal on deck   /   Tab for distance" :
-                s.Pump == Core.Survey.Cooling.SealReady ? $"Seal with crew {s.Carrier}" :
-                s.Pump == Core.Survey.Cooling.Repaired ? "Repair complete" :
-                ready ? "Ready   /   Output to pack" : "Bank two ore at Survey";
-        }
+        private PrinterConsole printer;
 
         public int Seed => int.TryParse(seedText, out var seed) ? seed : Core.Astronomy.StarSystem.DefaultSeed;
 
@@ -165,7 +122,7 @@ namespace BeyondTheLastStar.Networking
                 {
                     power = new PowerConsole(canvas.transform, font);
                     deckConsole = new DeckConsole(canvas.transform, font);
-                    BuildFabricator(canvas.transform);
+                    printer = new PrinterConsole(canvas.transform, font);
                 }
             }
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
@@ -214,7 +171,7 @@ namespace BeyondTheLastStar.Networking
             var crew = player ? player.GetComponent<CrewPlayer>() : null;
             power?.Show(crew);
             deckConsole?.Show(crew);
-            ShowFabricator(crew);
+            printer?.Show(crew);
             surveyOpen = crew && (crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
@@ -226,7 +183,7 @@ namespace BeyondTheLastStar.Networking
             {
                 var p = player.transform.position;
                 faultHint.text = outside ?
-                    (vessel.BeaconOnline ? "NAV LIGHT ONLINE" : crew.AtBeacon ? "E    /    Reset navigation light" :
+                    (vessel.BeaconOnline ? "NAV LIGHT ONLINE   /   beacon_mount.stl recovered" : crew.AtBeacon ? "E    /    Reset navigation light" :
                     $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, Simulation.EvaMotion.Service):F1} m") :
                     "E    /    Reset gravity regulator";
             }

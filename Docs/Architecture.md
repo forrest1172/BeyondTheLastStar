@@ -66,7 +66,7 @@ On first sync or corrections over 256 m the receiving peer resets its presentati
 
 ## Phase 1H seeded system
 
-Vessel protocol 25 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
+Vessel protocol 27 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
 
 The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
 
@@ -80,7 +80,7 @@ Subtract a local origin in double precision before conversion to Unity floats. R
 
 ## Four-deck walkthrough
 
-FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 24 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
+FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 26 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
 
 ## Tethered inspection
 
@@ -92,13 +92,13 @@ The view stays aligned to the ship's up axis. The tether is a straight visual li
 
 ## Ship audio and repair drill
 
-FourDeckTest uses protocol 24 and VesselTest uses 25. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
+FourDeckTest uses protocol 26 and VesselTest uses 27. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
 
 Only server movement accumulates footstep distance. After 1.55 m of grounded horizontal travel a server RPC tells each client which impact to play at the crew avatar. Prediction and replay do not emit steps. Stair slopes use colliders named Ramp. Keep that name when editing the stairs. Emitters use local ship coordinates and distance attenuation without wall occlusion. Batch mode skips playback.
 
 ## Survey authority and console
 
-Vessel protocol 25 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
+Vessel protocol 27 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
 
 Deposit stream v1 uses the host seed and a fixed A-01 identifier. Only the mineral varies in this prototype. The report lives for one session. SurveyConsole keeps typed input, buttons and lock tones local. Clients send predefined station commands. The console accepts no arbitrary code or administrative commands.
 
@@ -108,13 +108,21 @@ The server owns one 12-unit deposit and one shared bin. The snapshot carries car
 
 FourDeckTest checks the pump after a successful bank. Two or more units in cargo start a single leak. Only the owning crew member can request interaction. The server identifies the station from its own cabin position within 1.8 m and rejects seated and EVA requests. The client supplies neither quantities nor the destination.
 
-The shared pump state progresses from normal to leaking to seal ready to repaired. Fabrication consumes two banked units. Both the ready and repaired states account for that spent ore, so installing the seal cannot refill the deposit. The flight snapshot carries the stage, carrier client ID and optional vessel-local deck position together. A ready seal with neither a carrier nor a deck position occupies the Processing locker. All other stages have empty slots. The one pump accepts one part per expedition, so no independent stack counts or persistent player IDs are required.
+The pump progresses from normal to leaking to seal ready to repaired. Each printed part counts toward spent ore. Installing the seal removes that part and adds its cost to the repaired pump instead, keeping the rock depleted. Keep two ore available until the seal has been printed.
 
-The server checks ownership, cabin state and distance for locker use and installation. The fabricator HMI sends a craft request. The server checks proximity, power, pump stage and cargo. For drops the server finds a clear surface ahead or at the carrier's feet. Pickup requires a clear path within two metres on foot. The orange case follows replicated state. Saving omits transient deck coordinates. Despawning a carrier returns the part to the locker. Schema 1 already identifies a ready seal, so loading any old or new checkpoint places it in the locker without saving session IDs or changing the file format. Only a loaded mining checkpoint carries it across sessions. VesselTest retains its original mining behavior.
+## D03 printer and crew library
 
-## Phase 3B host mining checkpoints
+The server accepts stable Design IDs. It checks the caller's cabin position, machinery power, crew unlock, available feedstock, pack capacity and pump constraints. The A-01 scan grants the capsule design. The server's EVA navigation repair grants the mount. The library is per expedition. A restored beacon design remains available even when the new session starts with an offline beacon.
 
-FourDeckTest writes schema 1 JSON to `Application.persistentDataPath/FourDeck/mining-<seed>.json` on explicit host request. The slot is per host machine and seed. A completed scan, stopped cutter and empty buffer are required. Validate schema, seed, system and deposit versions, mineral, thermal state and ore accounting before use. Replace through a temporary sibling file and retain the prior version as .bak. Invalid or incompatible files block both loading and replacement.
+Blueprint.Library maps IDs to filenames, costs and acquisition hints. Add a unique ID, catalog entry, unlock rule, mesh and tests for each new file. The editor imports the project's binary STL files from Assets/_Project/Art/Resources/Prints as Y-up meshes in millimetres. Clients load those meshes for dropped parts and remote packs. Players do not send files or paths. Keep prototype mesh footprints within the 42 cm drop clearance and height below 26 cm.
+
+PrinterSnapshot carries the recovered beacon flag and individual part records. One item fits in a personal pack. Multiple copies can be stored. Pickup requires an empty slot and a clear path within two metres. Despawning a carrier returns their part to the locker. The current deposit of twelve ore and minimum one ore per print bound the snapshot to twelve records. Revisit that bound before expanding deposits. Changes to costs require a save migration because remaining ore is checked against the catalog.
+
+## Mining checkpoints
+
+Schema 2 records the recovered beacon flag and printed design IDs. Saved scans imply the capsule unlock. Loading returns every uninstalled print to the locker, without retaining player IDs or drop positions. Schema 1 still loads and reconstructs one stored seal if the pump was ready. Older builds cannot read schema 2.
+
+FourDeckTest writes schema 2 JSON to `Application.persistentDataPath/FourDeck/mining-<seed>.json` on explicit host request. The slot is per host machine and seed. A completed scan, stopped cutter and empty buffer are required. Validate schema, seed, system and deposit versions, mineral, thermal state and ore accounting before use. Replace through a temporary sibling file and retain the prior version as .bak. Invalid or incompatible files block both loading and replacement.
 
 Load before starting the requested local or Relay host. Apply the validated survey after flight reset and distribute it through existing server snapshots. Never restore an operator, pilot, unbanked material or queued command. The clock, pose, crew, EVA and unrelated ship drills start fresh. This is a local prototype without cross-machine sync or tamper protection.
 

@@ -166,10 +166,10 @@ namespace BeyondTheLastStar.Networking
             string totals = $"{s.Result}   /   Rock {s.Remaining}    Buffer {s.Buffer}    Cargo {s.Cargo}/{SurveyState.Deposit}";
             string service = s.Pump switch
             {
-                Cooling.Leaking => "COOLANT LEAK   /   D03 Processing   /   Make seal with 2 ore",
+                Cooling.Leaking => "COOLANT LEAK   /   D03 Processing   /   Print coolant_seal.stl",
                 Cooling.SealReady => "SEAL READY   /   Tab on foot for location",
                 Cooling.Repaired => "COOLING RESTORED",
-                _ => ""
+                _ => vessel.FourDeck ? "FILE RECOVERED   /   sample_capsule.stl" : ""
             };
             hud.color = color;
             hud.text = $"{reading}\n{mode}   {s.Heat:F0}% heat    /    {totals}";

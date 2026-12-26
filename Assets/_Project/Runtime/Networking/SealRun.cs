@@ -25,7 +25,7 @@ namespace BeyondTheLastStar.Networking
         {
             var survey = player.Vessel.Survey;
             ticks++;
-            if (ticks == 1) player.CraftRpc();
+            if (ticks == 1) player.CraftRpc(Design.Seal);
             if (survey.Pump == Cooling.SealReady && survey.Cargo == 0 && survey.Remaining == 10)
                 sawSeal = true;
             if (survey.Pump == Cooling.Repaired)
@@ -62,10 +62,10 @@ namespace BeyondTheLastStar.Networking
             if (index == 10)
             {
                 if (Vector3.Distance(position, confirmed) >= .3f || ticks % 10 != 0) return Vector2.zero;
-                if (survey.DropPosition.HasValue)
+                if (survey.Seal.Dropped)
                 {
                     recovered = true;
-                    if (solo || player.IsServer) player.PickupRpc();
+                    if (solo || player.IsServer) player.PickupRpc(player.PickupIndex());
                 }
                 else if (!solo && player.IsServer)
                 {
@@ -73,18 +73,18 @@ namespace BeyondTheLastStar.Networking
                 }
                 else if (survey.Pump == Cooling.Leaking)
                 {
-                    player.CraftRpc();
-                    player.CraftRpc();
+                    player.CraftRpc(Design.Seal);
+                    player.CraftRpc(Design.Seal);
                 }
                 else if (survey.Stored)
                 {
                     deposited = true;
-                    player.LockerRpc(true);
-                    player.LockerRpc(true);
+                    player.LockerRpc(Design.Seal, true);
+                    player.LockerRpc(Design.Seal, true);
                 }
                 else if (survey.Carries(player.OwnerClientId))
                 {
-                    if (!deposited) player.LockerRpc(false);
+                    if (!deposited) player.LockerRpc(Design.Seal, false);
                     else if (solo && recovered) index++;
                     else player.DropRpc();
                 }

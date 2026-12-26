@@ -30,7 +30,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 
 From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
 
-E is the primary interaction key. Nearby pickups take priority over stations. At the helm, E returns to the aisle and Q/R control roll. Each crew member has one slot for the coolant seal. Use the D03 fabricator menu to craft into the pack or access the locker. Tab toggles the pack readout. G places the seal on deck for anyone nearby to collect with E. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
+E is the primary interaction key. Nearby pickups take priority over stations. At the helm, E returns to the aisle and Q/R control roll. Each crew member has one slot for a printed part. Use the D03 printer to choose a crew file, print into the pack or access the locker. Tab toggles the pack readout. G places the part on deck for anyone nearby to collect with E. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
 
 ## Power loss aboard the ship
 
@@ -63,3 +63,7 @@ Banking the first two units of ore in FourDeckTest reveals a leaking cutter cool
 Room entrances default to active proximity operation. Cyan buttons indicate automatic mode, amber indicates a soft lock requiring E and red indicates hard lock. Both sides have a button. A door stays clear while a crew member crosses. A hard lock blocks both local buttons. A crewmate at the aft console can pulse the door open for six seconds or change its mode. A solo player can become isolated by entering a hard-locked room during a temporary override. Switch the room back to Active before entering alone.
 
 Each deck has independent lighting and ventilation fan controls near the aft stairs. Main power still comes from Engineering. Ventilation currently affects sound only. Atmosphere and pressure simulation are deferred.
+
+## Crew print library
+
+The Processing machine prints one design at a time using banked raw ore. The operator selects a .stl on the station screen. The coolant seal comes with the ship. Scanning A-01 recovers a sample capsule file, and servicing the exterior navigation light recovers a beacon mount. A find by any crew member belongs to the shared expedition library. The ship reserves two ore for the first pump repair. Utility prints currently support carrying, storage and exchange. Their eventual functions remain open.

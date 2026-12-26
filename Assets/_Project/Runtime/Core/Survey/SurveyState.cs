@@ -40,7 +40,7 @@ namespace BeyondTheLastStar.Core.Survey
         public int Buffer { get; private set; }
         public const int SealCost = 2;
         public Cooling Pump { get; private set; }
-        public int Spent => Pump == Cooling.SealReady || Pump == Cooling.Repaired ? SealCost : 0;
+        public int Spent => Inventory.Spent + (Pump == Cooling.Repaired ? SealCost : 0);
         public int Remaining => Deposit - Cargo - Buffer - Spent;
         public float CoolingRate => Pump == Cooling.Leaking || Pump == Cooling.SealReady ? 5 : 10;
 
@@ -56,49 +56,54 @@ namespace BeyondTheLastStar.Core.Survey
             if (Pump == Cooling.Normal && Cargo >= SealCost) Pump = Cooling.Leaking;
         }
 
-        // A single unique part can occupy one crew slot or the Processing locker.
-        public ulong Carrier { get; private set; } = Vacant;
-        public Vector3? DropPosition { get; private set; }
-
-        public bool Drop(ulong caller, Vector3 position)
+        public PrintInventory Inventory { get; } = new();
+        public bool Stored => Inventory.Stored(Design.Seal) > 0;
+        public bool Carries(ulong id) => Inventory.Held(id) == Design.Seal;
+        public PrintedPart Seal
         {
-            if (!Carries(caller)) return false;
-            Carrier = Vacant;
-            DropPosition = position;
-            return true;
+            get
+            {
+                for (int i = 0; i < Inventory.Parts.Count; i++)
+                    if (Inventory.Parts[i].Id == Design.Seal) return Inventory.Parts[i];
+                return new PrintedPart(Design.None, Vacant);
+            }
         }
 
-        public bool Pickup(ulong caller)
+        public bool Unlocked(Design id) => id switch
         {
-            if (!DropPosition.HasValue || caller == Vacant) return false;
-            Carrier = caller;
-            DropPosition = null;
-            return true;
+            Design.Seal => true,
+            Design.Capsule => Complete,
+            Design.Mount => Inventory.BeaconFile,
+            _ => false
+        };
+
+        public string PrintBlock(Design id, ulong owner)
+        {
+            if (!Unlocked(id)) return "File unavailable";
+            if (owner == Vacant || Inventory.Held(owner) != Design.None) return "Store or drop your carried part";
+            if (id == Design.Seal && Pump != Cooling.Leaking)
+                return Pump == Cooling.Normal ? "Bank two ore at Survey" :
+                    Pump == Cooling.Repaired ? "Pump already repaired" : "Replacement seal already printed";
+            int cost = Blueprint.Get(id).Cost;
+            if (Cargo < cost) return "Bank more ore at Survey";
+            if (id != Design.Seal && (Pump == Cooling.Normal || Pump == Cooling.Leaking) && Cargo - cost < SealCost)
+                return "Two ore reserved for pump repair";
+            return null;
         }
 
-        public bool Stored => !DropPosition.HasValue && Pump == Cooling.SealReady && Carrier == Vacant;
-        public bool Carries(ulong id) => id != Vacant && Carrier == id;
-
-        public bool Transfer(ulong from, ulong to)
+        public bool Print(Design id, ulong owner)
         {
-            if (Pump != Cooling.SealReady || DropPosition.HasValue || Carrier != from || from == to) return false;
-            Carrier = to;
-            return true;
-        }
-
-        public bool Fabricate(ulong caller)
-        {
-            if (caller == Vacant || Pump != Cooling.Leaking || Cargo < SealCost) return false;
-            Carrier = caller;
-            Cargo -= SealCost;
-            Pump = Cooling.SealReady;
+            if (PrintBlock(id, owner) != null) return false;
+            Cargo -= Blueprint.Get(id).Cost;
+            Inventory.Add(new PrintedPart(id, owner));
+            if (id == Design.Seal) Pump = Cooling.SealReady;
             return true;
         }
 
         public bool Install(ulong caller)
         {
-            if (!Carries(caller)) return false;
-            Carrier = Vacant;
+            if (Pump != Cooling.SealReady || !Carries(caller)) return false;
+            Inventory.Consume(Inventory.Find(Design.Seal, caller));
             Pump = Cooling.Repaired;
             return true;
         }
@@ -110,7 +115,7 @@ namespace BeyondTheLastStar.Core.Survey
 
         public void Restore(ulong occupant, bool armed, float progress, Ore result,
             int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false, Cooling pump = Cooling.Normal,
-            ulong carrier = Vacant, Vector3? drop = null)
+            ulong carrier = Vacant, bool restoreSeal = true)
         {
             Operator = occupant;
             Armed = armed;
@@ -122,8 +127,8 @@ namespace BeyondTheLastStar.Core.Survey
             Cutting = cutting;
             Tripped = tripped;
             Pump = pump;
-            Carrier = pump == Cooling.SealReady ? carrier : Vacant;
-            DropPosition = pump == Cooling.SealReady && carrier == Vacant ? drop : null;
+            Inventory.Reset(false);
+            if (restoreSeal && pump == Cooling.SealReady) Inventory.Add(new PrintedPart(Design.Seal, carrier));
             cutTime = 0;
         }
 
