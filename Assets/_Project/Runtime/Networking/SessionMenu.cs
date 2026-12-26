@@ -27,6 +27,8 @@ namespace BeyondTheLastStar.Networking
         private PowerConsole power;
         private DeckConsole deckConsole;
         private PrinterConsole printer;
+        private ConsoleLayout Terminal => power?.Active == true ? power :
+            deckConsole?.Active == true ? deckConsole : printer?.Active == true ? printer : null;
 
         public int Seed => int.TryParse(seedText, out var seed) ? seed : Core.Astronomy.StarSystem.DefaultSeed;
 
@@ -38,6 +40,7 @@ namespace BeyondTheLastStar.Networking
 
         private void TypeCode(char c)
         {
+            if (Terminal != null) { Terminal.Type(c); return; }
             if (seedBox && seedBox.activeInHierarchy && EventSystem.current.currentSelectedGameObject == seedBox)
             {
                 if (c >= '0' && c <= '9' && seedText.Length < 9) seedText += c;
@@ -56,6 +59,7 @@ namespace BeyondTheLastStar.Networking
                 keyboard = Keyboard.current;
                 if (keyboard != null) keyboard.onTextInput += TypeCode;
             }
+            Terminal?.Read(keyboard);
             if (vessel)
             {
                 navigation.gameObject.SetActive(!panel.gameObject.activeSelf && !surveyOpen);

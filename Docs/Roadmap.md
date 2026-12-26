@@ -95,3 +95,7 @@ Verify the [deck control route](VesselTest.md) on all four levels. The current b
 ### Phase 3D follow-up | Crew print library
 
 Verify the [D03 printer checks](VesselTest.md). Three authored STL designs cover starter, survey and EVA rewards. Later decisions include new sources of files, feedstock types, utility part functions and print duration.
+
+### Phase 3D follow-up | Station CLI and lighting
+
+Check [terminal input, blackout and window illumination](VesselTest.md) in FourDeckTest. Profile the additional downlights on target hardware when replacing the blockout. Recheck main shadow coverage and station sightlines with the new hull.

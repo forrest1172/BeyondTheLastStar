@@ -21,6 +21,19 @@ namespace BeyondTheLastStar.Core.Power
             ((State & Plant) != 0 ? 35 : 0) + ((State & Field) != 0 ? 30 : 0);
         public int Draw => Tripped ? 0 : Demand;
 
+        // Use replicated recovery time so late joiners see the same brief brownout.
+        public float LampLevel(int deck)
+        {
+            if (!Tripped) return Lights ? 1 : 0;
+            if (Recovery <= 0 || (State & Lighting) == 0) return 0;
+            float elapsed = SafetySeconds - Recovery - .045f * deck;
+            if (elapsed < .06f) return .68f;
+            if (elapsed < .2f) return .06f;
+            if (elapsed < .31f) return .48f;
+            if (elapsed < .5f) return .025f;
+            return .22f * Math.Clamp(1 - (elapsed - .5f) / .22f, 0, 1);
+        }
+
         public void Restore(byte state, float recovery)
         {
             State = state;

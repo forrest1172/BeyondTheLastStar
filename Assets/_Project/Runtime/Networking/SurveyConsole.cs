@@ -56,7 +56,11 @@ namespace BeyondTheLastStar.Networking
                 var action = button.gameObject.AddComponent<Button>();
                 action.targetGraphic = button.GetComponent<Image>();
                 action.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
-                action.onClick.AddListener(() => Execute(key));
+                action.onClick.AddListener(() =>
+                {
+                    UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+                    Execute(key);
+                });
                 Write(button, 0, 0, 74, 34, 14, Color.white, key.ToUpperInvariant());
             }
             screen.gameObject.SetActive(false);

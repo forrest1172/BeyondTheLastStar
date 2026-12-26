@@ -37,18 +37,18 @@ namespace BeyondTheLastStar.Simulation
         {
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);
-            block.SetColor("_EmissionColor", color * .5f);
+            block.SetColor("_EmissionColor", color * .16f);
             renderer.SetPropertyBlock(block);
         }
 
-        public static void Panel(Transform ship, Material material, Vector3 position, int deck)
+        public static void Panel(Transform ship, Material material, Vector3 position, int deck, Material lettering, Material indicator)
         {
             var root = new GameObject($"D0{deck+1} deck console").transform;
             root.SetParent(ship, false);
             root.position = position;
             Box(root, material, "Housing", Vector3.zero, new(.24f,.84f,1.04f), Steel, true);
             Box(root, material, "Screen", new(.13f,0,0), new(.04f,.72f,.94f), Ink);
-            Box(root, material, "Battery", new(.16f,.31f,0), new(.02f,.035f,.88f), Cyan);
+            Box(root, indicator, "Battery", new(.16f,.31f,0), new(.02f,.035f,.88f), Cyan);
             var label = new GameObject("Deck controls").AddComponent<TextMesh>();
             label.transform.SetParent(root,false);
             label.transform.localPosition = new(.16f,0,0);
@@ -58,10 +58,12 @@ namespace BeyondTheLastStar.Simulation
             label.fontSize = 52;
             label.characterSize = .019f;
             label.color = Cyan;
+            // Default TextMesh lettering ignores depth. Use the same one-sided atlas as the hull.
+            label.GetComponent<MeshRenderer>().sharedMaterial = lettering;
             label.text = $"D0{deck+1}   /   E\nDECK CONTROL";
         }
 
-        public DoorView(Transform room, Material material, Vector3 center, float width, AudioClip up, AudioClip down)
+        public DoorView(Transform room, Material material, Vector3 center, float width, AudioClip up, AudioClip down, Material indicator)
         {
             open = up;
             close = down;
@@ -79,7 +81,7 @@ namespace BeyondTheLastStar.Simulation
                 Box(leaf, material, "Safety stripe", new(0,.235f,0), new(1.09f,.04f,.78f), new(.96f,.54f,.12f));
                 Box(leaf, material, "Seal", new(0,0,-sign*.475f), new(1.08f,1,.05f), Ink);
                 Box(frame, material, "Switch housing", new(sign*.16f,.13f,span+.28f), new(.14f,.44f,.30f), Ink);
-                buttons[i] = Box(frame, material, "E switch", new(sign*.24f,.13f,span+.28f),
+                buttons[i] = Box(frame, indicator, "E switch", new(sign*.24f,.13f,span+.28f),
                     new(.04f,.29f,.19f), Cyan).GetComponent<Renderer>();
             }
             if (!Application.isBatchMode)

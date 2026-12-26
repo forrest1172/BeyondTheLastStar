@@ -6,6 +6,30 @@ namespace BeyondTheLastStar.Tests
     public class PowerTests
     {
         [Test]
+        public void LightSwitchIsImmediateAndOnlyMainTripFlickers()
+        {
+            var grid = new PowerGrid();
+            grid.Request(Switch.Lights, grid.State, true);
+            Assert.AreEqual(0, grid.LampLevel(0));
+            grid.Request(Switch.Economy, grid.State, true);
+            Assert.IsTrue(grid.Tripped);
+            Assert.AreEqual(0, grid.LampLevel(0));
+            grid.Restart();
+            grid.Request(Switch.Economy, grid.State, true);
+            grid.Step(.15f);
+            float dip = grid.LampLevel(0);
+            grid.Step(.1f);
+            Assert.Greater(grid.LampLevel(0), dip);
+            var remote = new PowerGrid();
+            remote.Restore(grid.State, grid.Recovery);
+            Assert.AreEqual(grid.LampLevel(1), remote.LampLevel(1));
+            grid.Step(1);
+            for (int i = 0; i < 4; i++) Assert.AreEqual(0, grid.LampLevel(i));
+            grid.Restart();
+            Assert.AreEqual(1, grid.LampLevel(3));
+        }
+
+        [Test]
         public void TripIsLatchedUntilRestart()
         {
             var g = new PowerGrid();

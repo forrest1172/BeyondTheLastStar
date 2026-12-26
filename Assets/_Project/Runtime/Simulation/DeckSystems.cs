@@ -38,15 +38,16 @@ namespace BeyondTheLastStar.Simulation
         public bool IsOpen(int id) => (Motion(id) & 16) != 0;
         private int Motion(int id) => (int)(((id < 12 ? UpperMotion : LowerMotion) >> (id % 12 * 5)) & 31);
 
-        public DeckSystems(Transform ship)
+        public DeckSystems(Transform ship, Material lettering, Material indicator)
         {
             var material = GameObject.Find("Alloy").GetComponent<Renderer>().sharedMaterial;
+            if (!indicator) indicator = material;
             var open = Resources.Load<AudioClip>("Hydraulics/Open");
             var close = Resources.Load<AudioClip>("Hydraulics/Close");
             for (int deck = 0; deck < 4; deck++)
             {
                 panels[deck] = new Vector3(-1.74f, 1.52f - deck * 4, -17.44f);
-                DoorView.Panel(ship, material, panels[deck], deck);
+                DoorView.Panel(ship, material, panels[deck], deck, lettering, indicator);
             }
             for (int id = 0; id < Rooms.Length; id++)
             {
@@ -63,7 +64,7 @@ namespace BeyondTheLastStar.Simulation
                     centers[id] = new Vector3(bounds.center.x, deck.position.y + 1.3f, bounds.center.z);
                     widths[id] = bounds.size.z - .10f;
                     rules[id] = new HydraulicDoor();
-                    views[id] = new DoorView(room, material, centers[id], widths[id], open, close);
+                    views[id] = new DoorView(room, material, centers[id], widths[id], open, close, indicator);
                     break;
                 }
                 if (rules[id] == null) throw new System.InvalidOperationException("Missing doorway for " + Rooms[id]);

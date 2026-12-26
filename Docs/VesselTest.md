@@ -90,7 +90,7 @@ Try this with a pilot coasting, then during a slow turn. Have a third player joi
 
 1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
 2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press E at the 3D printer. Select **coolant_seal.stl** and confirm no ore was spent. Click **Print to pack** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
-   - Click **Store in locker** and **Take from locker**. Close with E, Escape or the Close button. Tab toggles the pack readout.
+   - Click **Store in locker** and **Take from locker**. Close with Escape, the Close button or the exit command. Tab toggles the pack readout.
    - Press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press E to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
    - Try disconnecting the carrier or loading a ready checkpoint. Collect the part at the D03 press.
 3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press E at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
@@ -107,7 +107,7 @@ For a network readback, run the Windows build with `-batchmode -nographics -test
 
 ## Phase 3C power drill
 
-In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press E. Click controls on the local console. E or Escape closes it.
+In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press E. Click controls on the local console. Escape or the exit command closes it.
 
 1. Switch Machinery off to reduce demand from 90 to 55 kW. Select 60 kW output. The lighting and gravity should stay on. Check that machinery audio stops and the survey station reports isolation.
 2. Switch Machinery on while still at 60 kW. The requested 90 kW trips the breaker. Check the battery display and emergency strips. With a crew, have someone jump just before the trip to check that they keep drifting.
@@ -118,11 +118,11 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 
 ## Deck controls and hydraulic doors
 
-1. From the aft crossway walk toward the bow. Find the cyan DECK CONTROL screen on the left before the first room. Press E to use it and E or Escape to leave.
+1. From the aft crossway walk toward the bow. Find the cyan DECK CONTROL screen on the left before the first room. Press E to use it and Escape to leave.
 2. Approach a cyan door from either side. Check the opening sound, walk into the threshold, pause and then move clear. Check that both leaves retract and close with a separate sound. Repeat at the extra-wide D03 bays.
 3. Choose Soft lock. Verify that approach alone leaves the door closed. Press E beside the amber switch on either side. Allow three seconds and clear the threshold to see it shut.
 4. Choose Hard lock and verify that neither approach nor E opens it. Have a second player select Override. Confirm a six-second opening followed by automatic closure and a red switch. Return to Active before entering alone.
-5. Toggle Lights and Vent independently. Check the fixtures on the adjacent deck and listen near the mid-deck fan. Turn off the main lighting or machinery bus in Engineering and verify the local panel cannot bypass it. Reconnect and verify the current door modes and local switch states.
+5. Type lights off and vent off independently. Use lights on and vent on to restore them. Check the fixtures on the adjacent deck and listen near the mid-deck fan. Turn off the main lighting or machinery bus in Engineering and verify the local panel cannot bypass it. Reconnect and verify the current door modes and local switch states.
 6. Hard-lock a room and the airlock, then trip the main breaker. Verify all interior doors open except the airlock. Restart with someone in a doorway and verify the lock resumes after they clear it.
 7. The Windows -Seal run routes the operator to the D03 panel to soft-lock Processing. Both peers must observe the mode before the crew enter with the button, exchange the seal and complete the repair.
 
@@ -132,3 +132,18 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 2. Scan A-01 and bank at least three ore. Select sample_capsule.stl and print one for one ore. Verify the remaining two ore are reserved for the leaking pump. Store the capsule and print the seal. Install it on D04.
 3. Restore the EVA beacon. Have another player select beacon_mount.stl and print it for three banked ore. Check G drop, E pickup and locker retrieval. A full pack or disabled machinery should prevent printing.
 4. Save mining progress with the cutter stopped and buffer empty. Reload as host and join from another player. Check the crew files, locker counts and remaining ore. Confirm the mount file stays available even though the EVA drill resets.
+
+## Station terminals and cabin lighting
+
+Open a console with E. Type directly into its terminal and press Enter. Run help or status at each station. Verify that typing e, spaces and Enter does not close the panel or repeat a previous button click. Press Esc or type exit to leave.
+
+| Station | Sample commands |
+| --- | --- |
+| Deck control | lights off, lights on, vent off, vent on, door 2 soft, door 2 override, door 2 active |
+| Engineering | lights off, lights on, machinery off, economy on, machinery on, restart |
+| D03 printer | select coolant_seal.stl, print, store, take |
+| Survey | scan, abort, report, cut, bank |
+
+Look from behind the deck terminal in Ore Store. Its lettering should be hidden. Approach from the corridor to see the screen. Check that the Engineering and printer controls only open from the front.
+
+Switch lights off manually to check an immediate blackout. With lights restored, repeat the overload drill. Watch for a brief uneven fade before the cabin goes dark. Check the door indicators and control labels. On the bridge, turn toward the star with the main lights off. Look for light on the window frames and moving shadows as the vessel rotates.

@@ -26,22 +26,23 @@ namespace BeyondTheLastStar.Networking
             Box(root, "Capacity", 0, 119, 640, 7, Slate);
             bar = Box(root, "Load", -320, 119, 0, 7, Mint);
             bar.pivot = new Vector2(0,.5f);
-            for (int i = 0; i < 4; i++)
+            switches[0] = Write(root,"",-164,75,310,16,Mint);
+            for (int i = 1; i < 4; i++)
                 switches[i] = Control((Switch)i, (i % 2 == 0 ? -164 : 164), 75 - i / 2 * 59);
             note = Write(root, "", 0, -47, 660, 16, Amber);
             drill = Write(root, "", 0, -105, 660, 15, Mint);
             Control(Switch.Restart, -164, -175).text = "EMERGENCY RESTART";
             var exit = Box(root, "Leave panel", 164, -175, 312, 46, Slate);
             Click(exit, () => crew.ClosePower());
-            Write(exit, "LEAVE    /    E", 0, 0, 300, 16, Color.white);
-            root.gameObject.SetActive(false);
+            Write(exit, "LEAVE    /    ESC", 0, 0, 300, 16, Color.white);
+            Terminal(root,"power");
         }
 
         public void Show(CrewPlayer player)
         {
             crew = player;
             bool open = crew && crew.PowerOpen;
-            root.gameObject.SetActive(open);
+            Visible(root,open);
             if (!open) return;
             var ship = crew.Vessel;
             var grid = ship.Grid;
@@ -64,6 +65,27 @@ namespace BeyondTheLastStar.Networking
             drill.text = !string.IsNullOrEmpty(crew.PowerReply) ? crew.PowerReply :
                 ship.Fault ? "REGULATOR FAULT    /    Reset the amber panel in D04 Gravity." :
                 "Regulator healthy    /    Emergency controls available";
+        }
+
+        protected override string Execute(string key)
+        {
+            if (key == "exit") { crew.ClosePower(); return ""; }
+            if (key == "help") return "status    lights on/off    machinery on/off    gravity on/off    economy on/off    restart    exit";
+            if (key == "status") return meter.text;
+            var grid = crew.Vessel.Grid;
+            if (key == "restart") crew.PowerRpc(Switch.Restart, grid.State);
+            else
+            {
+                var words = key.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+                int index = System.Array.IndexOf(new[] { "lights","machinery","gravity","economy" }, words[0]);
+                if (index < 0 || words.Length != 2 || (words[1] != "on" && words[1] != "off"))
+                    return "Unknown power command. Type help.";
+                if (grid.Tripped) return "Main bus tripped. Use restart.";
+                bool enabled = new[] { grid.Lights, grid.Machinery, grid.Gravity, grid.Economy }[index];
+                if (enabled == (words[1] == "on")) return "Already " + words[1];
+                crew.PowerRpc((Switch)index, grid.State);
+            }
+            return "Requested " + key + ". Check main bus indicators.";
         }
 
         private void Set(int i, string label, bool on)

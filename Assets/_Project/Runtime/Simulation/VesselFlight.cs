@@ -18,7 +18,9 @@ namespace BeyondTheLastStar.Simulation
         public DeckSystems Decks { get; private set; }
         public PowerGrid Grid { get; } = new();
         public Transform Switchboard { get; private set; }
-        public bool NearPower(Vector3 p) => Switchboard && InReach(p, Switchboard.position);
+        public bool NearPower(Vector3 p) => Switchboard && InReach(p, Switchboard.position) &&
+            Vector3.Dot(p - Switchboard.position, Switchboard.forward) < -.1f;
+        public static bool NearPrinter(Vector3 p) => InReach(p, Fabricator) && p.x > Fabricator.x;
         public int Crossings { get; set; }
         private Transform hatch;
         private Renderer beacon;
@@ -39,7 +41,7 @@ namespace BeyondTheLastStar.Simulation
         {
             if (!fourDeck) return null;
             if (NearPower(position)) return "E    /    Engineering power console";
-            if (InReach(position, Fabricator)) return "E   /   3D printer and locker";
+            if (NearPrinter(position)) return "E   /   3D printer and locker";
             if (!InReach(position, CoolantPump)) return Decks.Hint(position);
             return Survey.Pump switch
             {
@@ -90,6 +92,7 @@ namespace BeyondTheLastStar.Simulation
 
         public StarSystem SystemData { get; private set; }
         private OrbitalSky sky;
+        private BusLighting lighting;
         private int selected = StarSystem.Home;
         private double orbitTime;
 
@@ -99,8 +102,13 @@ namespace BeyondTheLastStar.Simulation
             {
                 Audio = FindAnyObjectByType<ShipAudio>();
                 Switchboard = GameObject.Find("Engineering HMI").transform;
-                if (!Application.isBatchMode) Switchboard.gameObject.AddComponent<BusLighting>().Initialize(this);
-                Decks = new DeckSystems(Switchboard.root);
+                if (!Application.isBatchMode)
+                {
+                    lighting = Switchboard.gameObject.AddComponent<BusLighting>();
+                    lighting.Initialize(this);
+                }
+                Decks = new DeckSystems(Switchboard.root, Switchboard.Find("Bus status").GetComponent<Renderer>().sharedMaterial,
+                    lighting ? lighting.Indicator : null);
                 beacon = GameObject.Find("EVA beacon").GetComponent<Renderer>();
                 offline = beacon.sharedMaterial;
                 onlineLight = GameObject.Find("EVA guide").GetComponent<Renderer>().sharedMaterial;
@@ -275,6 +283,8 @@ namespace BeyondTheLastStar.Simulation
             Exterior.Present(displayed);
             orbitTime = manager && manager.IsListening ? manager.ServerTime.Time : 0;
             sky?.Draw(SystemData, orbitTime, displayed.Position);
+            if (lighting) lighting.AimStar(SystemData.Position(0, orbitTime) - displayed.Position,
+                displayed.Rotation, SystemData[0].Tint);
         }
 
         public string Readout(Vector3 position, bool inReach)

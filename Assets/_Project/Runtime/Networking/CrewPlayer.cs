@@ -221,20 +221,19 @@ namespace BeyondTheLastStar.Networking
             if (DeckPanel >= 0)
             {
                 if (!CanHandle || Vessel.Decks.PanelAt(motor.Position) != DeckPanel ||
-                    interact.WasPressedThisFrame() || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                    Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                     CloseDeck();
                 return;
             }
             if (FabricatorOpen)
             {
-                if (!AtPress || interact.WasPressedThisFrame() || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                if (!AtPress || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                     CloseFabricator();
                 return;
             }
             if (PowerOpen)
             {
-                if (!Vessel.NearPower(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
-                    interact.WasPressedThisFrame()) ClosePower();
+                if (!Vessel.NearPower(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true) ClosePower();
                 return;
             }
             if (consoleOpen != Surveying)
@@ -245,7 +244,7 @@ namespace BeyondTheLastStar.Networking
                 jump = false;
             }
             if (consoleOpen) return;
-            if (Keyboard.current?.escapeKey.isPressed == true) Capture(false);
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
             if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
             if (CanHandle)
@@ -340,7 +339,7 @@ namespace BeyondTheLastStar.Networking
 
         public bool FabricatorOpen { get; private set; }
         private bool packOpen;
-        private bool AtPress => CanHandle && VesselFlight.InReach(motor.Position, VesselFlight.Fabricator);
+        private bool AtPress => CanHandle && VesselFlight.NearPrinter(motor.Position);
 
         public void CloseFabricator()
         {
@@ -357,7 +356,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void LockerRpc(Design id, bool take)
         {
-            if (!CanHandle || !VesselFlight.InReach(motor.Position, VesselFlight.Fabricator)) return;
+            if (!CanHandle || !VesselFlight.NearPrinter(motor.Position)) return;
             var stock = Vessel.Survey.Inventory;
             if (take) stock.Move(id, SurveyState.Vacant, OwnerClientId);
             else stock.Move(id, OwnerClientId, SurveyState.Vacant);

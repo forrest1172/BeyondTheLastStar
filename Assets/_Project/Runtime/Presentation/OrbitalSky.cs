@@ -16,6 +16,9 @@ namespace BeyondTheLastStar.Presentation
 
         public OrbitalSky(Transform exterior) => sky = exterior.Find("Sky").GetComponent<Renderer>();
 
+        public static Color StarColor(double tint) =>
+            Color.Lerp(new Color(1,.62f,.32f), new Color(.65f,.86f,1), (float)tint);
+
         public void Draw(StarSystem system, double time, double3 viewer)
         {
             double3 star = system.Position(0, time);
@@ -39,7 +42,7 @@ namespace BeyondTheLastStar.Presentation
                 Vector3 direction = (float3)(delta / range);
                 discs[index] = new Vector4(direction.x, direction.y, direction.z, (float)(body.Radius / range));
                 bool moon = id > StarSystem.Planets;
-                Color colour = id == 0 ? Color.Lerp(new Color(1,.62f,.32f), new Color(.65f,.86f,1), (float)body.Tint)
+                Color colour = id == 0 ? StarColor(body.Tint)
                     : Color.HSVToRGB((float)body.Tint, moon ? .14f : .58f, moon ? .65f : .94f);
                 colours[index] = new Vector4(colour.r, colour.g, colour.b, id == 0 ? 0 : moon ? 2 : 1);
                 Vector3 sun = (float3)math.normalizesafe(star - point);

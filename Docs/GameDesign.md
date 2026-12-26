@@ -67,3 +67,7 @@ Each deck has independent lighting and ventilation fan controls near the aft sta
 ## Crew print library
 
 The Processing machine prints one design at a time using banked raw ore. The operator selects a .stl on the station screen. The coolant seal comes with the ship. Scanning A-01 recovers a sample capsule file, and servicing the exterior navigation light recovers a beacon mount. A find by any crew member belongs to the shared expedition library. The ship reserves two ore for the first pump repair. Utility prints currently support carrying, storage and exchange. Their eventual functions remain open.
+
+## Console and lighting feedback
+
+Every interactive HMI accepts typed commands. E opens a station, Enter executes, help lists local actions and Escape leaves. Deck lighting and ventilation and the main lighting switch are command-only controls. Emergency restart and door override remain visible. During a main breaker trip the ceiling strips briefly flicker out. Dark corridors retain door indicators and signage. Sunlit windows can illuminate the bridge independently of ship power.

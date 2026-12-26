@@ -62,8 +62,39 @@ namespace BeyondTheLastStar.Networking
             pack = Write(root,"",-110,-202,500,15,Mint);
             var exit = Box(root,"Exit printer",269,-201,170,34,Slate);
             Click(exit, () => crew.CloseFabricator());
-            Write(exit,"E   /   CLOSE",0,0,155,14,Color.white);
-            root.gameObject.SetActive(false);
+            Write(exit,"ESC   /   CLOSE",0,0,155,14,Color.white);
+            Terminal(root,"printer");
+        }
+
+        protected override string Execute(string key)
+        {
+            if (key == "exit") { crew.CloseFabricator(); return ""; }
+            if (key == "help") return "status    select <file.stl>    print    store    take    exit";
+            if (key == "status") return name.text + "   /   " + notice.text;
+            if (key.StartsWith("select "))
+            {
+                for (int i = 0; i < Blueprint.Library.Count; i++)
+                {
+                    var file = Blueprint.Library[i];
+                    if (file.File != key.Substring(7).Trim()) continue;
+                    page = i / Rows;
+                    selected = file.Id;
+                    return "Selected " + file.File;
+                }
+                return "File not found.";
+            }
+            if (key == "print")
+            {
+                if (!print.interactable) return notice.text;
+                crew.CraftRpc(selected);
+            }
+            else if (key == "store" || key == "take")
+            {
+                if (!locker.interactable || take != (key == "take")) return "Check selected part, locker and pack.";
+                crew.LockerRpc(selected, take);
+            }
+            else return "Unknown printer command. Type help.";
+            return "Requested " + key + "   /   " + Blueprint.Get(selected).File;
         }
 
         public void Show(CrewPlayer player)
@@ -71,7 +102,7 @@ namespace BeyondTheLastStar.Networking
             if (player != crew) { selected = Design.Seal; page = 0; }
             crew = player;
             bool open = crew && crew.FabricatorOpen;
-            root.gameObject.SetActive(open);
+            Visible(root, open);
             if (!open) return;
             var s = crew.Vessel.Survey;
             bool online = crew.Vessel.Grid.Machinery;
