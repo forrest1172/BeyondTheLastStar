@@ -39,11 +39,17 @@ namespace BeyondTheLastStar.Networking
         private readonly EvaMotion eva = new();
         public EvaPhase Phase { get; private set; }
         private LineRenderer tether;
+        private Vector3 PushAim => Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
+        private float LineLength => Vector3.Distance(motor.Position, EvaMotion.Anchor);
+        public bool AtBeacon => Phase == EvaPhase.Latched && EvaMotion.AtService(motor.Position);
+        private string GripHint => !EvaMotion.CanPush(PushAim) ? "Turn away from hull" :
+            LineLength < .1f && PushAim.z > .98f ? "SPACE   Push toward NAV" : "SPACE   Push off";
         public string EvaHint => Phase switch
         {
-            EvaPhase.Latched => (Quaternion.Euler(pitch, yaw, 0) * Vector3.forward).x >= .1f
-                ? "SPACE   Push off    /    F   Return" : "Look away from the hull to push off    /    F   Return",
-            EvaPhase.Drift => $"EVA   /   Tether {Vector3.Distance(motor.Position, EvaMotion.Anchor):F1} of {EvaMotion.Length:F1} m   /   F   Reel in",
+            EvaPhase.Latched => $"GRIPPED   /   {GripHint}    /    R   To rail    /    F   Inside",
+            EvaPhase.Drift => $"{(LineLength >= EvaMotion.Length - .03f ? "LINE TAUT" : "DRIFT")}   {motor.Velocity.magnitude:F1} m/s   /   {LineLength:F1} of {EvaMotion.Length:F1} m   /   R   To rail   /   F   Inside",
+            EvaPhase.Rewind => "EVA    /    Returning to launch rail",
+            EvaPhase.Docking => "EVA    /    Grabbing service rail",
             EvaPhase.Reel => "EVA    /    Reeling in",
             _ => "AIRLOCK    /    Cycling"
         };
@@ -169,8 +175,11 @@ namespace BeyondTheLastStar.Networking
             {
                 if (helm.WasPressedThisFrame())
                     EvaRpc(Phase == EvaPhase.Cabin ? EvaAction.Exit : EvaAction.Return, Vector3.zero);
-                if (Phase == EvaPhase.Latched && leap.WasPressedThisFrame())
-                    EvaRpc(EvaAction.Push, Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
+                else if (Phase != EvaPhase.Cabin && restore.WasPressedThisFrame())
+                    EvaRpc(EvaAction.Rewind, Vector3.zero);
+                else if (AtBeacon && rollRight.WasPressedThisFrame()) BeaconRpc();
+                else if (Phase == EvaPhase.Latched && leap.WasPressedThisFrame())
+                    EvaRpc(EvaAction.Push, PushAim);
             }
             if (Vessel && Vessel.Fault && VesselFlight.AtRegulator(motor.Position) && helm.WasPressedThisFrame())
                 RepairRpc();
@@ -244,16 +253,22 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
         private void FlightStateRpc(int step, int seed, ulong pilot, bool automatic, double x, double y, double z,
             Quaternion rotation, Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool beacon)
         {
             Vessel.Receive(step, seed, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity,
-                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault);
+                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ChangeFieldRpc(bool reset)
         {
             if (chamber) chamber.Request(motor.Position, reset);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void BeaconRpc()
+        {
+            if (Vessel && Vessel.FourDeck && AtBeacon) Vessel.RestoreBeacon();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -435,7 +450,7 @@ namespace BeyondTheLastStar.Networking
                     Vessel.Ship.Position.x, Vessel.Ship.Position.y, Vessel.Ship.Position.z, Vessel.Ship.Rotation,
                     Vessel.Velocity, Vessel.Braking, Vessel.Survey.Operator, Vessel.Survey.Armed,
                     Vessel.Survey.Progress, Vessel.Survey.Result, Vessel.Survey.Cargo, Vessel.Survey.Buffer,
-                    Vessel.Survey.Heat, Vessel.Survey.Cutting, Vessel.Survey.Tripped, Vessel.Fault);
+                    Vessel.Survey.Heat, Vessel.Survey.Cutting, Vessel.Survey.Tripped, Vessel.Fault, Vessel.BeaconOnline);
             traversal?.Observe(OwnerClientId, motor.Position, Vessel);
             CheckDeck(motor.Position, motor.Velocity);
             CheckMovement(motor.Position);

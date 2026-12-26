@@ -13,8 +13,10 @@ namespace BeyondTheLastStar.Networking
             new(0,-19), new(0,-9.5f), new(8.7f,-9.5f)
         };
         private int index, ticks, outside, atRail;
-        private bool observed, passed, sent;
+        private bool observed, passed, sent, second, repaired;
         private float maximum;
+        private EvaPhase lastPhase;
+        private bool returning;
 
         public Vector2 Drive(CrewPlayer player, Vector3 point, Vector3 confirmed, out bool claim)
         {
@@ -24,7 +26,17 @@ namespace BeyondTheLastStar.Networking
             ticks++;
             if (owner == 1)
             {
-                if (ticks == 1) player.EvaRpc(EvaAction.Exit, Vector3.zero);
+                if (player.Phase != lastPhase || ticks % 500 == 0)
+                {
+                    lastPhase = player.Phase;
+                    Debug.Log($"Inspection {lastPhase} at {point} outside={outside} online={ship.BeaconOnline}");
+                }
+                if (ticks == 1)
+                {
+                    player.BeaconRpc();
+                    player.EvaRpc(EvaAction.Exit, Vector3.zero);
+                }
+                if (!repaired && ship.BeaconOnline) Debug.LogError("EVA unauthorized repair");
                 if (index < Route.Length)
                 {
                     if (player.Phase != EvaPhase.Cabin) Debug.LogError("EVA unauthorized exit");
@@ -39,8 +51,29 @@ namespace BeyondTheLastStar.Networking
                 }
                 if (player.Phase == EvaPhase.Latched)
                 {
-                    if (++atRail == 1) player.EvaRpc(EvaAction.Push, Vector3.left);
-                    if (atRail == 20) player.EvaRpc(EvaAction.Push, new Vector3(1,.15f,.25f).normalized);
+                    if (player.AtBeacon)
+                    {
+                        if (!repaired)
+                        {
+                            repaired = true;
+                            player.BeaconRpc();
+                        }
+                        if (ship.BeaconOnline && !returning)
+                        {
+                            returning = true;
+                            player.EvaRpc(EvaAction.Return, Vector3.zero);
+                        }
+                    }
+                    else if (outside >= 450 && !second)
+                    {
+                        second = true;
+                        player.EvaRpc(EvaAction.Push, Vector3.forward);
+                    }
+                    else if (outside == 0)
+                    {
+                        if (++atRail == 1) player.EvaRpc(EvaAction.Push, Vector3.left);
+                        if (atRail == 20) player.EvaRpc(EvaAction.Push, new Vector3(1,.15f,.25f).normalized);
+                    }
                 }
                 if (player.Phase == EvaPhase.Drift)
                 {
@@ -48,7 +81,7 @@ namespace BeyondTheLastStar.Networking
                     if (++outside == 1) player.EvaRpc(EvaAction.Push, Vector3.right);
                     if (outside == 40 && Vector3.Distance(point, EvaMotion.Anchor) > 2.8f)
                         Debug.LogError("EVA repeated impulse");
-                    if (outside == 450) player.EvaRpc(EvaAction.Return, Vector3.zero);
+                    if (outside == 450) player.EvaRpc(EvaAction.Rewind, Vector3.zero);
                 }
             }
             foreach (var obj in player.NetworkManager.SpawnManager.SpawnedObjectsList)
@@ -63,11 +96,11 @@ namespace BeyondTheLastStar.Networking
                     observed = true;
                 }
                 if (observed && crew.Phase == EvaPhase.Drift) maximum = Mathf.Max(maximum, range);
-                if (observed && !passed && maximum <= 5.56f && crew.Phase == EvaPhase.Cabin &&
+                if (observed && ship.BeaconOnline && !passed && maximum <= 5.56f && crew.Phase == EvaPhase.Cabin &&
                     EvaMotion.Near(crew.transform.position))
                 {
                     passed = true;
-                    Debug.Log($"EVA PASS observer={owner} peak={maximum}");
+                    Debug.Log($"EVA PASS observer={owner} peak={maximum} beacon={ship.BeaconOnline}");
                 }
             }
             if (owner != 0 || ship.Pilot == owner) return Vector2.zero;

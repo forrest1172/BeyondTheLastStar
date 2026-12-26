@@ -142,13 +142,15 @@ namespace BeyondTheLastStar.Networking
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);
-            bool alert = playing && crew && vessel && vessel.Fault;
+            bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
+            bool alert = outside || (playing && crew && vessel && vessel.Fault);
             faultHint.gameObject.SetActive(alert);
             if (alert)
             {
                 var p = player.transform.position;
-                faultHint.text = crew.Phase != Simulation.EvaPhase.Cabin ?
-                    "REGULATOR FAULT    /    Return through the airlock before servicing D04" :
+                faultHint.text = outside ?
+                    (vessel.BeaconOnline ? "NAV LIGHT ONLINE" : crew.AtBeacon ? "E    /    Reset navigation light" :
+                    $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, Simulation.EvaMotion.Service):F1} m") :
                     Simulation.VesselFlight.AtRegulator(p) ? "F    /    Reset gravity regulator" :
                     "REGULATOR FAULT    /    D04   GRAVITY    /    " +
                     (p.y > -9 ? "Take aft stairs down" : "Starboard   /   Amber panel") +

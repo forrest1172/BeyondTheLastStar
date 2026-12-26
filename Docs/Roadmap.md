@@ -36,7 +36,7 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Phase 2D walkthrough
 
-Use the [airlock drill](VesselTest.md) to check handoff, winch return and crew visibility during flight. Repeat over Relay with a turning pilot. Check whether the inspection distance and push direction are easy to judge before extending EVA.
+Use the [airlock drill](VesselTest.md) to check handoff, winch return and crew visibility during flight. Repeat over Relay with a turning pilot. Check whether the inspection distance and push direction are easy to judge on the way to the navigation light. Verify that R permits another push and E only works on the service rail.
 
 ### Four-deck blockout
 

@@ -70,7 +70,7 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 11 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 14 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
@@ -80,6 +80,8 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Drill` with a current FourDeckTest build. Th
 
 ## Phase 2D airlock drill
 
-Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press F to transfer to the outside handhold. Look away from the hull and tap Space once. Turning your head changes your view while you coast. WASD provides no thrust. Press F to reel back in, including from the handhold without launching.
+Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press F to transfer to the outside handhold. Wait for GRIPPED. Look outward and tap Space once. DRIFT shows ship-relative speed and line length. LINE TAUT means the tether is at its limit. Space needs a fresh grip. Press R to rewind to the launch rail while staying outside.
 
-Try this with a pilot coasting, then during a slow turn. Have a third player join during drift. Check that the tether stays attached and everyone sees the same return. Run `./Tools/Test-NetworkSpawn.ps1 -Eva` for a Windows loopback check with a moving pilot, an EVA client and a late observer.
+For the navigation light, face outward from the airlock and turn left toward the bow along the blue guides. Keep the view level. Tap Space when the HUD says Push toward NAV. The ship can move during the approach. The service rail grabs you automatically within reach. Press E when prompted to restore the light for everyone. Check that the light turns blue. If you miss, press R to retry. Turning your head changes your view while you coast. WASD provides no thrust. Press F to reel back in, including from the handhold without launching.
+
+Try this with a pilot coasting, then during a slow turn. Have a third player join during drift. Check that the tether stays attached and everyone sees the same return. Run `./Tools/Test-NetworkSpawn.ps1 -Eva` for a Windows loopback check with a moving pilot, an EVA client and a late observer. The test requires a second launch and shared light repair before return.

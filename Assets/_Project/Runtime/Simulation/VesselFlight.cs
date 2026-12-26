@@ -16,6 +16,10 @@ namespace BeyondTheLastStar.Simulation
         public bool FourDeck => fourDeck;
         public int Crossings { get; set; }
         private Transform hatch;
+        private Renderer beacon;
+        private Material offline, onlineLight;
+        public bool BeaconOnline { get; private set; }
+        public void RestoreBeacon() => BeaconOnline = true;
         public Material TetherMaterial { get; private set; }
         public ShipAudio Audio { get; private set; }
         public static readonly Vector3 Regulator = new(5, -10.5f, -3.5f);
@@ -66,6 +70,9 @@ namespace BeyondTheLastStar.Simulation
             if (fourDeck)
             {
                 Audio = FindAnyObjectByType<ShipAudio>();
+                beacon = GameObject.Find("EVA beacon").GetComponent<Renderer>();
+                offline = beacon.sharedMaterial;
+                onlineLight = GameObject.Find("EVA guide").GetComponent<Renderer>().sharedMaterial;
                 hatch = GameObject.Find("EVA hatch").transform;
                 TetherMaterial = GameObject.Find("EVA rail").GetComponent<Renderer>().sharedMaterial;
             }
@@ -101,6 +108,7 @@ namespace BeyondTheLastStar.Simulation
         public void ResetFlight()
         {
             Fault = false;
+            BeaconOnline = false;
             drillTime = 25;
             Survey.Restore(Empty, false, 0, Ore.Unknown);
             Pilot = Empty;
@@ -184,13 +192,14 @@ namespace BeyondTheLastStar.Simulation
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online)
         {
             if (tick <= latest) return;
             SetSeed(seed);
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
             Fault = fault;
+            BeaconOnline = online;
             Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped);
             Pilot = pilot;
             Automatic = automatic;
@@ -213,6 +222,7 @@ namespace BeyondTheLastStar.Simulation
         {
             if (hatch)
             {
+                beacon.sharedMaterial = BeaconOnline ? onlineLight : offline;
                 var p = hatch.localPosition;
                 p.z = Mathf.MoveTowards(p.z, Crossings > 0 ? 2.9f : 0, 7 * Time.deltaTime);
                 hatch.localPosition = p;
