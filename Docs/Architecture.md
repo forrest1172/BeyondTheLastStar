@@ -54,7 +54,15 @@ The ship starts on its scripted path. Only a player within 1.85 m of the left ch
 
 The server accepts sequenced thrust, rotation and brake commands from the pilot. Fixed steps integrate local thrust into world velocity and rotate the ship about its local axes. Clients receive pilot identity, pose, velocity and mode via their own player object. Presentation smooths toward the authoritative pose. Flight inputs are not predicted. Evaluate steering latency over Relay.
 
-The practice volume is bounded to a 62 m radius. Its limits are 12 m/s speed, 8 m/s² thrust, 14 m/s² braking and 65 degrees/s rotation. Leaving the seat, disconnecting or missing controls for 250 ms applies brakes. A fresh session restores the scripted path. These tuning values are provisional.
+The prototype limits are 12 m/s speed, 8 m/s² thrust, 14 m/s² braking and 65 degrees/s rotation. Leaving the seat, disconnecting or missing controls for 250 ms applies brakes. A fresh session restores the scripted path. These tuning values are provisional.
+
+## Phase 1G precision
+
+GalacticPose stores position in double-precision metres. The prototype starts at a fixed nonzero anchor roughly one astronomical unit along X. This exercises small displacements at large coordinates from the first frame. Velocity, rotation and the ship-local motor remain floats. Flight protocol 3 sends three absolute doubles per pose. Peers interpolate in double precision and never exchange their rendering origins.
+
+ExteriorOrigin holds an absolute anchor per nearby exterior object. At a physics boundary, a peer that has travelled 32 m from its origin recentres the exterior around its displayed pose. It subtracts the new origin before casting each offset to float. The inverse ship pose and the local debris coordinates change together. The camera, crew, hull, gravity and velocity stay in the ship frame. The sky follows the observer and only its orientation changes. The planet is still background art.
+
+On first sync or corrections over 256 m the receiving peer resets its presentation origin instead of interpolating across empty space. The prototype hides debris beyond 1,500 m from that origin and restores it on return. This is local visibility only. Future systems will need spatial interest management for network entities, precision budgets at interstellar distances and an exterior physics frame for EVA.
 
 ## Spatial frames
 

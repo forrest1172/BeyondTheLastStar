@@ -1,4 +1,6 @@
 using BeyondTheLastStar.Simulation;
+using BeyondTheLastStar.Core;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace BeyondTheLastStar.Networking
@@ -12,12 +14,15 @@ namespace BeyondTheLastStar.Networking
         };
         private int waypoint, observed;
         private bool jumped, airborne;
-        private Pose start;
+        private GalacticPose start;
         private bool started;
         public bool AtHelm => waypoint == Route.Length;
         private int flightStep;
         private bool attempted, nearSeat;
-        private Pose takeover;
+        private GalacticPose takeover;
+        private int initialShifts;
+        private Vector3 cabinReference;
+        private bool cabinStable;
         private bool occupied, moving, walked, stopped, complete;
 
         public Vector2 Drive(Vector3 position, out bool jump)
@@ -74,8 +79,8 @@ namespace BeyondTheLastStar.Networking
                 thrust = new Vector3(0.4f, 0.25f, 0.85f);
                 turn = new Vector3(-0.18f, 0.35f, 0.24f);
             }
-            else brake = true;
-            if (flightStep == 230) request = false;
+            else if (flightStep > 660) brake = true;
+            if (flightStep == 745) request = false;
             return Vector2.zero;
         }
 
@@ -86,17 +91,35 @@ namespace BeyondTheLastStar.Networking
                 if (complete) return;
                 if (ship.Pilot == 1)
                 {
-                    if (!occupied) takeover = ship.Ship;
+                    if (!occupied)
+                    {
+                        takeover = ship.Ship;
+                        initialShifts = ship.Exterior.Shifts;
+                    }
                     occupied = true;
-                    moving |= Vector3.Distance(takeover.position, ship.Ship.position) > 2 &&
-                        Quaternion.Angle(takeover.rotation, ship.Ship.rotation) > 10;
+                    moving |= math.distance(takeover.Position, ship.Ship.Position) > 120 &&
+                        Quaternion.Angle(takeover.Rotation, ship.Ship.Rotation) > 10;
                     walked |= owner == 0 ? position.z < -5 : Vector3.Distance(position, VesselFlight.Chair) < .1f;
+                    if (walked && math.distance(takeover.Position, ship.Ship.Position) > 45)
+                    {
+                        if (!cabinStable)
+                        {
+                            cabinReference = position;
+                            cabinStable = true;
+                        }
+                        if (Vector3.Distance(cabinReference, position) > .005f)
+                            throw new System.InvalidOperationException("Cabin position shifted during coast");
+                    }
                     stopped |= moving && ship.Braking && ship.Velocity.magnitude < .05f;
                 }
                 if (stopped && walked && ship.Pilot == VesselFlight.Empty && !ship.Automatic &&
                     (owner != 1 || Vector3.Distance(position, VesselFlight.Aisle) < .2f))
                 {
+                    double range = math.distance(ship.Ship.Position, VesselFlight.StartPoint);
+                    if (range < 80 || !cabinStable || ship.Exterior.Shifts - initialShifts < 3 ||
+                        ship.Exterior.MaxShiftError > .001f) return;
                     complete = true;
+                    Debug.Log($"ORIGIN PASS owner={owner} range={range:F3} shifts={ship.Exterior.Shifts} error={ship.Exterior.MaxShiftError:F6}");
                     Debug.Log($"FLIGHT PASS owner={owner} pilot=1 brake=hold");
                 }
                 return;
@@ -111,8 +134,8 @@ namespace BeyondTheLastStar.Networking
             observed++;
             if (observed != Route.Length) return;
             var end = ship.Ship;
-            var distance = Vector3.Distance(start.position, end.position);
-            var angle = Quaternion.Angle(start.rotation, end.rotation);
+            var distance = math.distance(start.Position, end.Position);
+            var angle = Quaternion.Angle(start.Rotation, end.Rotation);
             if (!airborne || position.y > 1.1f || distance < 1 || angle < 1)
             {
                 Debug.LogError($"Vessel test failed for {owner}: jump={airborne}, distance={distance}, angle={angle}");

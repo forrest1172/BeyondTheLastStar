@@ -181,10 +181,10 @@ namespace BeyondTheLastStar.Networking
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
-        private void FlightStateRpc(int step, ulong pilot, bool automatic, Vector3 position,
+        private void FlightStateRpc(int step, ulong pilot, bool automatic, double x, double y, double z,
             Quaternion rotation, Vector3 velocity, bool braking)
         {
-            Vessel.Receive(step, pilot, automatic, position, rotation, velocity, braking);
+            Vessel.Receive(step, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity, braking);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -281,7 +281,8 @@ namespace BeyondTheLastStar.Networking
             if (!IsServer) return;
             SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw);
             if (Vessel && !IsOwner)
-                FlightStateRpc(tick, Vessel.Pilot, Vessel.Automatic, Vessel.Ship.position, Vessel.Ship.rotation,
+                FlightStateRpc(tick, Vessel.Pilot, Vessel.Automatic,
+                    Vessel.Ship.Position.x, Vessel.Ship.Position.y, Vessel.Ship.Position.z, Vessel.Ship.Rotation,
                     Vessel.Velocity, Vessel.Braking);
             traversal?.Observe(OwnerClientId, motor.Position, Vessel);
             CheckDeck(motor.Position, motor.Velocity);

@@ -1,4 +1,4 @@
-# Phase 1F | Kestrel 07
+# Phase 1G | Kestrel 07
 
 Open Assets/_Project/Scenes/VesselTest.unity and enter Play Mode. On Windows, run Builds/VesselTest/VesselTest.exe. Both peers must use the same scene and matching builds. The training deck uses a different protocol version. See [session setup](NetworkTest.md) for local and Relay connection steps.
 
@@ -26,7 +26,9 @@ Approach the left cockpit chair from the centre aisle. Press F when the helm pro
 | X | Hold to brake |
 | Escape | Open menu and brake while seated |
 
-Thrust changes velocity. Release thrust to coast. Turning alone leaves the direction of travel unchanged. The HUD reports speed in metres per second. This practice area has a 62 m radius around the route origin. If RANGE LIMIT appears, brake and reverse away from the boundary. The ship stops automatically after release or pilot disconnection. Another player can take over. Starting a new session restores the scripted route.
+Thrust changes velocity. Release thrust to coast. Turning alone leaves the direction of travel unchanged. The HUD reports speed and HOME, the straight-line distance in metres from the centre of the original route. The 62 m boundary has been removed. The ship stops automatically after release or pilot disconnection. Another player can take over. Starting a new session restores the scripted route.
+
+For a visual origin check, accelerate to 12 m/s, then coast past 150 m. Watch a nearby rock cross a cockpit window and have another player stand on a deck marking. Neither should jump when the local origin changes. The debris field is finite. The distant planet and stars remain visible beyond it. Brake with X.
 
 The right seat remains decorative. Hull crossing, pressure, exterior collisions and EVA are still future work.
 
@@ -36,4 +38,4 @@ Build only VesselTest as Windows x64 to the path above. Run `./Tools/Test-Networ
 
 Build NetworkTest separately and run the script without -Vessel to exercise the original movement, gravity and moving deck scenarios.
 
-After the traversal test, the remote player takes the helm, commands translation and rotation, brakes and leaves. The host attempts to claim the occupied seat and walks to cargo. Check for FLIGHT PASS for both owners on both processes.
+After the traversal test, the remote player takes the helm, commands translation and rotation, coasts, brakes and leaves. The host attempts to claim the occupied seat and walks to cargo. Each peer must travel over 120 m from takeover, cross at least three origin shifts during manual flight, keep settled cabin positions within 5 mm and keep exterior shift error below 1 mm. Check for FLIGHT PASS and ORIGIN PASS for both owners on both processes. Local shift counts can differ.

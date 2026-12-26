@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $scene = if ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
 $scenario = if ($Vessel) { '-testVessel' } else { '-testMovement' }
-$checks = if ($Vessel) { 'VESSEL','FLIGHT' } else { 'MOVE','GRAVITY','FRAME' }
+$checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
 $peers = @()
@@ -17,7 +17,7 @@ try {
         Write-Output "$role log $log"
         if ($role -eq 'Host') { Start-Sleep -Seconds 4 }
     }
-    $deadline = (Get-Date).AddSeconds(40)
+    $deadline = (Get-Date).AddSeconds(75)
     do {
         Start-Sleep -Milliseconds 500
         $matchesFound = @()

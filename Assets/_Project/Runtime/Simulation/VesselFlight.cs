@@ -1,4 +1,7 @@
 using System;
+using BeyondTheLastStar.Core;
+using BeyondTheLastStar.Presentation;
+using Unity.Mathematics;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -12,23 +15,31 @@ namespace BeyondTheLastStar.Simulation
         public static readonly Vector3 Aisle = new(-1.36f, 1.01f, 9);
         public ulong Pilot { get; private set; } = Empty;
         public bool Automatic { get; private set; } = true;
-        public Pose Ship { get; private set; } = Pose.identity;
+        // A nonzero system anchor exercises astronomical precision in every session.
+        public static readonly double3 StartPoint = new(149597870700.125, -83700000000.25, 31000000000.5);
+        private static readonly GalacticPose Initial = new(StartPoint, Quaternion.identity);
+        public GalacticPose Ship { get; private set; } = Initial;
+        public ExteriorOrigin Exterior { get; private set; }
         public Vector3 Velocity { get; private set; }
         public bool Braking { get; private set; }
-        private const float Limit = 62;
         private Vector3 thrust, turn;
         private double lastInput;
-        private Pose displayed = Pose.identity;
+        private GalacticPose displayed = Initial;
         private int latest;
+        private bool snapPending;
+
+        private void Awake() => Exterior = new ExteriorOrigin(transform, StartPoint);
 
         public void ResetFlight()
         {
             Pilot = Empty;
-            Ship = displayed = Pose.identity;
+            Ship = displayed = Initial;
+            Exterior.Reset(StartPoint);
             Automatic = true;
             Braking = false;
             Velocity = thrust = turn = Vector3.zero;
             latest = 0;
+            snapPending = false;
         }
 
         public static bool Near(Vector3 position) => Vector3.Distance(position, Chair) < 1.85f;
@@ -64,12 +75,21 @@ namespace BeyondTheLastStar.Simulation
         private void FixedUpdate()
         {
             var manager = NetworkManager.Singleton;
-            if (!manager || !manager.IsServer || !manager.IsListening) return;
+            if (!manager || !manager.IsListening) return;
+            if (snapPending)
+            {
+                displayed = Ship;
+                Exterior.Reset(Ship.Position);
+                Exterior.Present(displayed);
+                snapPending = false;
+            }
+            Exterior.Rebase(displayed);
+            if (!manager.IsServer) return;
             if (Automatic)
             {
                 double t = manager.ServerTime.Time;
                 Ship = Sample(t);
-                Velocity = (Sample(t + 0.02).position - Ship.position) / 0.02f;
+                Velocity = GalacticPose.Relative(Sample(t + 0.02).Position, Ship.Position) / 0.02f;
                 return;
             }
             if (Time.fixedTimeAsDouble - lastInput > 0.25)
@@ -78,50 +98,44 @@ namespace BeyondTheLastStar.Simulation
                 Braking = true;
             }
             float dt = Time.fixedDeltaTime;
-            var rotation = (Ship.rotation * Quaternion.Euler(turn * (65 * dt))).normalized;
+            var rotation = (Ship.Rotation * Quaternion.Euler(turn * (65 * dt))).normalized;
             Velocity = Braking ? Vector3.MoveTowards(Velocity, Vector3.zero, 14 * dt)
                 : Vector3.ClampMagnitude(Velocity + rotation * thrust * (8 * dt), 12);
-            var position = Ship.position + Velocity * dt;
-            // Stay inside the finite practice scenery until astronomical navigation is available.
-            if (position.sqrMagnitude > Limit * Limit)
-            {
-                position = position.normalized * Limit;
-                if (Vector3.Dot(position, Velocity) > 0) Velocity = Vector3.ProjectOnPlane(Velocity, position);
-            }
-            Ship = new Pose(position, rotation);
+            Ship = Ship.Advance(Velocity, dt, rotation);
         }
 
-        public void Receive(int tick, ulong pilot, bool automatic, Vector3 position, Quaternion rotation,
+        public void Receive(int tick, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking)
         {
             if (tick <= latest) return;
+            snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
             Pilot = pilot;
             Automatic = automatic;
-            Ship = new Pose(position, rotation);
+            Ship = new GalacticPose(position, rotation);
             Velocity = velocity;
             Braking = braking;
         }
 
-        public static Pose Sample(double seconds)
+        public static GalacticPose Sample(double seconds)
         {
-            float phase = (float)(seconds % 96 * (Math.PI / 48));
-            var position = new Vector3(36 * Mathf.Sin(phase), 7 * Mathf.Sin(2 * phase),
-                25 * Mathf.Sin(3 * phase));
-            var attitude = Quaternion.Euler(7 * Mathf.Sin(3 * phase), 22 * Mathf.Sin(phase),
-                12 * Mathf.Sin(2 * phase));
-            return new Pose(position, attitude);
+            double phase = seconds % 96 * (Math.PI / 48);
+            var position = StartPoint + new double3(36 * Math.Sin(phase), 7 * Math.Sin(2 * phase),
+                25 * Math.Sin(3 * phase));
+            var attitude = Quaternion.Euler((float)(7 * Math.Sin(3 * phase)), (float)(22 * Math.Sin(phase)),
+                (float)(12 * Math.Sin(2 * phase)));
+            return new GalacticPose(position, attitude);
         }
 
         private void LateUpdate()
         {
             var manager = NetworkManager.Singleton;
-            if (!manager || !manager.IsListening) ResetFlight();
+            if ((!manager || !manager.IsListening) && (latest != 0 || !Automatic || Exterior.Shifts > 0 ||
+                !Ship.Position.Equals(StartPoint))) ResetFlight();
+            if (snapPending) return;
             float blend = 1 - Mathf.Exp(-22 * Time.deltaTime);
-            displayed.position = Vector3.Lerp(displayed.position, Ship.position, blend);
-            displayed.rotation = Quaternion.Slerp(displayed.rotation, Ship.rotation, blend);
-            var inverse = Quaternion.Inverse(displayed.rotation);
-            transform.SetPositionAndRotation(inverse * -displayed.position, inverse);
+            displayed = displayed.Blend(Ship, blend);
+            Exterior.Present(displayed);
         }
 
         public string Readout(Vector3 position, bool inReach)
@@ -130,8 +144,9 @@ namespace BeyondTheLastStar.Simulation
                 position.x < -1.8f ? "ENGINEERING" : position.x > 1.8f ? "AIRLOCK   /   SEALED" : "CENTRAL CORRIDOR";
             if (Pilot == NetworkManager.Singleton.LocalClientId)
             {
-                string mode = Ship.position.magnitude > Limit - 1 ? "RANGE LIMIT" : Braking ? "BRAKE" : "MANUAL";
-                return $"{mode}   {Velocity.magnitude:F1} m/s   /   F  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/E  Roll";
+                string mode = Braking ? "BRAKE" : "MANUAL";
+                double range = math.distance(Ship.Position, StartPoint);
+                return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   F  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/E  Roll";
             }
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "F    /    Take helm" : "Helm occupied    /    " + state;
