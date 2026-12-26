@@ -21,6 +21,24 @@ Complete one measurable milestone at a time. Use placeholder geometry and defer 
 
 Before expanding content, measure frame time, network traffic and save size on the expedition prototype. Use those results to set streaming and replication budgets.
 
+## Current milestone list
+
+The playable prototype runs through 3B. Phase 3C is approved next. The order and labels for 3D-3F are proposed. The numbered stages above remain the long-term plan.
+
+| Phase | Scope | Exit check |
+| --- | --- | --- |
+| 0-1H - Complete | Project setup, multiplayer, crew movement, gravity, moving frames, flight, floating origin and seeded astronomy | See the foundation checks above. |
+| 2A-2D - Complete | Survey, extraction, four-deck layout, audio, repair drill, tethered EVA and navigation light | A moving crew can mine, repair and recover an EVA player with a late observer. |
+| 3A-3B - Complete | Coolant seal fabrication and host mining checkpoints | Solo and co-op crews can restore cooling. Reload preserves cargo, depleted ore and seal state. |
+| 3C - Next | Ship power and Engineering HMI | Read supply and demand, switch loads, see lighting and machinery respond, lose artificial gravity and recover using emergency controls. Verify solo and with a crew. |
+| 3D - Proposed | Personal inventory and shared storage | Fabricate a physical seal, carry it, hand it off and consume it once at the pump. Test full inventory, disconnect, reload and migration of an existing ready seal. |
+| 3E - Proposed | Expanded seeded system and bridge navigation | Explore the system map, inspect planet and moon data, select a shared destination and see distance, bearing and estimated travel time. |
+| 3F - Proposed | Interplanetary travel | Fly from the starting planet to a second moving planet, brake into a safe approach and return. Both peers and a late joiner agree on destination and location. Crew can walk during transit. |
+
+Starting in 3C, show equipment warnings and rejected commands at the relevant station HMI. Migrate existing HUD warnings as each station is revised. Pair sound cues with visible indicators so faults can be located with audio muted. Emergency controls must remain discoverable during a blackout.
+
+For 3E-3F the current baseline is one star, four planets and four moons. N cycles local targets. The first travel test should use two existing planets. Decide travel speed, energy cost and arrival clearance before implementing transit. Surface descent and landing remain in Stage 4.
+
 ## First ore run
 
 Phases 2A and 2B are playable in [VesselTest](VesselTest.md). For the first ore run, try a Relay session, swap seats and check whether the pilot can recover lock from the operator's callouts. Check keyboard and mouse use at the console and listen for both lock cues. FourDeckTest provides a separate larger layout for comparison.

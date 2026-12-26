@@ -26,6 +26,12 @@ Future traversal experiment: let a drifting player push off a surface within rea
 
 Build dread through isolation and inconsistencies the crew can investigate. For example, a distress call might repeat the crew's own recent conversation. Give players a chance to recognize danger and retreat. Keep the source of the Signal unresolved during early prototypes.
 
+## Station feedback and crew responsibilities
+
+From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
+
+The planned inventory makes a fabricated seal a carried item. Today it is shared ship state. A crew member should be able to collect it in Processing, pass it to a teammate or install it personally. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
+
 ## First survey aboard Kestrel 07
 
 The pilot holds position on asteroid A-01 while a prospector at the right bridge chair watches signal quality and calls out corrections. Losing lock pauses the scan. Regaining it preserves the crew's work. A solo player can stop the ship and switch chairs. Anyone can operate an available station.
