@@ -12,7 +12,8 @@ namespace BeyondTheLastStar.Networking
         private RectTransform panel;
         private Text status;
         private Text gravityHint, faultHint;
-        private GameObject connect, resume, stop;
+        private GameObject connect, resume, stop, saveButton;
+        private Text saveNotice;
         private Font font;
         private Keyboard keyboard;
         private GameObject codeBox;
@@ -77,7 +78,7 @@ namespace BeyondTheLastStar.Networking
             codeLabel.text = focused ? code + "|" : code.Length == 0 ? "Enter Relay join code" : code;
         }
 
-        public void Create(Simulation.VesselFlight flight, Action<bool, bool, string> start, Action disconnect)
+        public void Create(Simulation.VesselFlight flight, Action<bool, bool, string, bool> start, Action disconnect, Func<string> save)
         {
             CrewPlayer.Capture(false);
             if (!EventSystem.current)
@@ -123,10 +124,30 @@ namespace BeyondTheLastStar.Networking
             codeBox = Box(group, "Relay code", -49, 312, 40).gameObject;
             codeBox.AddComponent<Selectable>().targetGraphic = codeBox.GetComponent<Image>();
             codeLabel = Label(codeBox.transform, "Enter Relay join code", 0, 17);
-            Button(group, "Host locally", 101, () => start(true, false, ""));
-            Button(group, "Join locally", 51, () => start(false, false, ""));
-            Button(group, "Host via Relay", 1, () => start(true, true, ""));
-            Button(group, "Join via Relay", -101, () => start(false, true, code));
+            void HostOptions(bool relay, float y)
+            {
+                string kind = relay ? "Relay" : "local";
+                var fresh = Button(group, relay ? "Host via Relay" : "Host locally", y,
+                    () => start(true, relay, "", false));
+                if (!vessel || !vessel.FourDeck) return;
+                var load = Button(group, "Load + " + kind, y, () => start(true, relay, "", true));
+                foreach (var item in new[] { fresh, load })
+                {
+                    var rect = (RectTransform)item.transform;
+                    rect.sizeDelta = new Vector2(152, 42);
+                    rect.anchoredPosition = new Vector2(item == fresh ? -80 : 80, y);
+                    item.GetComponentInChildren<Text>().rectTransform.sizeDelta = new Vector2(148, 40);
+                }
+            }
+            HostOptions(false, 101);
+            Button(group, "Join locally", 51, () => start(false, false, "", false));
+            HostOptions(true, 1);
+            Button(group, "Join via Relay", -101, () => start(false, true, code, false));
+            if (vessel && vessel.FourDeck)
+            {
+                saveNotice = Label(panel, "", -140, 14);
+                saveButton = Button(panel, "Save mining progress", -84, () => saveNotice.text = save());
+            }
             resume = Button(panel, "Resume", 26, () => CrewPlayer.Capture(true));
             stop = Button(panel, "Disconnect", -28, disconnect);
             Refresh("Ready", false, false, false);
@@ -167,6 +188,12 @@ namespace BeyondTheLastStar.Networking
                         : Simulation.GravityChamber.Contains(player.transform.position)
                         ? $"GRAVITY BAY    /    {crew.ActiveField}       G   Cycle       R   Restore floor"
                         : "TRAINING DECK    /    Turntable left of ramp    •    Gravity bay behind spawn";
+            }
+            if (saveButton)
+            {
+                bool canSave = connected && Unity.Netcode.NetworkManager.Singleton.IsHost;
+                saveButton.SetActive(canSave);
+                if (!canSave || playing) saveNotice.text = "";
             }
             status.text = message;
             connect.SetActive(!listening && !busy);

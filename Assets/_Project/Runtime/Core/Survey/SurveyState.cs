@@ -168,10 +168,15 @@ namespace BeyondTheLastStar.Core.Survey
             if (!Armed || !fix.Locked) return;
             Progress = Mathf.Min(1, Progress + seconds / Duration);
             if (Progress < 1) return;
+            Result = Mineral(seed);
+            Armed = false;
+        }
+
+        public static Ore Mineral(int seed)
+        {
             // Survey A-01, deposit stream v1. No mutable global random state.
             uint sample = unchecked(((uint)seed ^ 0xA010001u) * 2654435761u);
-            Result = (Ore)(1 + (sample >> 30));
-            Armed = false;
+            return (Ore)(1 + (sample >> 30));
         }
     }
 }

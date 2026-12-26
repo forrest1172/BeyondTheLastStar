@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using BeyondTheLastStar.Core.Survey;
+using BeyondTheLastStar.Core.Astronomy;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
@@ -23,6 +25,8 @@ namespace BeyondTheLastStar.Networking
         private bool reported;
         private SessionMenu menu;
         private bool aboard;
+        private SurveyState pending;
+        private static string SaveDirectory => System.IO.Path.Combine(Application.persistentDataPath, "FourDeck");
 
         private void Start()
         {
@@ -43,7 +47,14 @@ namespace BeyondTheLastStar.Networking
             manager.ConnectionApprovalCallback = Approve;
             if (aboard)
             {
-                manager.OnServerStarted += vessel.ResetFlight;
+                manager.OnServerStarted += () =>
+                {
+                    vessel.ResetFlight();
+                    if (pending == null) return;
+                    vessel.Survey.Restore(SurveyState.Vacant, false, 1, pending.Result, pending.Cargo,
+                        heat: pending.Heat, tripped: pending.Tripped, pump: pending.Pump);
+                    pending = null;
+                };
                 manager.OnClientDisconnectCallback += vessel.Release;
             }
             else
@@ -67,13 +78,31 @@ namespace BeyondTheLastStar.Networking
             if (!Application.isBatchMode)
             {
                 menu = gameObject.AddComponent<SessionMenu>();
-                menu.Create(vessel, (host, relay, entry) =>
+                menu.Create(vessel, (host, relay, entry, load) =>
                 {
                     if (starting || manager.IsListening || manager.ShutdownInProgress) return;
                     code = entry;
-                    if (host && aboard) vessel.SetSeed(menu.Seed);
+                    pending = null;
+                    if (host && aboard)
+                    {
+                        if (load && vessel.FourDeck)
+                        {
+                            try { pending = MiningSave.Read(SaveDirectory, menu.Seed, StarSystem.Version); }
+                            catch (Exception error) { status = error.Message; return; }
+                        }
+                        vessel.SetSeed(menu.Seed);
+                    }
                     Connect(host, relay);
-                }, () => manager.Shutdown());
+                }, () => manager.Shutdown(), () =>
+                {
+                    if (!manager.IsHost || !vessel || !vessel.FourDeck) return "";
+                    try
+                    {
+                        MiningSave.Write(SaveDirectory, vessel.SystemData.Seed, StarSystem.Version, vessel.Survey);
+                        return $"Mining saved   /   Seed {vessel.SystemData.Seed}";
+                    }
+                    catch (Exception error) { return error.Message; }
+                });
             }
             if (Array.IndexOf(args, "-testHost") >= 0) Connect(true, false);
             else if (Array.IndexOf(args, "-testClient") >= 0) Connect(false, false);

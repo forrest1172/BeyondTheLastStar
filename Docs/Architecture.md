@@ -102,13 +102,19 @@ Vessel protocol 17 also carries the survey operator, armed flag, progress and or
 
 Deposit stream v1 uses the host seed and a fixed A-01 identifier. Only the mineral varies in this prototype. The report lives for one session. SurveyConsole keeps typed input, buttons and lock tones local. Clients send predefined station commands. The console accepts no arbitrary code or administrative commands.
 
-The server owns one 12-unit deposit and one shared bin. The snapshot carries cargo, buffer, heat, cutting and thermal trip state. Every peer derives remaining ore from the initial deposit minus buffer, cargo and ore consumed by fabrication. Cut enables extraction and Bank transfers the entire buffer once. Neither request accepts a client quantity. Losing lock suspends work and cools the cutter. Leaving stops work while preserving whole buffered units for the next operator. Session reset clears everything.
+The server owns one 12-unit deposit and one shared bin. The snapshot carries cargo, buffer, heat, cutting and thermal trip state. Every peer derives remaining ore from the initial deposit minus buffer, cargo and ore consumed by fabrication. Cut enables extraction and Bank transfers the entire buffer once. Neither request accepts a client quantity. Losing lock suspends work and cools the cutter. Leaving stops work while preserving whole buffered units for the next operator. Fresh sessions reset the deposit.
 
 ## Phase 3A coolant repair
 
 FourDeckTest checks the pump after a successful bank. Two or more units in cargo start a single leak. Only the owning crew member can request interaction. The server identifies the station from its own cabin position within 1.8 m and rejects seated and EVA requests. The client supplies neither quantities nor the destination.
 
-The shared pump state progresses from normal to leaking to seal ready to repaired. Fabrication consumes two banked units. Both the ready and repaired states account for that spent ore, so installing the seal cannot refill the deposit. The flight snapshot carries the state. Session reset clears it. VesselTest retains its original mining behavior.
+The shared pump state progresses from normal to leaking to seal ready to repaired. Fabrication consumes two banked units. Both the ready and repaired states account for that spent ore, so installing the seal cannot refill the deposit. The flight snapshot carries the state. Only a loaded mining checkpoint carries it across sessions. VesselTest retains its original mining behavior.
+
+## Phase 3B host mining checkpoints
+
+FourDeckTest writes schema 1 JSON to `Application.persistentDataPath/FourDeck/mining-<seed>.json` on explicit host request. The slot is per host machine and seed. A completed scan, stopped cutter and empty buffer are required. Validate schema, seed, system and deposit versions, mineral, thermal state and ore accounting before use. Replace through a temporary sibling file and retain the prior version as .bak. Invalid or incompatible files block both loading and replacement.
+
+Load before starting the requested local or Relay host. Apply the validated survey after flight reset and distribute it through existing server snapshots. Never restore an operator, pilot, unbanked material or queued command. The clock, pose, crew, EVA and unrelated ship drills start fresh. This is a local prototype without cross-machine sync or tamper protection.
 
 ## Generation and persistence
 

@@ -35,6 +35,7 @@ namespace BeyondTheLastStar.Networking
         private VesselTraversal traversal;
         private SurveyRun surveyRun;
         private SealRun sealRun;
+        private bool reportMining;
         private RepairRun repairRun;
         private EvaRun evaRun;
         private readonly EvaMotion eva = new();
@@ -98,6 +99,8 @@ namespace BeyondTheLastStar.Networking
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testDrill") >= 0) repairRun = new RepairRun();
             if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testEva") >= 0) evaRun = new EvaRun();
+            reportMining = Application.isBatchMode && IsOwner && !IsServer &&
+                Array.IndexOf(Environment.GetCommandLineArgs(), "-testLoaded") >= 0;
             if (!IsOwner || Application.isBatchMode) return;
             controls = InputSystem.actions.FindActionMap("Player", true).Clone();
             cycle = controls.AddAction("CycleGravity", binding: "<Keyboard>/g");
@@ -271,6 +274,12 @@ namespace BeyondTheLastStar.Networking
         {
             Vessel.Receive(step, seed, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity,
                 braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump);
+            if (reportMining && Vessel.Survey.Complete)
+            {
+                reportMining = false;
+                var s = Vessel.Survey;
+                Debug.Log($"LOADED seed={Vessel.SystemData.Seed} ore={s.Result} cargo={s.Cargo} remaining={s.Remaining} pump={s.Pump} heat={s.Heat} vacant={s.Operator == SurveyState.Vacant}");
+            }
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]

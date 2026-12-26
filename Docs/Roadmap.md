@@ -36,7 +36,11 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Phase 3A | First field repair
 
-[Mine and fabricate a coolant seal](VesselTest.md) solo and with a crew. Check that installation restores cooling and neither duplicate requests nor spending cargo refill A-01. Session persistence and the reload check remain future work.
+[Mine and fabricate a coolant seal](VesselTest.md) solo and with a crew. Check that installation restores cooling and neither duplicate requests nor spending cargo refill A-01. Use a fresh session to exercise the whole route.
+
+### Phase 3B | Mining checkpoints
+
+Save a banked haul in FourDeckTest, then load it as host and have another player join. Verify unchanged cargo, remaining ore and seal stage across repeated loads. Reject incompatible slots without overwriting them. This milestone covers mining only. Full campaign persistence remains in stage 5.
 
 ### Phase 2D walkthrough
 

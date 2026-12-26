@@ -46,4 +46,4 @@ The Operations airlock takes a crewmate to a fixed handhold. Aim away from the s
 
 ## First field repair
 
-Banking the first two units of ore in FourDeckTest reveals a leaking cutter coolant pump. The crew can keep cutting with slower cooldowns or spend two ore of the surveyed type on a replacement seal. Processing fabricates it and Engineering fits it. The part is shared so two players can split the work. This happens once per session.
+Banking the first two units of ore in FourDeckTest reveals a leaking cutter coolant pump. The crew can keep cutting with slower cooldowns or spend two ore of the surveyed type on a replacement seal. Processing fabricates it and Engineering fits it. The part is shared so two players can split the work. The pump fails once per fresh expedition. A host can checkpoint banked mining progress and the current repair stage to resume on the same seed.

@@ -45,7 +45,7 @@ Use `help` for commands, `status` for telemetry and `report` for the result. Bot
 
 After the scan, click **Cut** or type `cut`. Each second of lock moves one unit from the 12-unit deposit to the buffer and adds 22 percentage points of heat. At 66% listen for the pulsing warning and check the red heat bar. Click **Bank** or enter `bank` to stop and transfer the buffer to shared cargo. Stop after three units on the first attempt. Heat drops by ten points per second when stopped or out of lock.
 
-Try a second run without banking. At 100% heat the cutter trips, buffered ore returns to the rock and banked cargo stays safe. Wait until 25% or lower and restart manually. Bank the final buffer even if the rock is empty. Cargo lasts for this session only.
+Try a second run without banking. At 100% heat the cutter trips, buffered ore returns to the rock and banked cargo stays safe. Wait until 25% or lower and restart manually. Bank the final buffer even if the rock is empty. VesselTest cargo lasts for this session only. FourDeckTest also supports manual mining checkpoints.
 
 For loopback checks run `./Tools/Test-NetworkSpawn.ps1 -Survey` and then `./Tools/Test-NetworkSpawn.ps1 -Survey -Solo`. Expect SURVEY PASS on both peers with matching ore and recovery in the paired run, then a solo pass after changing seats. Both tests require two units banked and ten remaining.
 
@@ -93,3 +93,11 @@ Try this with a pilot coasting, then during a slow turn. Have a third player joi
 3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press F at the coolant pump. Any crew member can install the seal. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Seal` and then `./Tools/Test-NetworkSpawn.ps1 -Seal -Solo` with a current FourDeckTest Windows build. Each run expects zero cargo and ten units left after the repair.
+
+## Phase 3B save and load
+
+In FourDeckTest, finish a scan, bank loose ore and leave the console. As host, press Escape and choose **Save mining progress**. Check the saved seed in the confirmation. The slot replaces the last save for that seed and retains one backup. Disconnecting does not autosave.
+
+Enter the same host seed on the same machine. Choose **Load + local** or **Load + Relay**. Other crew join normally. The regular hosting buttons start fresh without erasing the checkpoint. Verify the ore report, cargo, remaining deposit, cutter heat and repair stage. Flight, crew locations, the regulator drill and the exterior light reset each session.
+
+For a network readback, run the Windows build with `-batchmode -nographics -testClient -testLoaded` against the loaded local host and inspect the first LOADED log entry.
