@@ -138,7 +138,7 @@ namespace BeyondTheLastStar.Simulation
             }
         }
 
-        public void Step(NetworkManager net, float dt)
+        public void Step(NetworkManager net, float dt, bool blackout)
         {
             ulong upper = 0, lower = 0;
             for (int id = 0; id < rules.Length; id++)
@@ -154,7 +154,7 @@ namespace BeyondTheLastStar.Simulation
                     near |= Mathf.Abs(delta.x) < 1.85f;
                     blocked |= Mathf.Abs(delta.x) < .68f;
                 }
-                door.Step(near, blocked, dt);
+                door.Step(near, blocked, dt, blackout, Rooms[id] == "AIRLOCK");
                 // 5 bits per doorway: target and normalized aperture. Late joiners receive the current travel.
                 ulong motion = (ulong)(Mathf.RoundToInt(15 * door.Travel) | (door.Opening ? 16 : 0)) << (id % 12 * 5);
                 if (id < 12) upper |= motion;

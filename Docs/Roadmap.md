@@ -90,7 +90,7 @@ Later experiments can vary deposits and hazards by seed, then expand the availab
 
 ### Phase 3D follow-up | Deck access
 
-Verify the [deck control route](VesselTest.md) on all four levels. The current blockout supports automatic, soft-locked and hard-locked entrances, temporary overrides, local lighting and ventilation audio. Revisit solo lockout recovery and permanent panel positions with the next ship layout.
+Verify the [deck control route](VesselTest.md) on all four levels. The current blockout supports automatic, soft-locked and hard-locked entrances, temporary overrides, local lighting and ventilation audio. Plan walkie-talkie VOIP so isolated crew can call the bridge. Add a bridge HMI with remote door status and a server-validated timed override. Preserve airlock interlocks. Revisit solo lockout recovery and permanent panel positions with the next ship layout.
 
 ### Phase 3D follow-up | Crew print library
 

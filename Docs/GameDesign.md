@@ -60,7 +60,7 @@ Banking the first two units of ore in FourDeckTest reveals a leaking cutter cool
 
 ## Hydraulic doors
 
-Room entrances default to active proximity operation. Cyan buttons indicate automatic mode, amber indicates a soft lock requiring E and red indicates hard lock. Both sides have a button. A door stays clear while a crew member crosses. A hard lock blocks both local buttons. A crewmate at the aft console can pulse the door open for six seconds or change its mode. A solo player can become isolated by entering a hard-locked room during a temporary override. Switch the room back to Active before entering alone.
+Room entrances default to active proximity operation. Cyan buttons indicate automatic mode, amber indicates a soft lock requiring E and red indicates hard lock. Both sides have a button. A door stays clear while a crew member crosses. A hard lock blocks both local buttons. A crewmate at the aft console can pulse the door open for six seconds or change its mode. A solo player can become isolated by entering a hard-locked room during a temporary override. Switch the room back to Active before entering alone. Main power loss opens all interior doors except the airlock. Once power returns, the previous access modes resume.
 
 Each deck has independent lighting and ventilation fan controls near the aft stairs. Main power still comes from Engineering. Ventilation currently affects sound only. Atmosphere and pressure simulation are deferred.
 

@@ -22,13 +22,13 @@ namespace BeyondTheLastStar.Core.Power
             return true;
         }
 
-        public void Step(bool nearby, bool obstructed, float dt)
+        public void Step(bool nearby, bool obstructed, float dt, bool blackout = false, bool airlock = false)
         {
             if (nearby && Mode == DoorMode.Active)
                 hold = System.Math.Max(hold, .8f);
             // A lock must never open a shut door just because someone leans on it.
             if (obstructed && Travel > 0) hold = System.Math.Max(hold, .5f);
-            Opening = hold > 0;
+            Opening = hold > 0 || (blackout && !airlock);
             hold = System.Math.Max(0, hold - dt);
             Travel = System.Math.Clamp(Travel + dt * (Opening ? 2.5f : -1.5f), 0, 1);
         }

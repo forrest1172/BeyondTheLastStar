@@ -199,7 +199,7 @@ namespace BeyondTheLastStar.Simulation
             Exterior.Rebase(displayed);
             if (!manager.IsServer) return;
             Grid.Step(Time.fixedDeltaTime);
-            Decks?.Step(manager, Time.fixedDeltaTime);
+            Decks?.Step(manager, Time.fixedDeltaTime, Grid.Tripped);
             if (fourDeck && drillTime > 0)
             {
                 drillTime -= Time.fixedDeltaTime;

@@ -123,7 +123,8 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 3. Choose Soft lock. Verify that approach alone leaves the door closed. Press E beside the amber switch on either side. Allow three seconds and clear the threshold to see it shut.
 4. Choose Hard lock and verify that neither approach nor E opens it. Have a second player select Override. Confirm a six-second opening followed by automatic closure and a red switch. Return to Active before entering alone.
 5. Toggle Lights and Vent independently. Check the fixtures on the adjacent deck and listen near the mid-deck fan. Turn off the main lighting or machinery bus in Engineering and verify the local panel cannot bypass it. Reconnect and verify the current door modes and local switch states.
-6. The Windows -Seal run routes the operator to the D03 panel to soft-lock Processing. Both peers must observe the mode before the crew enter with the button, exchange the seal and complete the repair.
+6. Hard-lock a room and the airlock, then trip the main breaker. Verify all interior doors open except the airlock. Restart with someone in a doorway and verify the lock resumes after they clear it.
+7. The Windows -Seal run routes the operator to the D03 panel to soft-lock Processing. Both peers must observe the mode before the crew enter with the button, exchange the seal and complete the repair.
 
 ## D03 printer checks
 

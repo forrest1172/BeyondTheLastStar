@@ -5,6 +5,24 @@ namespace BeyondTheLastStar.Tests
 {
     public class HydraulicDoorTests
     {
+        [TestCase(DoorMode.Active)]
+        [TestCase(DoorMode.SoftLock)]
+        [TestCase(DoorMode.HardLock)]
+        public void BlackoutOpensInteriorOnlyAndPreservesMode(DoorMode mode)
+        {
+            var door = new HydraulicDoor();
+            door.SetMode(mode);
+            door.Step(false, false, 1, blackout: true, airlock: true);
+            Assert.AreEqual(0, door.Travel);
+            door.Step(false, false, 1, blackout: true);
+            Assert.AreEqual(1, door.Travel);
+            door.Step(false, true, 1);
+            Assert.AreEqual(1, door.Travel);
+            door.Step(false, false, 1);
+            Assert.AreEqual(0, door.Travel);
+            Assert.AreEqual(mode, door.Mode);
+        }
+
         [Test]
         public void ActiveOpensAndWaitsForClearance()
         {
