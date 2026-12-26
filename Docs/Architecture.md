@@ -80,7 +80,7 @@ Subtract a local origin in double precision before conversion to Unity floats. R
 
 ## Four-deck walkthrough
 
-FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 7 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
+FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 8 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
 
 ## Survey authority and console
 

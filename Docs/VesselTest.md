@@ -65,9 +65,9 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 
 | Deck | Port rooms from bow to stern | Starboard rooms from bow to stern |
 | --- | --- | --- |
-| Command | Captain, CCTV, briefing | Security, armory, lockers |
+| Command | Captain, briefing, chart room | Security with CCTV and weapons closet, lockers |
 | Habitation | Bunks A, medbay, kitchen | Bunks B, mess hall, galley |
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
-| Engineering | Monitoring, reactor, water | Engine room, gravity, oxygen |
+| Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 8 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.

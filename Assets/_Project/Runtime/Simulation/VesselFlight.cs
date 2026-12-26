@@ -209,7 +209,7 @@ namespace BeyondTheLastStar.Simulation
             {
                 int deck = Mathf.Clamp(Mathf.RoundToInt((1 - position.y) / 4), 0, 3);
                 string section = deck switch { 0 => "COMMAND", 1 => "HABITATION", 2 => "OPERATIONS", _ => "ENGINEERING" };
-                string route = position.z < -13 ? "STAIRWELL" : "STAIRS AFT";
+                string route = position.z < -18 ? "STAIRWELL" : "STAIRS AFT";
                 return $"D0{deck + 1}    /    {section}    /    {route}    /    {state}";
             }
             return $"KESTREL 07    /    {compartment}    /    {state}    {Velocity.magnitude:F1} m/s";

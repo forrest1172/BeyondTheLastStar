@@ -23,7 +23,7 @@ Before expanding content, measure frame time, network traffic and save size on t
 
 ## First ore run
 
-Phases 2A and 2B are playable in [VesselTest](VesselTest.md). For the first ore run, try a Relay session, swap seats and check whether the pilot can recover lock from the operator's callouts. Check keyboard and mouse use at the console and listen for both lock cues. The larger four-deck layout remains a proposal for after the ore run playtest.
+Phases 2A and 2B are playable in [VesselTest](VesselTest.md). For the first ore run, try a Relay session, swap seats and check whether the pilot can recover lock from the operator's callouts. Check keyboard and mouse use at the console and listen for both lock cues. FourDeckTest provides a separate larger layout for comparison.
 
 The [brainstorming list](ToDo.md) keeps the full vision. The immediate question is whether piloting and working a station are both enjoyable. Use Kestrel 07 and the existing flight range for a short test. Give the crew a reason to talk before building a larger ship.
 
@@ -36,7 +36,7 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Four-deck blockout
 
-[FourDeckTest](VesselTest.md) is available for a layout trial alongside the original mining scene. Time the route from Bunks A to Gravity without sprinting or using a lift. Repeat with a second player approaching from the opposite direction. Record missed turns and places where crew obstruct each other before refining the layout or adding directional machinery audio.
+[FourDeckTest](VesselTest.md) is available for a layout trial alongside the original mining scene. The second blockout extends the main passage by 5 m and consolidates security. Check that the wider bays leave enough clearance for future equipment. Time the route from Bunks A to Gravity without sprinting or using a lift. Repeat with a second player approaching from the opposite direction. Record missed turns and places where crew obstruct each other before refining the layout or adding directional machinery audio.
 
 ### Audio collection for playtesting
 
@@ -44,6 +44,6 @@ The prototype generates its own lock and warning tones. Priority recordings are 
 
 ### Playtest after 2B
 
-Aim for a ten-minute trip with two friends. Swap roles for a second run. Observe who waits, what information they call out, and whether they choose a second cut. Ask each player which decision they would change. Repeat solo. If the pilot simply waits, revise positioning or scanning before adding more jobs. If both roles are engaging, block out the [four-deck proposal](ToDo.md) and time a repair drill.
+Aim for a ten-minute trip with two friends. Swap roles for a second run. Observe who waits, what information they call out, and whether they choose a second cut. Ask each player which decision they would change. Repeat solo. If the pilot simply waits, revise positioning or scanning before adding more jobs. If both roles are engaging, time a repair drill in the revised four-deck layout.
 
 Later experiments can vary deposits and hazards by seed, then add ore processing and a repair recipe. Revisit formal roles, AI substitutes, ship defence and three progression tracks after the basic trip works. These are proposals, not scheduled releases.
