@@ -43,3 +43,7 @@ A warning from the gravity regulator gives the crew a reason to leave the bridge
 ## Tethered inspection
 
 The Operations airlock takes a crewmate to a fixed handhold. Aim away from the ship to choose a single push, then coast while looking around. The suit has no continuous thrust. A short tether and powered return let a solo player recover even if the ship turns. The first exterior job is restoring the starboard navigation light. Blue guides lead to its service rail. The suit grips the rail or hull on contact. Each grip permits one new push. A loaded tether damps swinging. Rewind to the launch rail to try another approach without cycling the hatch.
+
+## First field repair
+
+Banking the first two units of ore in FourDeckTest reveals a leaking cutter coolant pump. The crew can keep cutting with slower cooldowns or spend two ore of the surveyed type on a replacement seal. Processing fabricates it and Engineering fits it. The part is shared so two players can split the work. This happens once per session.

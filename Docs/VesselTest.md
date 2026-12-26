@@ -70,7 +70,7 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 14 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 16 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
@@ -85,3 +85,11 @@ Use matching FourDeckTest builds. On Operations walk forward from the stairs. En
 For the navigation light, face outward from the airlock and turn left toward the bow along the blue guides. Keep the view level. Tap Space when the HUD says Push toward NAV. The ship can move during the approach. The service rail grabs you automatically within reach. Press E when prompted to restore the light for everyone. Check that the light turns blue. If you miss, press R to retry. Turning your head changes your view while you coast. WASD provides no thrust. Press F to reel back in, including from the handhold without launching.
 
 Try this with a pilot coasting, then during a slow turn. Have a third player join during drift. Check that the tether stays attached and everyone sees the same return. Run `./Tools/Test-NetworkSpawn.ps1 -Eva` for a Windows loopback check with a moving pilot, an EVA client and a late observer. The test requires a second launch and shared light repair before return.
+
+## Phase 3A coolant seal
+
+1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
+2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press F at the press to spend two banked ore on one shared seal.
+3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press F at the coolant pump. Any crew member can install the seal. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
+
+Run `./Tools/Test-NetworkSpawn.ps1 -Seal` and then `./Tools/Test-NetworkSpawn.ps1 -Seal -Solo` with a current FourDeckTest Windows build. Each run expects zero cargo and ten units left after the repair.

@@ -34,6 +34,10 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 | 2C · Hear the ship | Extend the sound system to material-based footsteps, machinery and directional alarms. Give one fault a local repair station. | A crewmate can find the fault by sound, and can also find it with audio muted. Remote footsteps play once per step. |
 | 2D · Leave and return | Open the airlock for a tethered inspection. Test the proposed look-directed push-off, inertial handoff and re-entry. | A second player can leave and return while the pilot moves. Late joiners see correct positions. The server rejects unauthorized controls. |
 
+### Phase 3A | First field repair
+
+[Mine and fabricate a coolant seal](VesselTest.md) solo and with a crew. Check that installation restores cooling and neither duplicate requests nor spending cargo refill A-01. Session persistence and the reload check remain future work.
+
 ### Phase 2D walkthrough
 
 Use the [airlock drill](VesselTest.md) to check handoff, winch return and crew visibility during flight. Repeat over Relay with a turning pilot. Check whether the inspection distance and push direction are easy to judge on the way to the navigation light. Verify that R permits another push and E only works on the service rail.
@@ -52,4 +56,4 @@ The prototype generates its own lock and warning tones. Priority recordings are 
 
 Aim for a ten-minute trip with two friends. Swap roles for a second run. Observe who waits, what information they call out, and whether they choose a second cut. Ask each player which decision they would change. Repeat solo. If the pilot simply waits, revise positioning or scanning before adding more jobs. If both roles are engaging, time a repair drill in the revised four-deck layout.
 
-Later experiments can vary deposits and hazards by seed, then add ore processing and a repair recipe. Revisit formal roles, AI substitutes, ship defence and three progression tracks after the basic trip works. These are proposals, not scheduled releases.
+Later experiments can vary deposits and hazards by seed, then expand the available recipes. Revisit formal roles, AI substitutes, ship defence and three progression tracks after the basic trip works. These are proposals, not scheduled releases.

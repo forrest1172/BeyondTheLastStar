@@ -68,6 +68,51 @@ namespace BeyondTheLastStar.Tests
         }
 
         [Test]
+        public void SealUsesBankedOreOnceWithoutRefillingRock()
+        {
+            var s = Ready();
+            Assert.IsFalse(s.Install());
+            s.Request(1, StationCommand.Cut, true, false);
+            s.Step(Fix(), 2, 42);
+            s.CheckPump();
+            Assert.IsFalse(s.Fabricate());
+            s.Request(1, StationCommand.Bank, true, false);
+            s.CheckPump();
+            Assert.AreEqual(Cooling.Leaking, s.Pump);
+            s.Step(Fix(), 1, 42);
+            Assert.AreEqual(39, s.Heat);
+            Assert.IsFalse(s.Install());
+            Assert.IsTrue(s.Fabricate());
+            Assert.IsFalse(s.Fabricate());
+            Assert.AreEqual(0, s.Cargo);
+            Assert.AreEqual(10, s.Remaining);
+            Assert.AreEqual(5, s.CoolingRate);
+            Assert.IsTrue(s.Install());
+            Assert.IsFalse(s.Install());
+            s.Step(Fix(), 1, 42);
+            Assert.AreEqual(29, s.Heat);
+            s.Request(1, StationCommand.Cut, true, false);
+            s.Step(Fix(), 2, 42);
+            s.Request(1, StationCommand.Bank, true, false);
+            s.CheckPump();
+            Assert.AreEqual(Cooling.Repaired, s.Pump);
+            Assert.AreEqual(8, s.Remaining);
+        }
+
+        [Test]
+        public void SealSnapshotAndSessionResetPreserveAccounting()
+        {
+            var s = new SurveyState();
+            s.Restore(1, false, 1, Ore.Cobalt, 3, 1, pump: Cooling.SealReady);
+            Assert.AreEqual(6, s.Remaining);
+            Assert.IsTrue(s.Install());
+            Assert.AreEqual(6, s.Remaining);
+            s.Restore(SurveyState.Vacant, false, 0, Ore.Unknown);
+            Assert.AreEqual(Cooling.Normal, s.Pump);
+            Assert.AreEqual(12, s.Remaining);
+        }
+
+        [Test]
         public void BankOnceAndPauseOutsideLock()
         {
             var s = Ready();

@@ -22,6 +22,30 @@ namespace BeyondTheLastStar.Simulation
         public void RestoreBeacon() => BeaconOnline = true;
         public Material TetherMaterial { get; private set; }
         public ShipAudio Audio { get; private set; }
+        public static readonly Vector3 Fabricator = new(-5.6f, -6.55f, -9.5f);
+        public static readonly Vector3 CoolantPump = new(5.25f, -10.55f, -12.5f);
+        public static bool InReach(Vector3 position, Vector3 station) => Vector3.Distance(position, station) <= 1.8f;
+
+        public string ServiceHint(Vector3 position)
+        {
+            if (!fourDeck) return null;
+            if (InReach(position, Fabricator))
+                return Survey.Pump switch
+                {
+                    Cooling.Normal => $"Bank {SurveyState.SealCost} ore at the survey console first",
+                    Cooling.Leaking => $"F   /   Fabricate coolant seal   /   Cost {SurveyState.SealCost} {Survey.Result}",
+                    Cooling.SealReady => "Seal ready   /   Install in D04 Engine Room",
+                    _ => "Coolant seal installed"
+                };
+            if (!InReach(position, CoolantPump)) return null;
+            return Survey.Pump switch
+            {
+                Cooling.Leaking => "Seal needed   /   D03 Processing",
+                Cooling.SealReady => "F   /   Install coolant seal",
+                _ => "Cutter cooling normal"
+            };
+        }
+
         public static readonly Vector3 Regulator = new(5, -10.5f, -3.5f);
         public bool Fault { get; private set; }
         private float drillTime;
@@ -192,7 +216,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump)
         {
             if (tick <= latest) return;
             SetSeed(seed);
@@ -200,7 +224,7 @@ namespace BeyondTheLastStar.Simulation
             latest = tick;
             Fault = fault;
             BeaconOnline = online;
-            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped);
+            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump);
             Pilot = pilot;
             Automatic = automatic;
             Ship = new GalacticPose(position, rotation);

@@ -153,8 +153,15 @@ namespace BeyondTheLastStar.Networking
                 s.Cutting ? (!signal ? "PAUSED" : warning ? "BANK NOW" : "CUTTING") : "IDLE";
             var color = warning || s.Tripped ? new Color(1, .36f, .24f) : signal ? Aqua : Amber;
             string totals = $"{s.Result}   /   Rock {s.Remaining}    Buffer {s.Buffer}    Cargo {s.Cargo}/{SurveyState.Deposit}";
+            string service = s.Pump switch
+            {
+                Cooling.Leaking => "COOLANT LEAK   /   D03 Processing   /   Make seal with 2 ore",
+                Cooling.SealReady => "SEAL READY   /   D04 Engine Room   /   Install at pump",
+                Cooling.Repaired => "COOLING RESTORED",
+                _ => ""
+            };
             hud.color = color;
-            hud.text = $"{reading}\n{mode}   {s.Heat:F0}% heat    /    {totals}";
+            hud.text = $"{(pilot || service.Length == 0 ? reading : service)}\n{mode}   {s.Heat:F0}% heat    /    {totals}";
             if (!open) return;
             state.color = color;
             state.text = $"{mode}    {s.Heat:F0}% heat";
@@ -163,6 +170,7 @@ namespace BeyondTheLastStar.Networking
             fill.sizeDelta = new Vector2(5.96f * s.Heat, 8);
             result.text = s.Tripped ? "Buffer lost. Cutter resets at 25% heat." :
                 s.Cutting && warning ? "BANK before 100% or lose buffered ore." :
+                service.Length > 0 && !s.Cutting ? service :
                 !signal ? reading : s.Remaining == 0 && s.Buffer == 0 ? "A-01 depleted. Cargo secured." :
                 "CUT extracts ore. BANK stops the cutter and secures the buffer.";
         }

@@ -3,6 +3,7 @@ using UnityEngine;
 namespace BeyondTheLastStar.Core.Survey
 {
     public enum StationCommand : byte { Enter, Exit, Scan, Abort, Cut, Bank }
+    public enum Cooling : byte { Normal, Leaking, SealReady, Repaired }
     public enum Ore : byte { Unknown, Iron, Nickel, Cobalt, Copper }
 
     // The pilot aligns the ship's forward axis, independent of the observer's view.
@@ -37,14 +38,39 @@ namespace BeyondTheLastStar.Core.Survey
         public const int Deposit = 12;
         public int Cargo { get; private set; }
         public int Buffer { get; private set; }
-        public int Remaining => Deposit - Cargo - Buffer;
+        public const int SealCost = 2;
+        public Cooling Pump { get; private set; }
+        public int Spent => Pump == Cooling.SealReady || Pump == Cooling.Repaired ? SealCost : 0;
+        public int Remaining => Deposit - Cargo - Buffer - Spent;
+        public float CoolingRate => Pump == Cooling.Leaking || Pump == Cooling.SealReady ? 5 : 10;
+
+        public void CheckPump()
+        {
+            if (Pump == Cooling.Normal && Cargo >= SealCost) Pump = Cooling.Leaking;
+        }
+
+        public bool Fabricate()
+        {
+            if (Pump != Cooling.Leaking || Cargo < SealCost) return false;
+            Cargo -= SealCost;
+            Pump = Cooling.SealReady;
+            return true;
+        }
+
+        public bool Install()
+        {
+            if (Pump != Cooling.SealReady) return false;
+            Pump = Cooling.Repaired;
+            return true;
+        }
+
         public float Heat { get; private set; }
         public bool Cutting { get; private set; }
         public bool Tripped { get; private set; }
         private float cutTime;
 
         public void Restore(ulong occupant, bool armed, float progress, Ore result,
-            int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false)
+            int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false, Cooling pump = Cooling.Normal)
         {
             Operator = occupant;
             Armed = armed;
@@ -55,6 +81,7 @@ namespace BeyondTheLastStar.Core.Survey
             Heat = heat;
             Cutting = cutting;
             Tripped = tripped;
+            Pump = pump;
             cutTime = 0;
         }
 
@@ -106,7 +133,7 @@ namespace BeyondTheLastStar.Core.Survey
         {
             if (!Cutting || !locked)
             {
-                Heat = Mathf.Max(0, Heat - 10 * seconds);
+                Heat = Mathf.Max(0, Heat - CoolingRate * seconds);
                 if (Heat <= 25) Tripped = false;
                 return;
             }
