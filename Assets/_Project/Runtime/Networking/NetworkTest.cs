@@ -26,6 +26,7 @@ namespace BeyondTheLastStar.Networking
         private void Start()
         {
             Application.runInBackground = true;
+            var chamber = gameObject.AddComponent<Simulation.GravityChamber>();
             var root = new GameObject("Session");
             transport = root.AddComponent<UnityTransport>();
             manager = root.AddComponent<NetworkManager>();
@@ -37,6 +38,7 @@ namespace BeyondTheLastStar.Networking
                 ConnectionApproval = true
             };
             manager.ConnectionApprovalCallback = Approve;
+            manager.OnServerStarted += chamber.ResetField;
             manager.OnClientConnectedCallback += id => Debug.Log($"Connected {id}");
             manager.OnClientDisconnectCallback += id =>
             {

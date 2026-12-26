@@ -21,14 +21,15 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
-                if (($lines -match 'MOVE PASS owner=0 ') -and ($lines -match 'MOVE PASS owner=1 ')) {
+                if (($lines -match 'MOVE PASS owner=0 ') -and ($lines -match 'MOVE PASS owner=1 ') -and
+                    ($lines -match 'GRAVITY PASS owner=0 ') -and ($lines -match 'GRAVITY PASS owner=1 ')) {
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SPAWN PASS local=(\d+) owners=(0,1|1,0)' | Select-Object -First 1)
                 }
             }
         }
         if ($matchesFound.Count -eq 2) {
             $matchesFound.Line
-            foreach ($peer in $peers) { (Select-String -LiteralPath $peer.Log -Pattern 'MOVE PASS').Line }
+            foreach ($peer in $peers) { (Select-String -LiteralPath $peer.Log -Pattern 'MOVE PASS|GRAVITY PASS').Line }
             if ($matchesFound[0].Line -notmatch 'local=0 ' -or $matchesFound[1].Line -notmatch 'local=1 ') {
                 throw 'Unexpected player ownership'
             }

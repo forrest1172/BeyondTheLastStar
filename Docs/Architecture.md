@@ -24,7 +24,11 @@ Under Assets/_Project/Runtime, Core owns identifiers, coordinate math and seed d
 
 Phase 1B uses owner-only input RPCs. The server bounds input magnitude, queues at most ten commands and consumes at most one per physics step. Server snapshots carry a tick and acknowledged input sequence. The owning client replays outstanding inputs after correction. Observers interpolate toward the latest snapshot. Reliable input delivery simplifies this prototype but needs latency and packet-loss testing before wider use.
 
-CrewMotor sweeps a capsule through static geometry using a supplied frame orientation and up axis. CrewPlayer supplies the spawn basis and uses fixed downward acceleration for this course. Moving frame transfers and changing gravity remain future work. Capsule renderers have no active colliders, so players pass through each other.
+CrewMotor sweeps a capsule through static geometry. Position and velocity are vectors in the simulation frame. Ground contact supplies traction, air steering is bounded and collisions remove inward normal velocity. In free drift the motor integrates existing velocity without acceleration or walking input. A change of field does not rotate velocity. Only the camera eases through the roll.
+
+Phase 1C uses a single shared server-controlled GravityChamber. The server checks ownership, bay membership and a 0.3 second switch cooldown. Snapshots carry the shared mode, the field applied to each player and full velocity for prediction replay. The training deck always pulls down. A player crossing the cyan line enters or leaves the field on the next physics step.
+
+The bay uses fixed course coordinates. Its four flat surfaces constrain capsule clearance on reorientation. Update the limits in GravityChamber.Fit if the room changes. Players can pass through each other. Moving frames, radial gravity and EVA propulsion remain future work.
 
 Start with a player host running Netcode for GameObjects through Unity Relay. Relay provides connectivity. The server checks sender identity, permissions, range and resources before applying a command once. Replicate authoritative outcomes. Bootstrap late joiners from a snapshot followed by ordered changes. Keep local controls outside the server loop so a dedicated process can later load the same simulation.
 

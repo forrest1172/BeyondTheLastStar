@@ -11,6 +11,7 @@ namespace BeyondTheLastStar.Networking
     {
         private RectTransform panel;
         private Text status;
+        private Text gravityHint;
         private GameObject connect, resume, stop;
         private Font font;
         private Keyboard keyboard;
@@ -67,6 +68,10 @@ namespace BeyondTheLastStar.Networking
             scaler.referenceResolution = new Vector2(960, 540);
             scaler.matchWidthOrHeight = 1;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            gravityHint = Label(canvas.transform, "", -28, 15);
+            gravityHint.rectTransform.anchorMin = gravityHint.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            gravityHint.rectTransform.sizeDelta = new Vector2(660, 40);
+            gravityHint.gameObject.AddComponent<Shadow>();
             panel = Box(canvas.transform, "Session", 0, 372, 394);
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
             Label(panel, "BEYOND THE LAST STAR", 158, 21);
@@ -89,6 +94,15 @@ namespace BeyondTheLastStar.Networking
         public void Refresh(string message, bool listening, bool connected, bool busy)
         {
             panel.gameObject.SetActive(!connected || Cursor.lockState != CursorLockMode.Locked);
+            gravityHint.gameObject.SetActive(!panel.gameObject.activeSelf);
+            if (!panel.gameObject.activeSelf)
+            {
+                var player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject;
+                if (player && player.TryGetComponent<CrewPlayer>(out var crew))
+                    gravityHint.text = Simulation.GravityChamber.Contains(player.transform.position)
+                        ? $"GRAVITY BAY    /    {crew.ActiveField}       G   Cycle       R   Restore floor"
+                        : "TRAINING DECK    /    Gravity bay behind spawn, past the cyan line";
+            }
             status.text = message;
             connect.SetActive(!listening && !busy);
             stop.SetActive(listening && !busy);

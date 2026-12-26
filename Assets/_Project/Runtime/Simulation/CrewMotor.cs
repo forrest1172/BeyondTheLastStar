@@ -6,23 +6,37 @@ namespace BeyondTheLastStar.Simulation
     public struct CrewMotor
     {
         public Vector3 Position;
-        public float VerticalSpeed;
-        private const float Radius = 0.45f;
-        private const float Skin = 0.01f;
+        public Vector3 Velocity;
+        public const float Radius = 0.45f;
+        public const float HalfSegment = 0.55f;
+        public const float Skin = 0.01f;
 
-        public void Step(Vector2 input, bool sprint, bool jump, Quaternion heading, Vector3 up, float dt)
+        public void Step(Vector2 input, bool sprint, bool jump, Quaternion heading, Vector3 acceleration, float dt)
         {
-            var axis = up * 0.55f;
-            bool grounded = Physics.SphereCast(Position - axis, Radius, -up, out var ground,
-                0.08f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                && Vector3.Dot(ground.normal, up) > 0.7f && VerticalSpeed <= 0;
-            if (grounded) VerticalSpeed = jump ? 6f : -2f;
-            VerticalSpeed -= 18f * dt;
+            var up = heading * Vector3.up;
+            var axis = up * HalfSegment;
+            if (acceleration.sqrMagnitude > 0)
+            {
+                var direction = heading * new Vector3(input.x, 0, input.y);
+                float speed = sprint ? 7 : 4;
+                bool grounded = Physics.SphereCast(Position - axis, Radius, -up, out var ground,
+                    0.08f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && Vector3.Dot(ground.normal, up) > 0.7f && Vector3.Dot(Velocity, ground.normal) <= 0.01f;
+                if (grounded)
+                {
+                    if (!jump)
+                        direction = Vector3.ProjectOnPlane(direction, ground.normal).normalized * input.magnitude;
+                    Velocity = direction * speed + up * (jump ? 6 : -2);
+                }
+                else if (input.sqrMagnitude > 0)
+                {
+                    var planar = Vector3.ProjectOnPlane(Velocity, up);
+                    Velocity += Vector3.ClampMagnitude(direction * speed - planar, 18 * dt);
+                }
+                Velocity += acceleration * dt;
+            }
 
-            var direction = heading * new Vector3(input.x, 0, input.y);
-            if (grounded && !jump)
-                direction = Vector3.ProjectOnPlane(direction, ground.normal).normalized * input.magnitude;
-            var delta = (direction * (sprint ? 7 : 4) + up * VerticalSpeed) * dt;
+            var delta = Velocity * dt;
             for (int i = 0; i < 3 && delta.sqrMagnitude > 0.0000001f; i++)
             {
                 var route = delta.normalized;
@@ -36,9 +50,7 @@ namespace BeyondTheLastStar.Simulation
                 var moved = route * Mathf.Max(hit.distance - Skin, 0);
                 Position += moved;
                 delta = Vector3.ProjectOnPlane(delta - moved, hit.normal);
-                float slope = Vector3.Dot(hit.normal, up);
-                if ((slope > 0.7f && VerticalSpeed < 0) || (slope < -0.7f && VerticalSpeed > 0))
-                    VerticalSpeed = 0;
+                Velocity = Vector3.ProjectOnPlane(Velocity, hit.normal);
             }
         }
     }
