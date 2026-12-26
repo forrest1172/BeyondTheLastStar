@@ -27,8 +27,10 @@ namespace BeyondTheLastStar.Networking
         private PowerConsole power;
         private DeckConsole deckConsole;
         private PrinterConsole printer;
+        private NavigationConsole chart;
         private ConsoleLayout Terminal => power?.Active == true ? power :
-            deckConsole?.Active == true ? deckConsole : printer?.Active == true ? printer : null;
+            deckConsole?.Active == true ? deckConsole : printer?.Active == true ? printer :
+            chart?.Active == true ? chart : null;
 
         public int Seed => int.TryParse(seedText, out var seed) ? seed : Core.Astronomy.StarSystem.DefaultSeed;
 
@@ -127,6 +129,7 @@ namespace BeyondTheLastStar.Networking
                     power = new PowerConsole(canvas.transform, font);
                     deckConsole = new DeckConsole(canvas.transform, font);
                     printer = new PrinterConsole(canvas.transform, font);
+                    chart = new NavigationConsole(canvas.transform, font);
                 }
             }
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
@@ -176,7 +179,8 @@ namespace BeyondTheLastStar.Networking
             power?.Show(crew);
             deckConsole?.Show(crew);
             printer?.Show(crew);
-            surveyOpen = crew && (crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
+            chart?.Show(crew);
+            surveyOpen = crew && (crew.ChartOpen || crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);

@@ -66,11 +66,11 @@ On first sync or corrections over 256 m the receiving peer resets its presentati
 
 ## Phase 1H seeded system
 
-Vessel protocol 27 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
+Vessel protocol 29 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
 
 The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
 
-OrbitalSky projects these records onto the sky using relative directions, angular size and stellar lighting. It sorts distant bodies first and uses a minimum visible disc size. Keep the shader array capacity aligned with StarSystem.Count. The ship's local debris remains separate. Navigation measures centre distance and angles relative to the current camera. There are no planetary colliders, terrain or landing mechanics.
+OrbitalSky projects these records onto the sky using relative directions, angular size and stellar lighting. It sorts distant bodies first and uses a minimum visible disc size. Keep the shader array capacity aligned with StarSystem.Count. The ship's local debris remains separate. Local inspection measures centre distance and camera angles. Shared courses use ship axes. There are no planetary colliders, terrain or landing mechanics.
 
 ## Spatial frames
 
@@ -80,7 +80,7 @@ Subtract a local origin in double precision before conversion to Unity floats. R
 
 ## Four-deck walkthrough
 
-FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 26 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
+FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 28 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
 
 ## Tethered inspection
 
@@ -92,13 +92,13 @@ The view stays aligned to the ship's up axis. The tether is a straight visual li
 
 ## Ship audio and repair drill
 
-FourDeckTest uses protocol 26 and VesselTest uses 27. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
+FourDeckTest uses protocol 28 and VesselTest uses 29. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
 
 Only server movement accumulates footstep distance. After 1.55 m of grounded horizontal travel a server RPC tells each client which impact to play at the crew avatar. Prediction and replay do not emit steps. Stair slopes use colliders named Ramp. Keep that name when editing the stairs. Emitters use local ship coordinates and distance attenuation without wall occlusion. Batch mode skips playback.
 
 ## Survey authority and console
 
-Vessel protocol 27 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
+Vessel protocol 29 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
 
 Deposit stream v1 uses the host seed and a fixed A-01 identifier. Only the mineral varies in this prototype. The report lives for one session. SurveyConsole keeps typed input, buttons and lock tones local. Clients send predefined station commands. The console accepts no arbitrary code or administrative commands.
 
@@ -153,3 +153,11 @@ The two mono clips under Audio/Resources/Hydraulics are faded extracts of the su
 Deck, power and printer panels share ConsoleLayout terminal input via SessionMenu. Survey retains its own command parser. UI actions use the same owner RPCs and authoritative station checks. Deck and main lighting commands send a change only when the requested state differs from the local switch. Ventilation remains downstream of machinery. Deck labels use the one-sided, depth-tested HullLettering material.
 
 In FourDeckTest the main light uses the visible star direction relative to the displayed ship attitude and its procedural tint. Intensity follows a clamped inverse-square curve. URP main shadows let hull geometry occlude the star. Interior spotlights use short ranges and no individual shadows. The tripped bus recovery countdown drives a staggered sub-second lighting transient. A manual switch and a previously isolated circuit stay dark. This visual effect has no physics or load impact.
+
+## Phase 3E shared course
+
+Keep generator version 1 and its stable nine body IDs. The map projects current XZ orbital phases onto evenly spaced rings. Moon offsets are enlarged. The white ship marker is placed using its projected direction and interpolated orbit radius. Labels and range readings use the original system data.
+
+The crew destination starts at planet 2 for each session. The owning player submits an ID and last displayed target. The server requires a free crew member on the bridge side of Navigation within 1.8 m, a matching current target and a planet or moon ID. The flight snapshot publishes the accepted ID, including to late arrivals. Browsing never changes the ship pose or crew course.
+
+Course subtracts astronomical positions in doubles before projecting a normalized direction into ship coordinates. Angles are degrees relative to the bow. The ETA divides instantaneous centre distance by an illustrative 100,000 km/s. It omits acceleration, interception and arrival clearance. Phase 3F will need its own propulsion and arrival rules.

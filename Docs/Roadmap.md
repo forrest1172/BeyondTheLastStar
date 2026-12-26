@@ -23,7 +23,7 @@ Before expanding content, measure frame time, network traffic and save size on t
 
 ## Current milestone list
 
-The playable prototype runs through 3D. The order and labels for 3E-3F are proposed. The numbered stages above remain the long-term plan.
+The playable prototype runs through 3E. Interplanetary travel is the proposed next milestone. The numbered stages above remain the long-term plan.
 
 | Phase | Scope | Exit check |
 | --- | --- | --- |
@@ -32,12 +32,12 @@ The playable prototype runs through 3D. The order and labels for 3E-3F are propo
 | 3A-3B - Complete | Coolant seal fabrication and host mining checkpoints | Solo and co-op crews can restore cooling. Reload preserves cargo, depleted ore and seal state. |
 | 3C - Complete | Ship power and Engineering HMI | Solo Play Mode verified lights, audio, gravity and manual recovery. Two Windows players confirmed load shedding, overload and restart. |
 | 3D - Complete | Personal inventory and shared storage | Solo and two-player Windows runs verified storage and repair. The remote player dropped the seal for the host. Despawn and schema 1 reload return it to Processing. |
-| 3E - Proposed | Expanded seeded system and bridge navigation | Explore the system map, inspect planet and moon data, select a shared destination and see distance, bearing and estimated travel time. |
+| 3E - Complete | Expanded seeded system and bridge navigation | Explore the system map, inspect planet and moon data, select a shared destination and see distance, bearing and estimated travel time. |
 | 3F - Proposed | Interplanetary travel | Fly from the starting planet to a second moving planet, brake into a safe approach and return. Both peers and a late joiner agree on destination and location. Crew can walk during transit. |
 
 Starting in 3C, show equipment warnings and rejected commands at the relevant station HMI. Migrate existing HUD warnings as each station is revised. Pair sound cues with visible indicators so faults can be located with audio muted. Emergency controls must remain discoverable during a blackout.
 
-For 3E-3F the current baseline is one star, four planets and four moons. N cycles local targets. The first travel test should use two existing planets. Decide travel speed, energy cost and arrival clearance before implementing transit. Surface descent and landing remain in Stage 4.
+The [bridge navigation test](VesselTest.md) confirmed matching seed and destination for the host, navigator and late joiner. The system contains one star, four planets and four moons. N cycles local targets. The map uses 100,000 km/s for planning estimates only. The first travel test should use two existing planets. Decide travel speed, energy cost and arrival clearance before implementing transit. Surface descent and landing remain in Stage 4.
 
 ## First ore run
 

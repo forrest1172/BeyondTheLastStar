@@ -70,7 +70,7 @@ Open Assets/_Project/Scenes/FourDeckTest.unity or launch Builds/FourDeckTest/Fou
 | Operations | Mining bay, processing, ore store | Lander bay, airlock, freight |
 | Engineering | Monitoring, reactor, water | Oxygen, gravity, engine room |
 
-The main passage now runs 23 m before the aft crossway. Use matching protocol 26 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
+The main passage now runs 23 m before the aft crossway. Use matching protocol 28 builds. Check the sightline from the security desk to the weapons closet and try passing a teammate at the wide bay entrances. The lift is a sealed placeholder. These rooms are for walking and scale checks. Use the existing bridge for flight and mining. To check the bridge with two local players run `./Tools/Test-NetworkSpawn.ps1 -Survey -Player ./Builds/FourDeckTest/FourDeckTest.exe`.
 
 ## Phase 2C repair drill
 
@@ -147,3 +147,10 @@ Open a console with E. Type directly into its terminal and press Enter. Run help
 Look from behind the deck terminal in Ore Store. Its lettering should be hidden. Approach from the corridor to see the screen. Check that the Engineering and printer controls only open from the front.
 
 Switch lights off manually to check an immediate blackout. With lights restored, repeat the overload drill. Watch for a brief uneven fade before the cabin goes dark. Check the door indicators and control labels. On the bridge, turn toward the star with the main lights off. Look for light on the window frames and moving shadows as the vessel rotates.
+
+## Phase 3E bridge navigation
+
+1. Start FourDeckTest. Enter the bridge, turn left and look back at the port wall behind the pilot. Press E at Navigation.
+2. Click a body on the schematic or select it in the catalog. Try inspect 7 to see the moon of planet 3. Check radius, orbital period, orbital speed, distance, azimuth, elevation and the direct travel estimate. Inspecting leaves the crew target unchanged.
+3. Select planet 3 and click Set crew destination or type plot. Verify the crew target on both players. Use status, next, help and exit. N still cycles a personal inspection target. Selecting the star should only show reference data.
+4. Run ./Tools/Test-NetworkSpawn.ps1 -Navigation with the FourDeckTest Windows build. Confirm the host, remote navigator and late joiner all see seed 81421 and target 3.

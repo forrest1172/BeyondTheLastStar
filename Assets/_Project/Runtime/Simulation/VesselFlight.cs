@@ -17,6 +17,20 @@ namespace BeyondTheLastStar.Simulation
         public bool FourDeck => fourDeck;
         public DeckSystems Decks { get; private set; }
         public PowerGrid Grid { get; } = new();
+        private Transform chart;
+        public bool NearChart(Vector3 p) => chart && p.z > chart.position.z + .12f && InReach(p, chart.position);
+        public int Destination { get; private set; } = StarSystem.Home;
+        public double OrbitTime => orbitTime;
+        public double3 Observer => displayed.Position;
+        public Course ReadCourse(int id) => new(SystemData.Position(id, orbitTime) - displayed.Position, displayed.Rotation);
+
+        public bool Plot(int id, int expected, Vector3 position)
+        {
+            if (!Course.CanPlot(id, expected, Destination, NearChart(position))) return false;
+            Destination = selected = id;
+            return true;
+        }
+
         public Transform Switchboard { get; private set; }
         public bool NearPower(Vector3 p) => Switchboard && InReach(p, Switchboard.position) &&
             Vector3.Dot(p - Switchboard.position, Switchboard.forward) < -.1f;
@@ -40,6 +54,7 @@ namespace BeyondTheLastStar.Simulation
         public string ServiceHint(Vector3 position, ulong viewer)
         {
             if (!fourDeck) return null;
+            if (NearChart(position)) return "E   /   Navigation   /   System map";
             if (NearPower(position)) return "E    /    Engineering power console";
             if (NearPrinter(position)) return "E   /   3D printer and locker";
             if (!InReach(position, CoolantPump)) return Decks.Hint(position);
@@ -101,6 +116,7 @@ namespace BeyondTheLastStar.Simulation
             if (fourDeck)
             {
                 Audio = FindAnyObjectByType<ShipAudio>();
+                chart = GameObject.Find("Navigation HMI").transform;
                 Switchboard = GameObject.Find("Engineering HMI").transform;
                 if (!Application.isBatchMode)
                 {
@@ -127,7 +143,7 @@ namespace BeyondTheLastStar.Simulation
         {
             if (SystemData?.Seed == seed) return;
             SystemData = new StarSystem(seed, StartPoint);
-            selected = StarSystem.Home;
+            Destination = selected = StarSystem.Home;
         }
 
         public void NextTarget() => selected = (selected + 1) % StarSystem.Count;
@@ -140,12 +156,19 @@ namespace BeyondTheLastStar.Simulation
             float bearing = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
             float elevation = Mathf.Asin(Mathf.Clamp(local.y, -1, 1)) * Mathf.Rad2Deg;
             string kind = selected == 0 ? "STAR" : selected <= StarSystem.Planets ? "PLANET" : "MOON";
+            if (fourDeck && selected == Destination)
+            {
+                var course = ReadCourse(Destination);
+                return $"CREW   /   {SystemData[Destination].Name}   /   {course.Km:N0} km   /   " +
+                    $"SHIP AZ {course.Bearing:+0;-0;0}   EL {course.Elevation:+0;-0;0}   /   [N] Inspect";
+            }
             return $"[N]   {kind}   {SystemData[selected].Name}     /     {math.length(vector) / 1000:N1} km" +
                 $"     /     AZ {bearing:+0;-0;0}°     EL {elevation:+0;-0;0}°";
         }
 
         public void ResetFlight()
         {
+            Destination = selected = StarSystem.Home;
             Fault = false;
             BeaconOnline = false;
             Grid.Restart();
@@ -236,12 +259,13 @@ namespace BeyondTheLastStar.Simulation
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
             int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
-            ulong decks, ulong upper, ulong lower)
+            ulong decks, ulong upper, ulong lower, byte destination)
         {
             if (tick <= latest) return;
             SetSeed(seed);
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
+            if (destination != Destination) selected = Destination = destination;
             Fault = fault;
             BeaconOnline = online;
             Grid.Restore(power, recovery);

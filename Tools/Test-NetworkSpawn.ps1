@@ -1,29 +1,31 @@
-param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power, [switch]$Navigation)
 $ErrorActionPreference = 'Stop'
+if ($Navigation -and ($Power -or $Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Navigation alone' }
 if ($Power -and ($Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Power alone' }
 if ($Seal) { $Survey = $true }
 if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
 if ($Survey) { $Vessel = $true }
 if ($Drill -and ($Survey -or $Solo -or $Vessel)) { throw 'Use -Drill alone' }
 if ($Eva -and ($Survey -or $Solo -or $Vessel -or $Drill)) { throw 'Use -Eva alone' }
-$scene = if ($Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+$scene = if ($Navigation -or $Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
-$scenario = if ($Power) { '-testPower' } elseif ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
+$scenario = if ($Navigation) { '-testNavigation' } elseif ($Power) { '-testPower' } elseif ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 if ($Seal) { $scenario += ' -testSeal' }
 $checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
 $peers = @()
 try {
-    $roles = if ($Eva) { 'Host','Client','Late' } elseif ($Solo) { 'Host' } else { 'Host','Client' }
+    $roles = if ($Eva -or $Navigation) { 'Host','Client','Late' } elseif ($Solo) { 'Host' } else { 'Host','Client' }
     foreach ($role in $roles) {
         $log = Join-Path $env:TEMP "Beyond-$run-$role.log"
         $seed = if ($role -eq 'Host') { 81421 } else { 17 }
         if ($role -eq 'Late') {
             $limit = (Get-Date).AddSeconds(60)
+            $ready = if ($Navigation) { 'NAV PASS owner=0' } else { 'EVA OUTSIDE' }
             while (!(Test-Path -LiteralPath $peers[0].Log) -or
-                !(Select-String -LiteralPath $peers[0].Log -Pattern 'EVA OUTSIDE')) {
-                if ((Get-Date) -gt $limit) { throw 'EVA never reached exterior' }
+                !(Select-String -LiteralPath $peers[0].Log -Pattern $ready)) {
+                if ((Get-Date) -gt $limit) { throw "Late join timed out waiting for $ready" }
                 Start-Sleep -Milliseconds 200
             }
         }
@@ -43,6 +45,12 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
+                if ($Navigation) {
+                    if ($lines -match 'NAV unauthorized') { throw 'Navigation authority failure' }
+                    $id = $matchesFound.Count
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "NAV PASS owner=$id seed=81421 target=3" | Select-Object -First 1)
+                    continue
+                }
                 if ($Eva) {
                     if ($lines -match 'EVA (unauthorized|inward|repeated)') { throw 'EVA validation failed' }
                     $id = $matchesFound.Count
@@ -80,7 +88,7 @@ try {
                 }
             }
         }
-        if ($Eva -and $matchesFound.Count -eq 3) { $matchesFound.Line; return }
+        if (($Eva -or $Navigation) -and $matchesFound.Count -eq 3) { $matchesFound.Line; return }
         if (($Drill -or $Power) -and $matchesFound.Count -eq 2) {
             $matchesFound.Line
             return
@@ -98,7 +106,7 @@ try {
             $matchesFound.Line
             return
         }
-        if (!$Survey -and !$Eva -and $matchesFound.Count -eq 2) {
+        if (!$Navigation -and !$Survey -and !$Eva -and $matchesFound.Count -eq 2) {
             if ($Vessel) {
                 $samples = foreach ($peer in $peers) {
                     $result = Select-String -LiteralPath $peer.Log -Pattern 'SYSTEM PASS owner=0 seed=81421 moon=(.+)' | Select-Object -First 1

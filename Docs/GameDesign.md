@@ -30,7 +30,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 
 From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
 
-E is the primary interaction key. Nearby pickups take priority over stations. At the helm, E returns to the aisle and Q/R control roll. Each crew member has one slot for a printed part. Use the D03 printer to choose a crew file, print into the pack or access the locker. Tab toggles the pack readout. G places the part on deck for anyone nearby to collect with E. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
+E is the primary interaction key. Nearby pickups take priority over stations. At the helm, E returns to the aisle and Q/R control roll. Each crew member has one slot for a printed part. Use the D03 printer to choose a crew file, print into the pack or access the locker. Tab toggles the pack readout. G places the part on deck for anyone nearby to collect with E. The bridge navigation station lets the crew compare planets and moons and publish one destination. Only the plotted course is shared. Travel to another planet is planned for Phase 3F.
 
 ## Power loss aboard the ship
 
@@ -71,3 +71,7 @@ The Processing machine prints one design at a time using banked raw ore. The ope
 ## Console and lighting feedback
 
 Every interactive HMI accepts typed commands. E opens a station, Enter executes, help lists local actions and Escape leaves. Deck lighting and ventilation and the main lighting switch are command-only controls. Emergency restart and door override remain visible. During a main breaker trip the ceiling strips briefly flicker out. Dark corridors retain door indicators and signage. Sunlit windows can illuminate the bridge independently of ship power.
+
+## Bridge navigation
+
+The navigator can inspect the system map and compare direct travel times. The gold ring marks local focus and the green route leads to the crew destination. The star provides a reference. Planets and moons are valid destinations. Plotting gives the pilot a shared bearing while leaving manual flight under their control.

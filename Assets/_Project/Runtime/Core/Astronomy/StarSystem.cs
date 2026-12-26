@@ -34,6 +34,8 @@ namespace BeyondTheLastStar.Core.Astronomy
                 Tint = tint;
             }
 
+            public double OrbitalKmPerSecond => Period > 0 ? 2 * Math.PI * Orbit / (1000 * Period) : 0;
+
             public double3 Offset(double seconds)
             {
                 if (Parent < 0) return double3.zero;
