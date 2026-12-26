@@ -28,7 +28,15 @@ CrewMotor sweeps a capsule through static geometry. Position and velocity are ve
 
 Phase 1C uses a single shared server-controlled GravityChamber. The server checks ownership, bay membership and a 0.3 second switch cooldown. Snapshots carry the shared mode, the field applied to each player and full velocity for prediction replay. The training deck always pulls down. A player crossing the cyan line enters or leaves the field on the next physics step.
 
-The bay uses fixed course coordinates. Its four flat surfaces constrain capsule clearance on reorientation. Update the limits in GravityChamber.Fit if the room changes. Players can pass through each other. Moving frames, radial gravity and EVA propulsion remain future work.
+The bay uses fixed course coordinates. Its four flat surfaces constrain capsule clearance on reorientation. Update the limits in GravityChamber.Fit if the room changes. Players can pass through each other. Radial gravity and EVA propulsion remain future work.
+
+## Phase 1D moving deck
+
+The turntable is a flush circular support over the existing floor collider. Its centre travels sinusoidally along the deck and it turns at 30 degrees per second about its vertical axis. The server samples both from fixed simulation time. Each snapshot includes that time and accumulated rider yaw. Prediction advances the same clock while replaying commands. Remote clients map a supported target from its snapshot pose into the rendered platform pose.
+
+Positions and velocities remain in the simulation frame across the boundary. For a supported step, subtract the velocity at the contact point (translation plus angular velocity crossed with the radius), move the contact through the change of pose, apply walking and restore point velocity. On jump, add the launch point velocity once and discontinue frame rotation. Ground traction resumes on landing. Gravity selection is independent.
+
+This test uses a single horizontal support, with membership decided by the capsule centre, height and vertical speed. A ship interior will need explicit frame identity, local collision geometry, and tests for pitch, roll and overlapping supports. Verify network jitter and corrections before extending this test to flight.
 
 Start with a player host running Netcode for GameObjects through Unity Relay. Relay provides connectivity. The server checks sender identity, permissions, range and resources before applying a command once. Replicate authoritative outcomes. Bootstrap late joiners from a snapshot followed by ordered changes. Keep local controls outside the server loop so a dedicated process can later load the same simulation.
 

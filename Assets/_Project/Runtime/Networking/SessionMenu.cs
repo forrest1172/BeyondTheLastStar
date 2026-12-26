@@ -99,9 +99,10 @@ namespace BeyondTheLastStar.Networking
             {
                 var player = Unity.Netcode.NetworkManager.Singleton.LocalClient.PlayerObject;
                 if (player && player.TryGetComponent<CrewPlayer>(out var crew))
-                    gravityHint.text = Simulation.GravityChamber.Contains(player.transform.position)
+                    gravityHint.text = crew.Riding ? "MOVING DECK    /    Space   Jump off with deck velocity"
+                        : Simulation.GravityChamber.Contains(player.transform.position)
                         ? $"GRAVITY BAY    /    {crew.ActiveField}       G   Cycle       R   Restore floor"
-                        : "TRAINING DECK    /    Gravity bay behind spawn, past the cyan line";
+                        : "TRAINING DECK    /    Turntable left of ramp    •    Gravity bay behind spawn";
             }
             status.text = message;
             connect.SetActive(!listening && !busy);

@@ -23,6 +23,11 @@ namespace BeyondTheLastStar.Networking
         private Quaternion basis = Quaternion.identity;
         private Quaternion cameraBasis = Quaternion.identity;
         private GravityChamber chamber;
+        private MovingDeck deck;
+        private double frameTime;
+        private float carriedYaw;
+        private bool remoteRiding;
+        public bool Riding => new MovingDeck.Frame(frameTime).Supports(motor.Position, motor.Velocity);
         private Field mode, active;
         public Field ActiveField => active;
         private InputAction cycle, restore;
@@ -43,6 +48,8 @@ namespace BeyondTheLastStar.Networking
             motor.Position = target = spawn = transform.position;
             targetRotation = transform.rotation;
             chamber = FindAnyObjectByType<GravityChamber>();
+            deck = FindAnyObjectByType<MovingDeck>();
+            frameTime = Time.fixedTimeAsDouble;
             testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-testMovement") >= 0;
             if (!IsOwner || Application.isBatchMode) return;
             controls = InputSystem.actions.FindActionMap("Player", true).Clone();
@@ -85,8 +92,17 @@ namespace BeyondTheLastStar.Networking
             if (!IsOwner && !IsServer)
             {
                 float blend = 1 - Mathf.Exp(-16 * Time.deltaTime);
-                transform.SetPositionAndRotation(Vector3.Lerp(transform.position, target, blend),
-                    Quaternion.Slerp(transform.rotation, targetRotation, blend));
+                var position = target;
+                var rotation = targetRotation;
+                if (remoteRiding)
+                {
+                    var then = new MovingDeck.Frame(frameTime);
+                    var now = new MovingDeck.Frame(deck.DisplayTime);
+                    position = now.World(then.Local(target));
+                    rotation = now.Rotation * Quaternion.Inverse(then.Rotation) * targetRotation;
+                }
+                transform.SetPositionAndRotation(Vector3.Lerp(transform.position, position, blend),
+                    Quaternion.Slerp(transform.rotation, rotation, blend));
             }
             if (!view) return;
             if (Keyboard.current?.escapeKey.isPressed == true) Capture(false);
@@ -104,12 +120,13 @@ namespace BeyondTheLastStar.Networking
 
         private void LateUpdate()
         {
+            if (IsSpawned && IsOwner) deck.DisplayTime = frameTime;
             if (!view || !IsSpawned) return;
             cameraBasis = Quaternion.RotateTowards(cameraBasis, basis, 210 * Time.deltaTime);
             // Tuck the view toward the capsule centre while rolling past a wall.
             float alignment = Mathf.Max(0, Vector3.Dot(cameraBasis * Vector3.up, basis * Vector3.up));
             view.transform.SetPositionAndRotation(motor.Position + cameraBasis * new Vector3(0, 0.65f * alignment, 0),
-                cameraBasis * Quaternion.Euler(pitch, yaw, 0));
+                cameraBasis * Quaternion.Euler(pitch, yaw + carriedYaw, 0));
         }
 
         private Command ReadCommand()
@@ -124,6 +141,7 @@ namespace BeyondTheLastStar.Networking
                 if (testStep > 85 && testStep <= 180) input.Move = Vector2.down;
                 if (!IsServer && testStep is 215 or 240 or 266 or 350 or 440)
                     ChangeFieldRpc(testStep == 440);
+                if (testStep > 500) DriveDeckTest(ref input);
             }
             else if (view && Cursor.lockState == CursorLockMode.Locked)
             {
@@ -138,6 +156,7 @@ namespace BeyondTheLastStar.Networking
         private void FixedUpdate()
         {
             if (!IsSpawned || (!IsServer && !IsOwner)) return;
+            if (IsServer) frameTime = Time.fixedTimeAsDouble - Time.fixedDeltaTime;
             if (IsOwner)
             {
                 var input = ReadCommand();
@@ -158,7 +177,8 @@ namespace BeyondTheLastStar.Networking
             }
 
             if (!IsServer) return;
-            SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active);
+            SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw);
+            CheckDeck(motor.Position, motor.Velocity);
             CheckMovement(motor.Position);
             CheckGravity(active, motor.Position, motor.Velocity);
         }
@@ -174,9 +194,11 @@ namespace BeyondTheLastStar.Networking
                 basis = GravityChamber.Orientation(active);
                 motor.Position = GravityChamber.Fit(motor.Position, basis * Vector3.up);
             }
-            var heading = basis * Quaternion.Euler(0, input.Yaw, 0);
             var acceleration = active == Field.Drift ? Vector3.zero : basis * Vector3.down * 18;
-            motor.Step(input.Move, input.Sprint, input.Jump, heading, acceleration, Time.fixedDeltaTime);
+            MovingDeck.Step(ref motor, ref carriedYaw, frameTime, Time.fixedDeltaTime,
+                input.Move, input.Sprint, input.Jump, basis, input.Yaw, acceleration);
+            frameTime += Time.fixedDeltaTime;
+            var heading = basis * Quaternion.Euler(0, input.Yaw + carriedYaw, 0);
             transform.SetPositionAndRotation(motor.Position, heading);
         }
 
@@ -193,21 +215,25 @@ namespace BeyondTheLastStar.Networking
 
         [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Server)]
         private void SnapshotRpc(int step, int ack, Vector3 position, Vector3 velocity, float angle,
-            Field shared, Field applied)
+            Field shared, Field applied, double simulationTime, float deckYaw)
         {
             if (step <= tick) return;
             tick = step;
+            frameTime = simulationTime;
+            carriedYaw = deckYaw;
+            remoteRiding = new MovingDeck.Frame(frameTime).Supports(position, velocity);
+            CheckDeck(position, velocity);
             mode = shared;
             active = applied;
             basis = GravityChamber.Orientation(active);
             target = position;
-            targetRotation = basis * Quaternion.Euler(0, angle, 0);
+            targetRotation = basis * Quaternion.Euler(0, angle + carriedYaw, 0);
             CheckMovement(position);
             CheckGravity(active, position, velocity);
             if (!IsOwner) return;
             motor.Position = position;
             motor.Velocity = velocity;
-            transform.position = position;
+            transform.SetPositionAndRotation(position, targetRotation);
             while (commands.Count > 0 && commands.Peek().Sequence <= ack) commands.Dequeue();
             foreach (var input in commands) Simulate(input);
         }
@@ -220,6 +246,72 @@ namespace BeyondTheLastStar.Networking
             if (!sawJump || offset.z < 6 || Mathf.Abs(offset.y) > 0.1f) return;
             passed = true;
             Debug.Log($"MOVE PASS owner={OwnerClientId} offset={offset}");
+        }
+
+        private int rideTicks;
+        private double stableSince;
+        private Vector3 anchor, lastMotion;
+        private float startYaw;
+        private bool stableRide, launchVerified, landed, deckPassed;
+        private Vector3 launchMotion;
+
+        private void DriveDeckTest(ref Command input)
+        {
+            if (testStep <= 508)
+            {
+                input.Move = Vector2.right;
+                return;
+            }
+            var frame = new MovingDeck.Frame(frameTime);
+            var offset = frame.Local(motor.Position);
+            if (rideTicks == 0 && (!Riding || offset.x * offset.x + offset.z * offset.z > 1.85f))
+            {
+                input.Yaw = -carriedYaw;
+                input.Move = Vector2.up;
+                return;
+            }
+            input.Jump = ++rideTicks == 90;
+            if (rideTicks > 145 && rideTicks <= 180)
+            {
+                input.Yaw = -carriedYaw;
+                input.Move = Vector2.right;
+            }
+        }
+
+        private void CheckDeck(Vector3 position, Vector3 velocity)
+        {
+            if (!testing || deckPassed || gravityStage != 6) return;
+            var frame = new MovingDeck.Frame(frameTime);
+            if (landed && position.x > frame.Centre.x + MovingDeck.Radius && position.y < 1.05f)
+            {
+                deckPassed = true;
+                Debug.Log($"FRAME PASS owner={OwnerClientId} local={anchor} launch={launchMotion} exit={position}");
+                return;
+            }
+            if (frame.Supports(position, velocity))
+            {
+                if (launchVerified)
+                {
+                    landed = true;
+                    return;
+                }
+                var local = frame.Local(position);
+                if (stableSince == 0 || Vector3.Distance(local, anchor) > 0.02f)
+                {
+                    stableSince = frameTime;
+                    anchor = local;
+                    startYaw = carriedYaw;
+                }
+                lastMotion = frame.PointVelocity(position);
+                if (frameTime - stableSince >= 1 && Mathf.Abs(Mathf.DeltaAngle(startYaw, carriedYaw)) > 29
+                    && Vector3.Distance(velocity, lastMotion) < 0.02f) stableRide = true;
+            }
+            else if (!launchVerified && stableRide && velocity.y > 4 && Vector3.Distance(
+                Vector3.ProjectOnPlane(velocity, Vector3.up), lastMotion) < 0.12f)
+            {
+                launchMotion = lastMotion;
+                launchVerified = true;
+            }
         }
 
         private int gravityStage;

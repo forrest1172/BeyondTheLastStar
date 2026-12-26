@@ -18,4 +18,6 @@ Characters retain individual skills and personal advancement. The crew shares sh
 
 A ship can keep moving while its gravity fails. Future generator damage or power loss can weaken, redirect or disable artificial gravity. Crew retain momentum through transitions. Magnetic boots, grab handles and EVA thrusters are future traversal options.
 
+Future traversal experiment: let a drifting player push off a surface within reach, aiming with the first-person view. Decide how surface angle limits the impulse and how to communicate reach. Keep unassisted drift free of continuous propulsion.
+
 Build dread through isolation and inconsistencies the crew can investigate. For example, a distress call might repeat the crew's own recent conversation. Give players a chance to recognize danger and retreat. Keep the source of the Signal unresolved during early prototypes.

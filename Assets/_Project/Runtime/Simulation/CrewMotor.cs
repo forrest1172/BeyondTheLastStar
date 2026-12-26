@@ -11,7 +11,8 @@ namespace BeyondTheLastStar.Simulation
         public const float HalfSegment = 0.55f;
         public const float Skin = 0.01f;
 
-        public void Step(Vector2 input, bool sprint, bool jump, Quaternion heading, Vector3 acceleration, float dt)
+        public void Step(Vector2 input, bool sprint, bool jump, Quaternion heading, Vector3 acceleration, float dt,
+            Vector3 launchVelocity = default)
         {
             var up = heading * Vector3.up;
             var axis = up * HalfSegment;
@@ -27,6 +28,7 @@ namespace BeyondTheLastStar.Simulation
                     if (!jump)
                         direction = Vector3.ProjectOnPlane(direction, ground.normal).normalized * input.magnitude;
                     Velocity = direction * speed + up * (jump ? 6 : -2);
+                    if (jump) Velocity += launchVelocity;
                 }
                 else if (input.sqrMagnitude > 0)
                 {
