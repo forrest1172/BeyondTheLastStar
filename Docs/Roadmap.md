@@ -40,6 +40,8 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Audio collection for playtesting
 
+The [Phase 2C drill](VesselTest.md) uses four mono WAV edits of project recordings. DeckStep and StairStep use single impacts from metal_footsteps and Metal_stairway_footsteps. DriveLoop and VentLoop use crossfaded sections of Low_motor_hum and ventilation. The project owner confirmed game use and repository storage. Original source links and credit details were not supplied. Verify any credit requirements before release.
+
 The prototype generates its own lock and warning tones. Priority recordings are a seamless cutter loop with start and stop sounds, a cargo latch, a thermal trip and a quiet ventilation loop. Prefer 48 kHz WAV, mono for positioned sources. Keep source URL, author, license and required credit with each recording. Confirm game redistribution rights before importing. Compare warnings with the cutter running and repeat muted.
 
 ### Playtest after 2B

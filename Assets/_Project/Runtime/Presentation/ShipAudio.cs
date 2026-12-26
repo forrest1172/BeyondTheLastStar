@@ -1,0 +1,83 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace BeyondTheLastStar.Presentation
+{
+    // Fixed in the crew frame. Only clients create emitters.
+    public sealed class ShipAudio : MonoBehaviour
+    {
+        [SerializeField] private AudioClip deckStep, stairStep, drive, vent;
+        [SerializeField] private Renderer beacon;
+        [SerializeField] private Material warning, ready;
+        [SerializeField] private Simulation.VesselFlight vessel;
+        private AudioSource motor, fan, alarm;
+        private AudioClip pulse;
+        private bool running;
+
+        private static AudioSource Source(Transform parent, Vector3 point, AudioClip clip, float volume, float range)
+        {
+            var source = new GameObject(clip.name).AddComponent<AudioSource>();
+            source.transform.SetParent(parent, false);
+            source.transform.position = point;
+            source.playOnAwake = false;
+            source.loop = true;
+            source.clip = clip;
+            source.spatialBlend = 1;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 1;
+            source.maxDistance = range;
+            source.dopplerLevel = 0;
+            source.volume = volume;
+            return source;
+        }
+
+        private void Start()
+        {
+            if (Application.isBatchMode) { enabled = false; return; }
+            motor = Source(transform, new Vector3(7,-10,-14), drive, .22f, 9);
+            fan = Source(transform, new Vector3(-3,-1,-6), vent, .16f, 7);
+            const int rate = 24000;
+            var data = new float[rate * 2];
+            for (int i = 0; i < rate; i++)
+            {
+                float t = i / (float)rate;
+                float u = t % .5f;
+                if (u < .23f) data[i] = Mathf.Sin(t * 2 * Mathf.PI * 630) * Mathf.Sin(u * Mathf.PI / .23f);
+            }
+            pulse = AudioClip.Create("Regulator warning", data.Length, 1, rate, false);
+            pulse.SetData(data, 0);
+            alarm = Source(transform, beacon.transform.position, pulse, .14f, 31);
+        }
+
+        public void Step(ref AudioSource source, Transform player, bool stairs)
+        {
+            if (!source)
+            {
+                source = Source(player, player.position + Vector3.down * .85f, deckStep, .32f, 8);
+                source.loop = false;
+            }
+            source.PlayOneShot(stairs ? stairStep : deckStep);
+        }
+
+        private void Update()
+        {
+            var net = NetworkManager.Singleton;
+            bool connected = net && net.IsConnectedClient;
+            if (connected != running)
+            {
+                running = connected;
+                if (running) { motor.Play(); fan.Play(); }
+                else { motor.Stop(); fan.Stop(); }
+            }
+            bool active = connected && vessel.Fault;
+            if (active && !alarm.isPlaying) alarm.Play();
+            if (!active && alarm.isPlaying) alarm.Stop();
+            beacon.sharedMaterial = active ? warning : ready;
+        }
+
+        private void OnDestroy()
+        {
+            if (pulse) Destroy(pulse);
+        }
+    }
+}

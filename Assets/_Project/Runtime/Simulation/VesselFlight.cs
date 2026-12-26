@@ -14,6 +14,19 @@ namespace BeyondTheLastStar.Simulation
     {
         [SerializeField] private bool fourDeck;
         public bool FourDeck => fourDeck;
+        public ShipAudio Audio { get; private set; }
+        public static readonly Vector3 Regulator = new(5, -10.5f, -3.5f);
+        public bool Fault { get; private set; }
+        private float drillTime;
+        public static bool AtRegulator(Vector3 position) => Vector3.Distance(position, Regulator) <= 1.85f;
+
+        public bool Repair(Vector3 position)
+        {
+            if (!fourDeck || !Fault || !AtRegulator(position)) return false;
+            Fault = false;
+            return true;
+        }
+
         public const ulong Empty = ulong.MaxValue;
         public static readonly Vector3 Chair = new(-2.65f, 1.08f, 9.12f);
         public static readonly Vector3 Aisle = new(-1.36f, 1.01f, 9);
@@ -47,6 +60,7 @@ namespace BeyondTheLastStar.Simulation
 
         private void Awake()
         {
+            if (fourDeck) Audio = FindAnyObjectByType<ShipAudio>();
             Rock = transform.Find("Survey A-01");
             var offset = Rock.localPosition;
             rockPosition = StartPoint + new double3(offset.x, offset.y, offset.z);
@@ -78,6 +92,8 @@ namespace BeyondTheLastStar.Simulation
 
         public void ResetFlight()
         {
+            Fault = false;
+            drillTime = 25;
             Survey.Restore(Empty, false, 0, Ore.Unknown);
             Pilot = Empty;
             Ship = displayed = Initial;
@@ -133,6 +149,11 @@ namespace BeyondTheLastStar.Simulation
             }
             Exterior.Rebase(displayed);
             if (!manager.IsServer) return;
+            if (fourDeck && drillTime > 0)
+            {
+                drillTime -= Time.fixedDeltaTime;
+                if (drillTime <= 0) Fault = true;
+            }
             if (Automatic)
             {
                 double t = manager.ServerTime.Time;
@@ -155,12 +176,13 @@ namespace BeyondTheLastStar.Simulation
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault)
         {
             if (tick <= latest) return;
             SetSeed(seed);
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
+            Fault = fault;
             Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped);
             Pilot = pilot;
             Automatic = automatic;

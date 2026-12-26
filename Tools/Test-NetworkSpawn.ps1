@@ -1,10 +1,11 @@
-param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill)
 $ErrorActionPreference = 'Stop'
 if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
 if ($Survey) { $Vessel = $true }
-$scene = if ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+if ($Drill -and ($Survey -or $Solo -or $Vessel)) { throw 'Use -Drill alone' }
+$scene = if ($Drill) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
-$scenario = if ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
+$scenario = if ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 $checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
@@ -29,6 +30,11 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
+                if ($Drill) {
+                    $owner = $matchesFound.Count
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "DRILL PASS owner=$owner " | Select-Object -First 1)
+                    continue
+                }
                 if ($Survey) {
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SURVEY PASS owner=(\d+) ore=(\w+) solo=(\w+) recovered=(\w+) cargo=2 remaining=10' | Select-Object -First 1)
                     continue
@@ -43,6 +49,10 @@ try {
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SPAWN PASS local=(\d+) owners=(0,1|1,0)' | Select-Object -First 1)
                 }
             }
+        }
+        if ($Drill -and $matchesFound.Count -eq 2) {
+            $matchesFound.Line
+            return
         }
         if ($Survey -and $matchesFound.Count -eq $peers.Count) {
             $ore = $matchesFound[0].Matches[0].Groups[2].Value

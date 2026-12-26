@@ -35,3 +35,7 @@ The prototype HMI opens as a local screen overlay at the chair. Buttons and shor
 ## Four-deck layout trial
 
 The crew enters on Command facing the bridge. The forward hull tapers to the bridge. The wider midsection accommodates the craft bays and the twin drive housings project aft. Security combines the watch desk, CCTV wall and weapons closet behind one entrance. An aft stairwell connects Habitation, Operations and Engineering. Each landing identifies the deck and direction of travel. The lift is offline for the first emergency route trial. Room labels indicate intended functions. The working helm and survey station remain on Command.
+
+## Hear the ship
+
+A warning from the gravity regulator gives the crew a reason to leave the bridge. Follow the alarm or use deck, room, range and panel cues to find the local reset. The first drill leaves gravity intact so we can evaluate navigation and communication independently of movement changes.

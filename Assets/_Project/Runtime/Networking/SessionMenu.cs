@@ -11,7 +11,7 @@ namespace BeyondTheLastStar.Networking
     {
         private RectTransform panel;
         private Text status;
-        private Text gravityHint;
+        private Text gravityHint, faultHint;
         private GameObject connect, resume, stop;
         private Font font;
         private Keyboard keyboard;
@@ -94,6 +94,11 @@ namespace BeyondTheLastStar.Networking
             gravityHint.rectTransform.anchorMin = gravityHint.rectTransform.anchorMax = new Vector2(0.5f, 1);
             gravityHint.rectTransform.sizeDelta = new Vector2(660, 40);
             gravityHint.gameObject.AddComponent<Shadow>();
+            faultHint = Label(canvas.transform, "", -64, 15);
+            faultHint.rectTransform.anchorMin = faultHint.rectTransform.anchorMax = new Vector2(.5f, 1);
+            faultHint.rectTransform.sizeDelta = new Vector2(780, 32);
+            faultHint.color = new Color(1, .68f, .3f);
+            faultHint.gameObject.AddComponent<Shadow>();
             panel = Box(canvas.transform, "Session", 0, 372, 394);
             vessel = flight;
             if (vessel)
@@ -137,6 +142,16 @@ namespace BeyondTheLastStar.Networking
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);
+            bool alert = playing && crew && vessel && vessel.Fault;
+            faultHint.gameObject.SetActive(alert);
+            if (alert)
+            {
+                var p = player.transform.position;
+                faultHint.text = Simulation.VesselFlight.AtRegulator(p) ? "F    /    Reset gravity regulator" :
+                    "REGULATOR FAULT    /    D04   GRAVITY    /    " +
+                    (p.y > -9 ? "Take aft stairs down" : "Starboard   /   Amber panel") +
+                    $"    /    {Vector3.Distance(p, Simulation.VesselFlight.Regulator):F0} m";
+            }
             if (survey) survey.Show(crew, playing);
             if (playing && crew)
             {
