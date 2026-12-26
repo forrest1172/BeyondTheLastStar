@@ -22,7 +22,9 @@ Under Assets/_Project/Runtime, Core owns identifiers, coordinate math and seed d
 
 ## Session authority
 
-Predict latency-sensitive local actions when needed and reconcile against server state. Interpolate remote snapshots. Static spawn tests need neither technique.
+Phase 1B uses owner-only input RPCs. The server bounds input magnitude, queues at most ten commands and consumes at most one per physics step. Server snapshots carry a tick and acknowledged input sequence. The owning client replays outstanding inputs after correction. Observers interpolate toward the latest snapshot. Reliable input delivery simplifies this prototype but needs latency and packet-loss testing before wider use.
+
+CrewMotor sweeps a capsule through static geometry using a supplied frame orientation and up axis. CrewPlayer supplies the spawn basis and uses fixed downward acceleration for this course. Moving frame transfers and changing gravity remain future work. Capsule renderers have no active colliders, so players pass through each other.
 
 Start with a player host running Netcode for GameObjects through Unity Relay. Relay provides connectivity. The server checks sender identity, permissions, range and resources before applying a command once. Replicate authoritative outcomes. Bootstrap late joiners from a snapshot followed by ordered changes. Keep local controls outside the server loop so a dedicated process can later load the same simulation.
 

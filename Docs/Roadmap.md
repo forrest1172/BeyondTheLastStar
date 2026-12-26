@@ -5,8 +5,14 @@ Complete one measurable milestone at a time. Use placeholder geometry and defer 
 | Stage | Exit check |
 | --- | --- |
 | 0. Project setup | MCP reaches the editor, the sample scene is clean, Unity compiles and a local checkpoint contains project sources and documentation. |
-| 1A. Network foundation | Passed on Windows loopback. Both processes confirmed distinct server-spawned players and ownership. See [NetworkTest](NetworkTest.md) for reproduction and pending Relay verification. |
-| 1B. Spatial prototype | EditMode tests reproduce seeded systems in different load orders. A PlayMode origin shift preserves relative distances aboard a moving ship. |
+| 1A. Network foundation | Automated Windows loopback passed. Project owner confirmed local and Relay connections. |
+| 1B. First-person controller | Two peers walk, sprint, jump and observe server-confirmed motion on the [training deck](NetworkTest.md). |
+| 1C. Gravity transitions | Reorient without losing momentum and verify zero gravity. |
+| 1D. Moving frames | Preserve world velocity on entry and exit. |
+| 1E. Walkable ship | Two peers traverse the interior during scripted motion. |
+| 1F. Flight | A pilot maneuvers while a second player walks. |
+| 1G. Spatial precision | A PlayMode origin shift preserves relative distances aboard a moving ship. |
+| 1H. Seeded system | EditMode tests reproduce systems in different load orders. |
 | 2. Cooperative flight | Walk while another player pilots, transition to EVA and return. Verify late join and rejection of invalid control requests. |
 | 3. Survival expedition | Mine an asteroid, craft a repair and survive a ship event solo and with a crew. Reload without duplicating cargo or restoring depleted ore. |
 | 4. Planetfall and horror | Land on seeded terrain, transition to planetary gravity, encounter a hostile creature and bring back an Origin Signal clue. |

@@ -1,0 +1,132 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace BeyondTheLastStar.Networking
+{
+    public sealed class SessionMenu : MonoBehaviour
+    {
+        private RectTransform panel;
+        private Text status;
+        private GameObject connect, resume, stop;
+        private Font font;
+        private Keyboard keyboard;
+        private GameObject codeBox;
+        private Text codeLabel;
+        private string code = "";
+
+        private void OnDisable()
+        {
+            if (keyboard != null) keyboard.onTextInput -= TypeCode;
+            keyboard = null;
+        }
+
+        private void TypeCode(char c)
+        {
+            if (!codeBox.activeInHierarchy || EventSystem.current.currentSelectedGameObject != codeBox) return;
+            c = char.ToUpperInvariant(c);
+            if (code.Length < 12 && ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) code += c;
+        }
+
+        private void Update()
+        {
+            if (keyboard != Keyboard.current)
+            {
+                if (keyboard != null) keyboard.onTextInput -= TypeCode;
+                keyboard = Keyboard.current;
+                if (keyboard != null) keyboard.onTextInput += TypeCode;
+            }
+            if (!codeBox.activeInHierarchy) return;
+            bool focused = EventSystem.current.currentSelectedGameObject == codeBox;
+            if (focused && keyboard != null)
+            {
+                if (keyboard.backspaceKey.wasPressedThisFrame && code.Length > 0)
+                    code = code.Substring(0, code.Length - 1);
+                if (keyboard.ctrlKey.isPressed && keyboard.vKey.wasPressedThisFrame)
+                {
+                    code = "";
+                    foreach (char c in GUIUtility.systemCopyBuffer) TypeCode(c);
+                }
+            }
+            codeLabel.text = focused ? code + "|" : code.Length == 0 ? "Enter Relay join code" : code;
+        }
+
+        public void Create(Action<bool, bool, string> start, Action disconnect)
+        {
+            CrewPlayer.Capture(false);
+            if (!EventSystem.current)
+                new GameObject("UI Input", typeof(EventSystem), typeof(InputSystemUIInputModule));
+
+            var canvas = new GameObject("Session UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(960, 540);
+            scaler.matchWidthOrHeight = 1;
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            panel = Box(canvas.transform, "Session", 0, 372, 394);
+            panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
+            Label(panel, "BEYOND THE LAST STAR", 158, 21);
+            status = Label(panel, "Ready", 112, 15);
+            connect = Box(panel, "Connect", -44, 320, 254).gameObject;
+            connect.GetComponent<Image>().enabled = false;
+            var group = connect.transform;
+            codeBox = Box(group, "Relay code", -49, 312, 40).gameObject;
+            codeBox.AddComponent<Selectable>().targetGraphic = codeBox.GetComponent<Image>();
+            codeLabel = Label(codeBox.transform, "Enter Relay join code", 0, 17);
+            Button(group, "Host locally", 101, () => start(true, false, ""));
+            Button(group, "Join locally", 51, () => start(false, false, ""));
+            Button(group, "Host via Relay", 1, () => start(true, true, ""));
+            Button(group, "Join via Relay", -101, () => start(false, true, code));
+            resume = Button(panel, "Resume", 26, () => CrewPlayer.Capture(true));
+            stop = Button(panel, "Disconnect", -28, disconnect);
+            Refresh("Ready", false, false, false);
+        }
+
+        public void Refresh(string message, bool listening, bool connected, bool busy)
+        {
+            panel.gameObject.SetActive(!connected || Cursor.lockState != CursorLockMode.Locked);
+            status.text = message;
+            connect.SetActive(!listening && !busy);
+            stop.SetActive(listening && !busy);
+            resume.SetActive(connected && !busy);
+        }
+
+        private GameObject Button(Transform parent, string caption, float y, Action click)
+        {
+            var rect = Box(parent, caption, y, 312, 42);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = rect.GetComponent<Image>();
+            button.onClick.AddListener(() => click());
+            Label(rect, caption, 0, 17);
+            return rect.gameObject;
+        }
+
+        private static RectTransform Box(Transform parent, string title, float y, float width, float height)
+        {
+            var rect = new GameObject(title, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.anchoredPosition = new Vector2(0, y);
+            rect.GetComponent<Image>().color = new Color(0.08f, 0.29f, 0.4f);
+            return rect;
+        }
+
+        private Text Label(Transform parent, string caption, float y, int size)
+        {
+            var text = new GameObject("Label", typeof(Text)).GetComponent<Text>();
+            text.transform.SetParent(parent, false);
+            text.rectTransform.sizeDelta = new Vector2(300, 40);
+            text.rectTransform.anchoredPosition = new Vector2(0, y);
+            text.raycastTarget = false;
+            text.font = font;
+            text.fontSize = size;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.text = caption;
+            return text;
+        }
+    }
+}

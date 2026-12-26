@@ -21,6 +21,7 @@ namespace BeyondTheLastStar.Networking
         private string status = "Ready";
         private bool starting;
         private bool reported;
+        private SessionMenu menu;
 
         private void Start()
         {
@@ -45,6 +46,16 @@ namespace BeyondTheLastStar.Networking
             };
 
             var args = Environment.GetCommandLineArgs();
+            if (!Application.isBatchMode)
+            {
+                menu = gameObject.AddComponent<SessionMenu>();
+                menu.Create((host, relay, entry) =>
+                {
+                    if (starting || manager.IsListening || manager.ShutdownInProgress) return;
+                    code = entry;
+                    Connect(host, relay);
+                }, () => manager.Shutdown());
+            }
             if (Array.IndexOf(args, "-testHost") >= 0) Connect(true, false);
             else if (Array.IndexOf(args, "-testClient") >= 0) Connect(false, false);
         }
@@ -62,7 +73,7 @@ namespace BeyondTheLastStar.Networking
             }
 
             slots[request.ClientNetworkId] = slot;
-            response.Position = new Vector3((slot % 4 - 1.5f) * 2, slot < 4 ? 1.3f : -1.3f, 0);
+            response.Position = new Vector3((slot % 4 - 1.5f) * 2, 1.01f, -3 * (slot / 4));
             response.CreatePlayerObject = true;
             response.Approved = true;
         }
@@ -114,42 +125,12 @@ namespace BeyondTheLastStar.Networking
             finally { starting = false; }
         }
 
-        private void OnGUI()
-        {
-            if (!manager) return;
-            GUILayout.BeginArea(new Rect(16, 16, 310, manager.IsListening ? 90 : 260), GUI.skin.box);
-            GUILayout.Label("Beyond the Last Star   /   Network test");
-            GUILayout.Label(status);
-            if (!starting && !manager.ShutdownInProgress)
-            {
-                if (manager.IsListening)
-                {
-                    if (GUILayout.Button("Disconnect")) manager.Shutdown();
-                }
-                else
-                {
-                    if (GUILayout.Button("Host locally")) Connect(true, false);
-                    if (GUILayout.Button("Join locally")) Connect(false, false);
-                    if (GUILayout.Button("Host via Relay")) Connect(true, true);
-                    GUILayout.Label("Relay join code");
-                    code = GUILayout.TextField(code, 12);
-                    if (GUILayout.Button("Join via Relay")) Connect(false, true);
-                }
-            }
-            GUILayout.EndArea();
-
-            if (!manager.IsConnectedClient || manager.SpawnManager == null) return;
-            foreach (var player in manager.SpawnManager.SpawnedObjectsList)
-            {
-                if (!player.IsPlayerObject || !player.IsSpawned) continue;
-                var point = Camera.main.WorldToScreenPoint(player.transform.position);
-                GUI.Label(new Rect(point.x - 45, Screen.height - point.y + 20, 110, 24),
-                    $"Crew {player.OwnerClientId}" + (player.IsOwner ? " (you)" : ""));
-            }
-        }
 
         private void Update()
         {
+            if (menu && manager)
+                menu.Refresh(status, manager.IsListening, manager.IsConnectedClient,
+                    starting || manager.ShutdownInProgress);
             if (reported || !manager || !manager.IsConnectedClient || manager.SpawnManager == null) return;
             int count = 0;
             bool local = false;
