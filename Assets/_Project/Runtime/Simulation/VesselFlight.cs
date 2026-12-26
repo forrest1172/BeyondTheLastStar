@@ -30,24 +30,28 @@ namespace BeyondTheLastStar.Simulation
         public static readonly Vector3 CoolantPump = new(5.25f, -10.55f, -12.5f);
         public static bool InReach(Vector3 position, Vector3 station) => Vector3.Distance(position, station) <= 1.8f;
 
-        public string ServiceHint(Vector3 position)
+        public string ServiceHint(Vector3 position, ulong viewer)
         {
             if (!fourDeck) return null;
             if (NearPower(position)) return "F    /    Engineering power console";
+            if (InReach(position, Fabricator) && Survey.Pump == Cooling.SealReady)
+                return Survey.Stored ? "L   /   Take seal from locker" : Survey.Carries(viewer)
+                    ? "L   /   Store seal     H   /   Hand off     D04   /   Install"
+                    : $"Seal carried by crew {Survey.Carrier}";
             if (InReach(position, Fabricator) && !Grid.Machinery) return "Fabricator    /    Offline";
             if (InReach(position, Fabricator))
                 return Survey.Pump switch
                 {
                     Cooling.Normal => $"Bank {SurveyState.SealCost} ore at the survey console first",
                     Cooling.Leaking => $"F   /   Fabricate coolant seal   /   Cost {SurveyState.SealCost} {Survey.Result}",
-                    Cooling.SealReady => "Seal ready   /   Install in D04 Engine Room",
                     _ => "Coolant seal installed"
                 };
             if (!InReach(position, CoolantPump)) return null;
             return Survey.Pump switch
             {
                 Cooling.Leaking => "Seal needed   /   D03 Processing",
-                Cooling.SealReady => "F   /   Install coolant seal",
+                Cooling.SealReady => Survey.Carries(viewer) ? "F   /   Install coolant seal" :
+                    Survey.Stored ? "Seal in D03 Processing locker" : $"Seal carried by crew {Survey.Carrier}",
                 _ => "Cutter cooling normal"
             };
         }
@@ -226,7 +230,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
-            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, byte power, float recovery)
+            int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, ulong carrier, byte power, float recovery)
         {
             if (tick <= latest) return;
             SetSeed(seed);
@@ -235,7 +239,7 @@ namespace BeyondTheLastStar.Simulation
             Fault = fault;
             BeaconOnline = online;
             Grid.Restore(power, recovery);
-            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump);
+            Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump, carrier);
             Pilot = pilot;
             Automatic = automatic;
             Ship = new GalacticPose(position, rotation);

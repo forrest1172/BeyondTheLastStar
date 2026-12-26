@@ -56,17 +56,31 @@ namespace BeyondTheLastStar.Core.Survey
             if (Pump == Cooling.Normal && Cargo >= SealCost) Pump = Cooling.Leaking;
         }
 
-        public bool Fabricate()
+        // A single unique part can occupy one crew slot or the Processing locker.
+        public ulong Carrier { get; private set; } = Vacant;
+        public bool Stored => Pump == Cooling.SealReady && Carrier == Vacant;
+        public bool Carries(ulong id) => id != Vacant && Carrier == id;
+
+        public bool Transfer(ulong from, ulong to)
         {
-            if (Pump != Cooling.Leaking || Cargo < SealCost) return false;
+            if (Pump != Cooling.SealReady || Carrier != from || from == to) return false;
+            Carrier = to;
+            return true;
+        }
+
+        public bool Fabricate(ulong caller)
+        {
+            if (caller == Vacant || Pump != Cooling.Leaking || Cargo < SealCost) return false;
+            Carrier = caller;
             Cargo -= SealCost;
             Pump = Cooling.SealReady;
             return true;
         }
 
-        public bool Install()
+        public bool Install(ulong caller)
         {
-            if (Pump != Cooling.SealReady) return false;
+            if (!Carries(caller)) return false;
+            Carrier = Vacant;
             Pump = Cooling.Repaired;
             return true;
         }
@@ -77,7 +91,8 @@ namespace BeyondTheLastStar.Core.Survey
         private float cutTime;
 
         public void Restore(ulong occupant, bool armed, float progress, Ore result,
-            int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false, Cooling pump = Cooling.Normal)
+            int cargo = 0, int buffer = 0, float heat = 0, bool cutting = false, bool tripped = false, Cooling pump = Cooling.Normal,
+            ulong carrier = Vacant)
         {
             Operator = occupant;
             Armed = armed;
@@ -89,6 +104,7 @@ namespace BeyondTheLastStar.Core.Survey
             Cutting = cutting;
             Tripped = tripped;
             Pump = pump;
+            Carrier = pump == Cooling.SealReady ? carrier : Vacant;
             cutTime = 0;
         }
 

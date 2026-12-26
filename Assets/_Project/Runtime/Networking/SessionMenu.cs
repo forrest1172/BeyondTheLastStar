@@ -183,7 +183,7 @@ namespace BeyondTheLastStar.Networking
                     gravityHint.text = crew.Phase != Simulation.EvaPhase.Cabin ? crew.EvaHint :
                         crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
                         ? "F    /    Open survey console" : "Survey console occupied")
-                        : crew.Vessel ? crew.Vessel.ServiceHint(player.transform.position) ?? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
+                        : crew.Vessel ? crew.InventoryHint ?? crew.Vessel.ServiceHint(player.transform.position, crew.OwnerClientId) ?? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
                         : crew.Riding ? "MOVING DECK    /    Space   Jump off with deck velocity"
                         : Simulation.GravityChamber.Contains(player.transform.position)
                         ? $"GRAVITY BAY    /    {crew.ActiveField}       G   Cycle       R   Restore floor"

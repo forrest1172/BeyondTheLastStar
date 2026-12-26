@@ -30,7 +30,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 
 From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
 
-The planned inventory makes a fabricated seal a carried item. Today it is shared ship state. A crew member should be able to collect it in Processing, pass it to a teammate or install it personally. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
+Each crew member has one slot for the coolant seal. The fabricator places it in the crew member's pack. They can pass it directly to a teammate or leave it in the Processing locker. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
 
 ## Power loss aboard the ship
 
@@ -56,4 +56,4 @@ The Operations airlock takes a crewmate to a fixed handhold. Aim away from the s
 
 ## First field repair
 
-Banking the first two units of ore in FourDeckTest reveals a leaking cutter coolant pump. The crew can keep cutting with slower cooldowns or spend two ore of the surveyed type on a replacement seal. Processing fabricates it and Engineering fits it. The part is shared so two players can split the work. The pump fails once per fresh expedition. A host can checkpoint banked mining progress and the current repair stage to resume on the same seed.
+Banking the first two units of ore in FourDeckTest reveals a leaking cutter coolant pump. The crew can keep cutting with slower cooldowns or spend two ore of the surveyed type on a replacement seal. Processing fabricates it and Engineering fits it. Only the carrier can fit the part. The pump fails once per fresh expedition. A host can checkpoint banked mining progress and the current repair stage to resume on the same seed.

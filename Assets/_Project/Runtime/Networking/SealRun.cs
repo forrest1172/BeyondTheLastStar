@@ -16,9 +16,9 @@ namespace BeyondTheLastStar.Networking
         };
 
         private int index, ticks;
-        private bool sawSeal, passed;
+        private bool sawSeal, passed, deposited, recovered;
 
-        public Vector2 Drive(CrewPlayer player, Vector3 position, Vector3 confirmed)
+        public Vector2 Drive(CrewPlayer player, bool solo, Vector3 position, Vector3 confirmed)
         {
             var survey = player.Vessel.Survey;
             ticks++;
@@ -43,7 +43,38 @@ namespace BeyondTheLastStar.Networking
             if (ticks % 400 == 0) Debug.Log($"Seal route {index} at {position} pump={survey.Pump}");
             var delta = Route[index] - new Vector2(position.x, position.z);
             if (delta.magnitude > .15f) return Vector2.ClampMagnitude(delta * 4, 1);
-            if ((index == 10 && survey.Pump == Cooling.Leaking) || index == Route.Length - 1)
+            if (index == 10)
+            {
+                if (Vector3.Distance(position, confirmed) >= .3f || ticks % 10 != 0) return Vector2.zero;
+                if (!solo && player.IsServer)
+                {
+                    if (survey.Carries(player.OwnerClientId)) index++;
+                }
+                else if (survey.Pump == Cooling.Leaking)
+                {
+                    player.ServiceRpc();
+                    player.ServiceRpc();
+                }
+                else if (survey.Stored)
+                {
+                    deposited = true;
+                    player.LockerRpc(true);
+                    player.LockerRpc(true);
+                }
+                else if (survey.Carries(player.OwnerClientId))
+                {
+                    if (!deposited) player.LockerRpc(false);
+                    else if (solo) index++;
+                    else
+                    {
+                        recovered = true;
+                        player.GiveRpc(0);
+                    }
+                }
+                else if (recovered && survey.Carries(0)) { recovered = false; Debug.Log("Seal handed to host"); }
+                return Vector2.zero;
+            }
+            if (index == Route.Length - 1)
             {
                 if (Vector3.Distance(position, confirmed) < .3f && ticks % 15 == 0)
                 {

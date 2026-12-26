@@ -71,24 +71,24 @@ namespace BeyondTheLastStar.Tests
         public void SealUsesBankedOreOnceWithoutRefillingRock()
         {
             var s = Ready();
-            Assert.IsFalse(s.Install());
+            Assert.IsFalse(s.Install(7));
             s.Request(1, StationCommand.Cut, true, false);
             s.Step(Fix(), 2, 42);
             s.CheckPump();
-            Assert.IsFalse(s.Fabricate());
+            Assert.IsFalse(s.Fabricate(7));
             s.Request(1, StationCommand.Bank, true, false);
             s.CheckPump();
             Assert.AreEqual(Cooling.Leaking, s.Pump);
             s.Step(Fix(), 1, 42);
             Assert.AreEqual(39, s.Heat);
-            Assert.IsFalse(s.Install());
-            Assert.IsTrue(s.Fabricate());
-            Assert.IsFalse(s.Fabricate());
+            Assert.IsFalse(s.Install(7));
+            Assert.IsTrue(s.Fabricate(7));
+            Assert.IsFalse(s.Fabricate(7));
             Assert.AreEqual(0, s.Cargo);
             Assert.AreEqual(10, s.Remaining);
             Assert.AreEqual(5, s.CoolingRate);
-            Assert.IsTrue(s.Install());
-            Assert.IsFalse(s.Install());
+            Assert.IsTrue(s.Install(7));
+            Assert.IsFalse(s.Install(7));
             s.Step(Fix(), 1, 42);
             Assert.AreEqual(29, s.Heat);
             s.Request(1, StationCommand.Cut, true, false);
@@ -100,12 +100,33 @@ namespace BeyondTheLastStar.Tests
         }
 
         [Test]
+        public void SingleSlotCannotDuplicateOrStealPart()
+        {
+            var s = new SurveyState();
+            s.Restore(1, false, 1, Ore.Cobalt, 5, pump: Cooling.Leaking);
+            Assert.IsTrue(s.Fabricate(0));
+            Assert.IsFalse(s.Fabricate(0));
+            Assert.IsFalse(s.Transfer(0, 0));
+            Assert.IsFalse(s.Transfer(SurveyState.Vacant, 2));
+            Assert.IsTrue(s.Transfer(0, 2));
+            Assert.IsFalse(s.Install(0));
+            Assert.IsFalse(s.Transfer(0, SurveyState.Vacant));
+            Assert.IsTrue(s.Transfer(2, SurveyState.Vacant));
+            Assert.IsTrue(s.Stored);
+            Assert.IsFalse(s.Install(SurveyState.Vacant));
+            Assert.IsTrue(s.Transfer(SurveyState.Vacant, 0));
+            Assert.IsTrue(s.Install(0));
+            Assert.IsFalse(s.Carries(0));
+            Assert.AreEqual(3, s.Cargo);
+        }
+
+        [Test]
         public void SealSnapshotAndSessionResetPreserveAccounting()
         {
             var s = new SurveyState();
-            s.Restore(1, false, 1, Ore.Cobalt, 3, 1, pump: Cooling.SealReady);
+            s.Restore(1, false, 1, Ore.Cobalt, 3, 1, pump: Cooling.SealReady, carrier: 7);
             Assert.AreEqual(6, s.Remaining);
-            Assert.IsTrue(s.Install());
+            Assert.IsTrue(s.Install(7));
             Assert.AreEqual(6, s.Remaining);
             s.Restore(SurveyState.Vacant, false, 0, Ore.Unknown);
             Assert.AreEqual(Cooling.Normal, s.Pump);

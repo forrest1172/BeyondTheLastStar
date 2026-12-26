@@ -23,7 +23,7 @@ Before expanding content, measure frame time, network traffic and save size on t
 
 ## Current milestone list
 
-The playable prototype runs through 3C. The order and labels for 3D-3F are proposed. The numbered stages above remain the long-term plan.
+The playable prototype runs through 3D. The order and labels for 3E-3F are proposed. The numbered stages above remain the long-term plan.
 
 | Phase | Scope | Exit check |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The playable prototype runs through 3C. The order and labels for 3D-3F are propo
 | 2A-2D - Complete | Survey, extraction, four-deck layout, audio, repair drill, tethered EVA and navigation light | A moving crew can mine, repair and recover an EVA player with a late observer. |
 | 3A-3B - Complete | Coolant seal fabrication and host mining checkpoints | Solo and co-op crews can restore cooling. Reload preserves cargo, depleted ore and seal state. |
 | 3C - Complete | Ship power and Engineering HMI | Solo Play Mode verified lights, audio, gravity and manual recovery. Two Windows players confirmed load shedding, overload and restart. |
-| 3D - Proposed | Personal inventory and shared storage | Fabricate a physical seal, carry it, hand it off and consume it once at the pump. Test full inventory, disconnect, reload and migration of an existing ready seal. |
+| 3D - Complete | Personal inventory and shared storage | Solo and two-player Windows runs verified storage and repair. The remote player handed the seal to the host. Despawn and schema 1 reload return it to Processing. |
 | 3E - Proposed | Expanded seeded system and bridge navigation | Explore the system map, inspect planet and moon data, select a shared destination and see distance, bearing and estimated travel time. |
 | 3F - Proposed | Interplanetary travel | Fly from the starting planet to a second moving planet, brake into a safe approach and return. Both peers and a late joiner agree on destination and location. Crew can walk during transit. |
 
@@ -51,6 +51,10 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 | 2B · Cut and bank | Let the pilot hold the approach while the operator balances extraction and heat. Bank ore in one cargo bin. Use clear visual warnings and matching audio. | Stop safely with partial ore or risk one more cut. Both players agree on remaining ore and cargo. Repeated requests cannot duplicate ore. |
 | 2C · Hear the ship | Extend the sound system to material-based footsteps, machinery and directional alarms. Give one fault a local repair station. | A crewmate can find the fault by sound, and can also find it with audio muted. Remote footsteps play once per step. |
 | 2D · Leave and return | Open the airlock for a tethered inspection. Test the proposed look-directed push-off, inertial handoff and re-entry. | A second player can leave and return while the pilot moves. Late joiners see correct positions. The server rejects unauthorized controls. |
+
+### Phase 3D | Carried coolant seal
+
+Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then hands it to the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. Only one part exists in this prototype. Multiple item types and stacks remain open.
 
 ### Phase 3C | Ship power
 

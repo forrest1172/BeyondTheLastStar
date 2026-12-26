@@ -29,18 +29,19 @@ namespace BeyondTheLastStar.Tests
         public void RoundTrip(Cooling stage, int cargo, int remaining)
         {
             var s = new SurveyState();
-            s.Restore(7, false, 1, SurveyState.Mineral(Seed), cargo, heat: 85, tripped: true, pump: stage);
+            s.Restore(7, false, 1, SurveyState.Mineral(Seed), cargo, heat: 85, tripped: true, pump: stage, carrier: 7);
             for (int i = 0; i < 3; i++)
             {
                 MiningSave.Write(directory, Seed, 1, s);
                 s = MiningSave.Read(directory, Seed, 1);
                 Assert.AreEqual(stage, s.Pump);
+                Assert.AreEqual(stage == Cooling.SealReady, s.Stored);
                 Assert.AreEqual(cargo, s.Cargo);
                 Assert.AreEqual(remaining, s.Remaining);
                 Assert.AreEqual(SurveyState.Vacant, s.Operator);
                 Assert.IsTrue(s.Tripped);
                 Assert.AreEqual(85, s.Heat);
-                if (stage != Cooling.Leaking) Assert.IsFalse(s.Fabricate());
+                if (stage != Cooling.Leaking) Assert.IsFalse(s.Fabricate(7));
             }
         }
 
