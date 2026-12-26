@@ -3,15 +3,16 @@ $ErrorActionPreference = 'Stop'
 $scene = if ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
 $scenario = if ($Vessel) { '-testVessel' } else { '-testMovement' }
-$checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN' } else { 'MOVE','GRAVITY','FRAME' }
+$checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
 $peers = @()
 try {
     foreach ($role in 'Host','Client') {
         $log = Join-Path $env:TEMP "Beyond-$run-$role.log"
+        $seed = if ($role -eq 'Host') { 81421 } else { 17 }
         $process = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -ArgumentList @(
-            "-test$role", $scenario, '-batchmode', '-nographics', "-logFile `"$log`""
+            "-test$role", $scenario, "-systemSeed $seed", '-batchmode', '-nographics', "-logFile `"$log`""
         )
         $peers += [pscustomobject]@{ Process = $process; Log = $log }
         Write-Output "$role log $log"
@@ -37,6 +38,14 @@ try {
             }
         }
         if ($matchesFound.Count -eq 2) {
+            if ($Vessel) {
+                $samples = foreach ($peer in $peers) {
+                    $result = Select-String -LiteralPath $peer.Log -Pattern 'SYSTEM PASS owner=0 seed=81421 moon=(.+)' | Select-Object -First 1
+                    if (!$result) { throw 'Host seed did not replicate' }
+                    $result.Matches[0].Groups[1].Value
+                }
+                if ($samples[0] -ne $samples[1]) { throw 'Moon position mismatch at fixed epoch' }
+            }
             $matchesFound.Line
             foreach ($peer in $peers) { (Select-String -LiteralPath $peer.Log -Pattern 'PASS owner=').Line }
             if ($matchesFound[0].Line -notmatch 'local=0 ' -or $matchesFound[1].Line -notmatch 'local=1 ') {

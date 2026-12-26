@@ -35,7 +35,7 @@ namespace BeyondTheLastStar.Networking
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = (ushort)(aboard ? 3 : 0),
+                ProtocolVersion = (ushort)(aboard ? 4 : 0),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true
@@ -60,13 +60,18 @@ namespace BeyondTheLastStar.Networking
             };
 
             var args = Environment.GetCommandLineArgs();
+            int seedIndex = Array.IndexOf(args, "-systemSeed");
+            if (aboard && seedIndex >= 0 && seedIndex + 1 < args.Length &&
+                int.TryParse(args[seedIndex + 1], out int seed) && seed >= 0)
+                vessel.SetSeed(seed);
             if (!Application.isBatchMode)
             {
                 menu = gameObject.AddComponent<SessionMenu>();
-                menu.Create((host, relay, entry) =>
+                menu.Create(vessel, (host, relay, entry) =>
                 {
                     if (starting || manager.IsListening || manager.ShutdownInProgress) return;
                     code = entry;
+                    if (host && aboard) vessel.SetSeed(menu.Seed);
                     Connect(host, relay);
                 }, () => manager.Shutdown());
             }

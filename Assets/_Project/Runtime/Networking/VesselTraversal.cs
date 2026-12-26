@@ -119,6 +119,9 @@ namespace BeyondTheLastStar.Networking
                     if (range < 80 || !cabinStable || ship.Exterior.Shifts - initialShifts < 3 ||
                         ship.Exterior.MaxShiftError > .001f) return;
                     complete = true;
+                    var system = ship.SystemData;
+                    var sample = system.Position(6, 120.25);
+                    Debug.Log(System.FormattableString.Invariant($"SYSTEM PASS owner={owner} seed={system.Seed} moon={sample.x:F3},{sample.y:F3},{sample.z:F3}"));
                     Debug.Log($"ORIGIN PASS owner={owner} range={range:F3} shifts={ship.Exterior.Shifts} error={ship.Exterior.MaxShiftError:F6}");
                     Debug.Log($"FLIGHT PASS owner={owner} pilot=1 brake=hold");
                 }

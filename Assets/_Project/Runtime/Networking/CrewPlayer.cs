@@ -28,7 +28,7 @@ namespace BeyondTheLastStar.Networking
         public bool HelmInReach => Vessel && VesselFlight.Near(motor.Position)
             && (IsServer || VesselFlight.Near(target));
         private VesselTraversal traversal;
-        private InputAction helm, rise, descend, rollLeft, rollRight, brake;
+        private InputAction helm, rise, descend, rollLeft, rollRight, brake, navigate;
         private Vector2 steering;
         private int controlSequence, lastControl;
         private bool Piloting => Vessel && Vessel.Pilot == OwnerClientId;
@@ -69,6 +69,7 @@ namespace BeyondTheLastStar.Networking
             if (Vessel)
             {
                 helm = controls.AddAction("Helm", binding: "<Keyboard>/f");
+                navigate = controls.AddAction("NextBody", binding: "<Keyboard>/n");
                 rise = controls.AddAction("Ascend", binding: "<Keyboard>/space");
                 descend = controls.AddAction("Descend", binding: "<Keyboard>/leftCtrl");
                 rollLeft = controls.AddAction("BankLeft", binding: "<Keyboard>/q");
@@ -128,6 +129,7 @@ namespace BeyondTheLastStar.Networking
             if (!view) return;
             if (Keyboard.current?.escapeKey.isPressed == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
+            if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
             if (Vessel && (Piloting || HelmInReach) && helm.WasPressedThisFrame())
                 HelmRpc(!Piloting);
             if (Piloting)
@@ -181,10 +183,10 @@ namespace BeyondTheLastStar.Networking
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
-        private void FlightStateRpc(int step, ulong pilot, bool automatic, double x, double y, double z,
+        private void FlightStateRpc(int step, int seed, ulong pilot, bool automatic, double x, double y, double z,
             Quaternion rotation, Vector3 velocity, bool braking)
         {
-            Vessel.Receive(step, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity, braking);
+            Vessel.Receive(step, seed, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity, braking);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -281,7 +283,7 @@ namespace BeyondTheLastStar.Networking
             if (!IsServer) return;
             SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw);
             if (Vessel && !IsOwner)
-                FlightStateRpc(tick, Vessel.Pilot, Vessel.Automatic,
+                FlightStateRpc(tick, Vessel.SystemData.Seed, Vessel.Pilot, Vessel.Automatic,
                     Vessel.Ship.Position.x, Vessel.Ship.Position.y, Vessel.Ship.Position.z, Vessel.Ship.Rotation,
                     Vessel.Velocity, Vessel.Braking);
             traversal?.Observe(OwnerClientId, motor.Position, Vessel);

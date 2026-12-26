@@ -1,0 +1,4 @@
+{
+    "name": "BeyondTheLastStar.Astronomy",
+    "references": ["Unity.Mathematics"]
+}

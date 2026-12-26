@@ -18,6 +18,11 @@ namespace BeyondTheLastStar.Networking
         private GameObject codeBox;
         private Text codeLabel;
         private string code = "";
+        private GameObject seedBox;
+        private Text seedLabel, navigation;
+        private string seedText;
+        private Simulation.VesselFlight vessel;
+        public int Seed => int.TryParse(seedText, out var seed) ? seed : Core.Astronomy.StarSystem.DefaultSeed;
 
         private void OnDisable()
         {
@@ -27,6 +32,11 @@ namespace BeyondTheLastStar.Networking
 
         private void TypeCode(char c)
         {
+            if (seedBox && seedBox.activeInHierarchy && EventSystem.current.currentSelectedGameObject == seedBox)
+            {
+                if (c >= '0' && c <= '9' && seedText.Length < 9) seedText += c;
+                return;
+            }
             if (!codeBox.activeInHierarchy || EventSystem.current.currentSelectedGameObject != codeBox) return;
             c = char.ToUpperInvariant(c);
             if (code.Length < 12 && ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) code += c;
@@ -39,6 +49,17 @@ namespace BeyondTheLastStar.Networking
                 if (keyboard != null) keyboard.onTextInput -= TypeCode;
                 keyboard = Keyboard.current;
                 if (keyboard != null) keyboard.onTextInput += TypeCode;
+            }
+            if (vessel)
+            {
+                navigation.gameObject.SetActive(!panel.gameObject.activeSelf);
+                if (navigation.gameObject.activeSelf && Camera.main)
+                    navigation.text = vessel.Navigation(Camera.main.transform);
+                seedBox.SetActive(connect.activeSelf);
+                bool editing = EventSystem.current.currentSelectedGameObject == seedBox;
+                if (editing && keyboard != null && keyboard.backspaceKey.wasPressedThisFrame && seedText.Length > 0)
+                    seedText = seedText.Substring(0, seedText.Length - 1);
+                seedLabel.text = "Host seed    " + (editing ? seedText + "|" : Seed.ToString());
             }
             if (!codeBox.activeInHierarchy) return;
             bool focused = EventSystem.current.currentSelectedGameObject == codeBox;
@@ -55,7 +76,7 @@ namespace BeyondTheLastStar.Networking
             codeLabel.text = focused ? code + "|" : code.Length == 0 ? "Enter Relay join code" : code;
         }
 
-        public void Create(Action<bool, bool, string> start, Action disconnect)
+        public void Create(Simulation.VesselFlight flight, Action<bool, bool, string> start, Action disconnect)
         {
             CrewPlayer.Capture(false);
             if (!EventSystem.current)
@@ -73,6 +94,18 @@ namespace BeyondTheLastStar.Networking
             gravityHint.rectTransform.sizeDelta = new Vector2(660, 40);
             gravityHint.gameObject.AddComponent<Shadow>();
             panel = Box(canvas.transform, "Session", 0, 372, 394);
+            vessel = flight;
+            if (vessel)
+            {
+                seedText = vessel.SystemData.Seed.ToString();
+                seedBox = Box(panel, "Host seed", -222, 312, 38).gameObject;
+                seedBox.AddComponent<Selectable>().targetGraphic = seedBox.GetComponent<Image>();
+                seedLabel = Label(seedBox.transform, "", 0, 16);
+                navigation = Label(canvas.transform, "", 30, 15);
+                navigation.rectTransform.anchorMin = navigation.rectTransform.anchorMax = new Vector2(.5f, 0);
+                navigation.rectTransform.sizeDelta = new Vector2(740, 40);
+                navigation.gameObject.AddComponent<Shadow>();
+            }
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
             Label(panel, "BEYOND THE LAST STAR", 158, 21);
             status = Label(panel, "Ready", 112, 15);

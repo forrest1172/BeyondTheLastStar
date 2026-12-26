@@ -1,5 +1,6 @@
 using System;
 using BeyondTheLastStar.Core;
+using BeyondTheLastStar.Core.Astronomy;
 using BeyondTheLastStar.Presentation;
 using Unity.Mathematics;
 using Unity.Netcode;
@@ -28,7 +29,38 @@ namespace BeyondTheLastStar.Simulation
         private int latest;
         private bool snapPending;
 
-        private void Awake() => Exterior = new ExteriorOrigin(transform, StartPoint);
+        public StarSystem SystemData { get; private set; }
+        private OrbitalSky sky;
+        private int selected = StarSystem.Home;
+        private double orbitTime;
+
+        private void Awake()
+        {
+            Exterior = new ExteriorOrigin(transform, StartPoint);
+            if (!Application.isBatchMode) sky = new OrbitalSky(transform);
+            SetSeed(StarSystem.DefaultSeed);
+        }
+
+        public void SetSeed(int seed)
+        {
+            if (SystemData?.Seed == seed) return;
+            SystemData = new StarSystem(seed, StartPoint);
+            selected = StarSystem.Home;
+        }
+
+        public void NextTarget() => selected = (selected + 1) % StarSystem.Count;
+
+        public string Navigation(Transform camera)
+        {
+            var vector = SystemData.Position(selected, orbitTime) - displayed.Position;
+            var local = Quaternion.Inverse(camera.rotation) * Quaternion.Inverse(displayed.Rotation)
+                * (Vector3)(float3)math.normalizesafe(vector);
+            float bearing = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+            float elevation = Mathf.Asin(Mathf.Clamp(local.y, -1, 1)) * Mathf.Rad2Deg;
+            string kind = selected == 0 ? "STAR" : selected <= StarSystem.Planets ? "PLANET" : "MOON";
+            return $"[N]   {kind}   {SystemData[selected].Name}     /     {math.length(vector) / 1000:N1} km" +
+                $"     /     AZ {bearing:+0;-0;0}°     EL {elevation:+0;-0;0}°";
+        }
 
         public void ResetFlight()
         {
@@ -104,10 +136,11 @@ namespace BeyondTheLastStar.Simulation
             Ship = Ship.Advance(Velocity, dt, rotation);
         }
 
-        public void Receive(int tick, ulong pilot, bool automatic, double3 position, Quaternion rotation,
+        public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking)
         {
             if (tick <= latest) return;
+            SetSeed(seed);
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
             Pilot = pilot;
@@ -136,6 +169,8 @@ namespace BeyondTheLastStar.Simulation
             float blend = 1 - Mathf.Exp(-22 * Time.deltaTime);
             displayed = displayed.Blend(Ship, blend);
             Exterior.Present(displayed);
+            orbitTime = manager && manager.IsListening ? manager.ServerTime.Time : 0;
+            sky?.Draw(SystemData, orbitTime, displayed.Position);
         }
 
         public string Readout(Vector3 position, bool inReach)

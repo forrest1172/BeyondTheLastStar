@@ -1,0 +1,56 @@
+using BeyondTheLastStar.Core.Astronomy;
+using NUnit.Framework;
+using Unity.Mathematics;
+
+namespace BeyondTheLastStar.Tests
+{
+    public class StarSystemTests
+    {
+        private static readonly double3 Anchor = new(149597870700.125, -83700000000.25, 31000000000.5);
+
+        [TestCase(0)]
+        [TestCase(7307)]
+        [TestCase(999999999)]
+        public void ReverseOrderReproducesAllRecords(int seed)
+        {
+            var forward = new StarSystem(seed, Anchor);
+            for (int i = StarSystem.Count - 1; i >= 0; --i)
+            {
+                StarSystem.Generate(seed + 1, i);
+                Assert.AreEqual(forward[i], StarSystem.Generate(seed, i));
+            }
+        }
+
+        [Test]
+        public void DifferentSeedChangesOrbit()
+        {
+            Assert.AreNotEqual(StarSystem.Generate(1, 2).Orbit, StarSystem.Generate(2, 2).Orbit);
+        }
+
+        [Test]
+        public void OrbitsCloseRelativeToMovingParents()
+        {
+            var system = new StarSystem(7307, Anchor);
+            for (int i = 1; i < StarSystem.Count; i++)
+            {
+                var body = system[i];
+                double3 RelativeAt(double t) => system.Position(i, t) - system.Position(body.Parent, t);
+                Assert.Less(math.distance(RelativeAt(0), RelativeAt(body.Period)), .001);
+                Assert.AreEqual(body.Orbit, math.length(RelativeAt(12345678)), .001);
+                Assert.Less(math.length(RelativeAt(0) + RelativeAt(body.Period / 2)), .001);
+            }
+        }
+
+        [Test]
+        public void RejoiningAtSameEpochReproducesPositions()
+        {
+            var first = new StarSystem(91, Anchor);
+            var second = new StarSystem(91, Anchor);
+            for (int i = 0; i < StarSystem.Count; i++)
+            {
+                first.Position(i, 99);
+                Assert.AreEqual(first.Position(i, 120.25), second.Position(i, 120.25));
+            }
+        }
+    }
+}
