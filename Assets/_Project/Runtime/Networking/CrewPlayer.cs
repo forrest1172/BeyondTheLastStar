@@ -71,14 +71,15 @@ namespace BeyondTheLastStar.Networking
             LineLength < .1f && PushAim.z > .98f ? "SPACE   Push toward NAV" : "SPACE   Push off";
         public string EvaHint => Phase switch
         {
-            EvaPhase.Latched => $"GRIPPED   /   {GripHint}    /    R   To rail    /    F   Inside",
-            EvaPhase.Drift => $"{(LineLength >= EvaMotion.Length - .03f ? "LINE TAUT" : "DRIFT")}   {motor.Velocity.magnitude:F1} m/s   /   {LineLength:F1} of {EvaMotion.Length:F1} m   /   R   To rail   /   F   Inside",
+            EvaPhase.Latched when AtBeacon && !Vessel.BeaconOnline => "GRIPPED   /   E   Reset navigation light    /    R   To rail",
+            EvaPhase.Latched => $"GRIPPED   /   {GripHint}    /    R   To rail    /    E   Inside",
+            EvaPhase.Drift => $"{(LineLength >= EvaMotion.Length - .03f ? "LINE TAUT" : "DRIFT")}   {motor.Velocity.magnitude:F1} m/s   /   {LineLength:F1} of {EvaMotion.Length:F1} m   /   R   To rail   /   E   Inside",
             EvaPhase.Rewind => "EVA    /    Returning to launch rail",
             EvaPhase.Docking => "EVA    /    Grabbing service rail",
             EvaPhase.Reel => "EVA    /    Reeling in",
             _ => "AIRLOCK    /    Cycling"
         };
-        private InputAction helm, rise, descend, rollLeft, rollRight, brake, navigate;
+        private InputAction interact, rise, descend, rollLeft, rollRight, brake, navigate;
         private Vector2 steering;
         private int controlSequence, lastControl;
         private bool Piloting => Vessel && Vessel.Pilot == OwnerClientId;
@@ -88,7 +89,7 @@ namespace BeyondTheLastStar.Networking
         public bool Riding => deck && new MovingDeck.Frame(frameTime).Supports(motor.Position, motor.Velocity);
         private Field mode, active;
         public Field ActiveField => active;
-        private InputAction cycle, restore, inventory, dropItem, pickup;
+        private InputAction cycle, restore, inventory, dropItem;
         private Vector3 spawn, target;
         private Quaternion targetRotation;
         private int sequence, lastReceived, acknowledged, tick, testStep;
@@ -161,13 +162,12 @@ namespace BeyondTheLastStar.Networking
             {
                 inventory = controls.AddAction("Inventory", binding: "<Keyboard>/tab");
                 dropItem = controls.AddAction("DropItem", binding: "<Keyboard>/g");
-                pickup = controls.AddAction("PickUpItem", binding: "<Keyboard>/e");
-                helm = controls.AddAction("Helm", binding: "<Keyboard>/f");
+                interact = controls["Interact"];
                 navigate = controls.AddAction("NextBody", binding: "<Keyboard>/n");
                 rise = controls.AddAction("Ascend", binding: "<Keyboard>/space");
                 descend = controls.AddAction("Descend", binding: "<Keyboard>/leftCtrl");
                 rollLeft = controls.AddAction("BankLeft", binding: "<Keyboard>/q");
-                rollRight = controls.AddAction("BankRight", binding: "<Keyboard>/e");
+                rollRight = controls.AddAction("BankRight", binding: "<Keyboard>/r");
                 brake = controls.AddAction("Brake", binding: "<Keyboard>/x");
             }
             controls.Enable();
@@ -229,14 +229,14 @@ namespace BeyondTheLastStar.Networking
             if (!view) return;
             if (FabricatorOpen)
             {
-                if (!AtPress || helm.WasPressedThisFrame() || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                if (!AtPress || interact.WasPressedThisFrame() || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                     CloseFabricator();
                 return;
             }
             if (PowerOpen)
             {
                 if (!Vessel.NearPower(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
-                    helm.WasPressedThisFrame()) ClosePower();
+                    interact.WasPressedThisFrame()) ClosePower();
                 return;
             }
             if (consoleOpen != Surveying)
@@ -249,48 +249,20 @@ namespace BeyondTheLastStar.Networking
             if (consoleOpen) return;
             if (Keyboard.current?.escapeKey.isPressed == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
-            if (Vessel && Vessel.NearPower(motor.Position) && helm.WasPressedThisFrame())
-            {
-                PowerOpen = true;
-                PowerReply = "";
-                jump = false;
-                Capture(false);
-                return;
-            }
-            if (Vessel && Vessel.FourDeck && (Phase != EvaPhase.Cabin || EvaMotion.Near(motor.Position)))
-            {
-                if (helm.WasPressedThisFrame())
-                    EvaRpc(Phase == EvaPhase.Cabin ? EvaAction.Exit : EvaAction.Return, Vector3.zero);
-                else if (Phase != EvaPhase.Cabin && restore.WasPressedThisFrame())
-                    EvaRpc(EvaAction.Rewind, Vector3.zero);
-                else if (AtBeacon && rollRight.WasPressedThisFrame()) BeaconRpc();
-                else if (Phase == EvaPhase.Latched && leap.WasPressedThisFrame())
-                    EvaRpc(EvaAction.Push, PushAim);
-            }
+            if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
             if (CanHandle)
             {
                 if (inventory.WasPressedThisFrame()) packOpen = !packOpen;
                 if (dropItem.WasPressedThisFrame()) DropRpc();
-                else if (pickup.WasPressedThisFrame() && CanPickup) PickupRpc();
-                if (helm.WasPressedThisFrame())
-                {
-                    if (AtPress)
-                    {
-                        FabricatorOpen = true;
-                        jump = false;
-                        Capture(false);
-                        return;
-                    }
-                    if (VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) ServiceRpc();
-                }
             }
-            if (Vessel && Vessel.Fault && VesselFlight.AtRegulator(motor.Position) && helm.WasPressedThisFrame())
-                RepairRpc();
-            if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
-            if (Vessel && (Piloting || HelmInReach) && helm.WasPressedThisFrame())
-                HelmRpc(!Piloting);
-            else if (SurveyInReach && helm.WasPressedThisFrame())
-                StationRpc(StationCommand.Enter);
+            if (Vessel && interact.WasPressedThisFrame()) Interact();
+            else if (Vessel && Phase != EvaPhase.Cabin)
+            {
+                if (restore.WasPressedThisFrame()) EvaRpc(EvaAction.Rewind, Vector3.zero);
+                else if (Phase == EvaPhase.Latched && leap.WasPressedThisFrame())
+                    EvaRpc(EvaAction.Push, PushAim);
+            }
+            if (PowerOpen || FabricatorOpen) return;
             if (Piloting)
             {
                 steering = Vector2.ClampMagnitude(look.ReadValue<Vector2>() /
@@ -305,6 +277,31 @@ namespace BeyondTheLastStar.Networking
             jump |= Phase == EvaPhase.Cabin && leap.WasPressedThisFrame();
             if (chamber && (cycle.WasPressedThisFrame() || restore.WasPressedThisFrame()))
                 ChangeFieldRpc(restore.WasPressedThisFrame());
+        }
+
+        // Resolve exactly one interaction. A loose item takes priority over the station beside it.
+        private void Interact()
+        {
+            if (Piloting) HelmRpc(false);
+            else if (Phase != EvaPhase.Cabin)
+            {
+                if (AtBeacon && !Vessel.BeaconOnline) BeaconRpc();
+                else EvaRpc(EvaAction.Return, Vector3.zero);
+            }
+            else if (CanPickup) PickupRpc();
+            else if (AtPress || Vessel.NearPower(motor.Position))
+            {
+                FabricatorOpen = AtPress;
+                PowerOpen = !FabricatorOpen;
+                PowerReply = "";
+                jump = false;
+                Capture(false);
+            }
+            else if (CanHandle && EvaMotion.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
+            else if (CanHandle && VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) ServiceRpc();
+            else if (Vessel.Fault && VesselFlight.AtRegulator(motor.Position)) RepairRpc();
+            else if (HelmInReach) HelmRpc(true);
+            else if (SurveyInReach) StationRpc(StationCommand.Enter);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]

@@ -30,7 +30,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 
 From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
 
-Each crew member has one slot for the coolant seal. Use the D03 fabricator menu to craft into the pack or access the locker. Tab toggles the pack readout. G places the seal on deck for anyone nearby to collect with E. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
+E is the primary interaction key. Nearby pickups take priority over stations. At the helm, E returns to the aisle and Q/R control roll. Each crew member has one slot for the coolant seal. Use the D03 fabricator menu to craft into the pack or access the locker. Tab toggles the pack readout. G places the seal on deck for anyone nearby to collect with E. The planned navigation station gives the crew a common destination and lets the pilot approach another planet while the crew continues working aboard.
 
 ## Power loss aboard the ship
 

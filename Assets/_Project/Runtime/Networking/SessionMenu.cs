@@ -43,7 +43,7 @@ namespace BeyondTheLastStar.Networking
             machineStatus = Label(fabricator, "", 0, 15);
             craft = Button(fabricator, "Craft coolant seal", -49, () => operatorPlayer.CraftRpc()).GetComponent<Button>();
             storage = Button(fabricator, "Locker", -102, () => operatorPlayer.LockerRpc(operatorPlayer.Vessel.Survey.Stored)).GetComponent<Button>();
-            Button(fabricator, "Close    /    F", -155, () => operatorPlayer.CloseFabricator());
+            Button(fabricator, "Close    /    E", -155, () => operatorPlayer.CloseFabricator());
             fabricator.gameObject.SetActive(false);
         }
 
@@ -225,14 +225,14 @@ namespace BeyondTheLastStar.Networking
                 faultHint.text = outside ?
                     (vessel.BeaconOnline ? "NAV LIGHT ONLINE" : crew.AtBeacon ? "E    /    Reset navigation light" :
                     $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, Simulation.EvaMotion.Service):F1} m") :
-                    "F    /    Reset gravity regulator";
+                    "E    /    Reset gravity regulator";
             }
             if (survey) survey.Show(crew, playing);
             if (playing && crew)
             {
                     gravityHint.text = crew.Phase != Simulation.EvaPhase.Cabin ? crew.EvaHint :
                         crew.InventoryHint ?? (crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
-                        ? "F    /    Open survey console" : "Survey console occupied")
+                        ? "E    /    Open survey console" : "Survey console occupied")
                         : crew.Vessel ? crew.Vessel.ServiceHint(player.transform.position, crew.OwnerClientId) ?? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
                         : crew.Riding ? "MOVING DECK    /    Space   Jump off with deck velocity"
                         : Simulation.GravityChamber.Contains(player.transform.position)

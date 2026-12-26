@@ -35,7 +35,7 @@ namespace BeyondTheLastStar.Networking
             Control(Switch.Restart, -164, -175).text = "EMERGENCY RESTART";
             var exit = Box(root, "Leave panel", 164, -175, 312, 46, Slate);
             Click(exit, () => crew.ClosePower());
-            Write(exit, "LEAVE    /    F", 0, 0, 300, 16, Color.white);
+            Write(exit, "LEAVE    /    E", 0, 0, 300, 16, Color.white);
             root.gameObject.SetActive(false);
         }
 

@@ -15,16 +15,16 @@ Choose Host locally for a solo walk. Use WASD, mouse, Shift and Space. Escape op
 
 ## Manual flight
 
-Approach the left cockpit chair from the centre aisle. Press F when the helm prompt appears. One pilot can control the ship while the rest of the crew walks freely.
+Approach the left cockpit chair from the centre aisle. Press E when the helm prompt appears. One pilot can control the ship while the rest of the crew walks freely.
 
 | Input | Effect at the helm |
 | --- | --- |
-| F | Take the seat or return to the aisle |
+| E | Take the seat or return to the aisle |
 | W / S | Forward / reverse thrust |
 | A / D | Strafe left / right |
 | Space / Left Ctrl | Rise / descend |
 | Mouse | Pitch and yaw |
-| Q / E | Roll left / right |
+| Q / R | Roll left / right |
 | X | Hold to brake |
 | Escape | Open menu and brake while seated |
 
@@ -34,9 +34,9 @@ For a visual origin check, accelerate to 12 m/s, then coast past 150 m. Watch a 
 
 ## Survey A-01
 
-1. Take the left seat with F to end automatic flight. Steer toward the orange A-01 marker. Use the ship's azimuth and elevation readings to line up on the rock. The N key still cycles celestial navigation targets separately.
-2. Aim for 65 m and brake with X. Keep the target 35–95 m away, within 10° of straight ahead and ship speed at or below 2 m/s. Solo pilots can now press F to leave the helm.
-3. Approach the right chair from the aisle and press F. Click **Scan** or type `scan` and press Enter. You can arm the scanner before the pilot has a lock. Accumulate five seconds of lock to share the ore report.
+1. Take the left seat with E to end automatic flight. Steer toward the orange A-01 marker. Use the ship's azimuth and elevation readings to line up on the rock. The N key still cycles celestial navigation targets separately.
+2. Aim for 65 m and brake with X. Keep the target 35–95 m away, within 10° of straight ahead and ship speed at or below 2 m/s. Solo pilots can now press E to leave the helm.
+3. Approach the right chair from the aisle and press E. Click **Scan** or type `scan` and press Enter. You can arm the scanner before the pilot has a lock. Accumulate five seconds of lock to share the ore report.
 4. In co-op, turn away mid-scan and realign. Check the falling and rising tones, paused progress and automatic recovery. Repeat with sound muted to check the visual cues.
 
 Use `help` for commands, `status` for telemetry and `report` for the result. Both `abort` and leaving the station with `exit` or Escape discard unfinished progress. A completed report lasts until the session ends.
@@ -74,26 +74,26 @@ The main passage now runs 23 m before the aft crossway. Use matching protocol 22
 
 ## Phase 2C repair drill
 
-Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or check the Monitoring console on D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press F. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
+Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or check the Monitoring console on D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press E. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Drill` with a current FourDeckTest build. The host attempts a remote reset and a client walks to the panel. Both must see the fault persist before it clears. This headless test skips playback. In a listening test, walk together on flat metal and stairs, check remote footfalls for duplicates, and compare the vent near medbay with the drive in Engineering.
 
 ## Phase 2D airlock drill
 
-Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press F to transfer to the outside handhold. Wait for GRIPPED. Look outward and tap Space once. DRIFT shows ship-relative speed and line length. LINE TAUT means the tether is at its limit. Space needs a fresh grip. Press R to rewind to the launch rail while staying outside.
+Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press E to transfer to the outside handhold. Wait for GRIPPED. Look outward and tap Space once. DRIFT shows ship-relative speed and line length. LINE TAUT means the tether is at its limit. Space needs a fresh grip. Press R to rewind to the launch rail while staying outside.
 
-For the navigation light, face outward from the airlock and turn left toward the bow along the blue guides. Keep the view level. Tap Space when the HUD says Push toward NAV. The ship can move during the approach. The service rail grabs you automatically within reach. Press E when prompted to restore the light for everyone. Check that the light turns blue. If you miss, press R to retry. Turning your head changes your view while you coast. WASD provides no thrust. Press F to reel back in, including from the handhold without launching.
+For the navigation light, face outward from the airlock and turn left toward the bow along the blue guides. Keep the view level. Tap Space when the HUD says Push toward NAV. The ship can move during the approach. The service rail grabs you automatically within reach. Press E when prompted to restore the light for everyone. Check that the light turns blue. If you miss, press R to retry. Turning your head changes your view while you coast. WASD provides no thrust. At the offline light, press E to repair first. Press E to reel back in, including from the handhold without launching.
 
 Try this with a pilot coasting, then during a slow turn. Have a third player join during drift. Check that the tether stays attached and everyone sees the same return. Run `./Tools/Test-NetworkSpawn.ps1 -Eva` for a Windows loopback check with a moving pilot, an EVA client and a late observer. The test requires a second launch and shared light repair before return.
 
 ## Phase 3A coolant seal
 
 1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
-2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press F at the press to open the fabricator HMI. Confirm no ore was spent. Click **Craft coolant seal** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
-   - Click **Store in locker** and **Take from locker**. Close with F, Escape or the Close button. Tab toggles the pack readout.
+2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press E at the press to open the fabricator HMI. Confirm no ore was spent. Click **Craft coolant seal** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
+   - Click **Store in locker** and **Take from locker**. Close with E, Escape or the Close button. Tab toggles the pack readout.
    - Press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press E to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
    - Try disconnecting the carrier or loading a ready checkpoint. Collect the part at the D03 press.
-3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press F at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
+3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press E at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Seal` and then `./Tools/Test-NetworkSpawn.ps1 -Seal -Solo` with a current FourDeckTest Windows build. Each run expects zero cargo and ten units left after the repair.
 
@@ -107,7 +107,7 @@ For a network readback, run the Windows build with `-batchmode -nographics -test
 
 ## Phase 3C power drill
 
-In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press F. Click controls on the local console. F or Escape closes it.
+In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press E. Click controls on the local console. E or Escape closes it.
 
 1. Switch Machinery off to reduce demand from 90 to 55 kW. Select 60 kW output. The lighting and gravity should stay on. Check that machinery audio stops and the survey station reports isolation.
 2. Switch Machinery on while still at 60 kW. The requested 90 kW trips the breaker. Check the battery display and emergency strips. With a crew, have someone jump just before the trip to check that they keep drifting.

@@ -33,13 +33,13 @@ namespace BeyondTheLastStar.Simulation
         public string ServiceHint(Vector3 position, ulong viewer)
         {
             if (!fourDeck) return null;
-            if (NearPower(position)) return "F    /    Engineering power console";
-            if (InReach(position, Fabricator)) return "F   /   Fabricator and locker";
+            if (NearPower(position)) return "E    /    Engineering power console";
+            if (InReach(position, Fabricator)) return "E   /   Fabricator and locker";
             if (!InReach(position, CoolantPump)) return null;
             return Survey.Pump switch
             {
                 Cooling.Leaking => "Seal needed   /   D03 Processing",
-                Cooling.SealReady => Survey.Carries(viewer) ? "F   /   Install coolant seal" :
+                Cooling.SealReady => Survey.Carries(viewer) ? "E   /   Install coolant seal" :
                     Survey.DropPosition.HasValue ? "Seal on deck   /   Tab to locate" : Survey.Stored ? "Seal in D03 Processing locker" : $"Seal carried by crew {Survey.Carrier}",
                 _ => "Cutter cooling normal"
             };
@@ -274,12 +274,12 @@ namespace BeyondTheLastStar.Simulation
             {
                 string mode = Braking ? "BRAKE" : "MANUAL";
                 double range = math.distance(Ship.Position, StartPoint);
-                return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   F  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/E  Roll";
+                return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   E  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/R  Roll";
             }
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
-            if (inReach) return Pilot == Empty ? "F    /    Take helm" : "Helm occupied    /    " + state;
-            if (position.z > 5) return "COCKPIT    /    F    Left: helm     Right: survey console";
-            if (fourDeck && EvaMotion.Near(position)) return "F    /    Cycle airlock and attach tether";
+            if (inReach) return Pilot == Empty ? "E    /    Take helm" : "Helm occupied    /    " + state;
+            if (position.z > 5) return "COCKPIT    /    E    Left: helm     Right: survey console";
+            if (fourDeck && EvaMotion.Near(position)) return "E    /    Cycle airlock and attach tether";
             if (fourDeck)
             {
                 int deck = Mathf.Clamp(Mathf.RoundToInt((1 - position.y) / 4), 0, 3);
