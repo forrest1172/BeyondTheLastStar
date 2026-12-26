@@ -40,6 +40,14 @@ This test uses a single horizontal support, with membership decided by the capsu
 
 Start with a player host running Netcode for GameObjects through Unity Relay. Relay provides connectivity. The server checks sender identity, permissions, range and resources before applying a command once. Replicate authoritative outcomes. Bootstrap late joiners from a snapshot followed by ordered changes. Keep local controls outside the server loop so a dedicated process can later load the same simulation.
 
+## Phase 1E interior frame
+
+Kestrel 07 uses one ship-local physics scene. All crew positions, motor velocities, view rotations and snapshot corrections are in metres and orientations relative to the hull. VesselTest and NetworkTest use distinct NGO protocol versions to prevent incompatible peers sharing a session. The ship scene excludes the training turntable and gravity bay.
+
+VesselFlight.Sample evaluates a closed trajectory with translation, pitch, yaw and roll from Netcode server time. Applying the inverse pose to the exterior places scenery in the crew frame. This keeps interior colliders stationary, with constant deck gravity, while the windows show the vessel's motion. The player motor never inherits camera motion twice.
+
+This prototype assumes a single enclosed vessel. It has no inertial forces from manoeuvres, external physics or frame transfers across the sealed hatch. Future piloting needs authoritative ship motion and interpolation. Multiple vessels and disembarkation will require explicit per-occupant frame IDs and velocity conversion.
+
 ## Spatial frames
 
 Use double-precision metres in a galactic frame. Track a crew member aboard ship relative to a stable ship ID and its moving frame. Resolve position and velocity through that frame when entering EVA. Select artificial, planetary or free-flight gravity explicitly.

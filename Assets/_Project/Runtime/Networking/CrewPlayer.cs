@@ -24,10 +24,12 @@ namespace BeyondTheLastStar.Networking
         private Quaternion cameraBasis = Quaternion.identity;
         private GravityChamber chamber;
         private MovingDeck deck;
+        public VesselFlight Vessel { get; private set; }
+        private VesselTraversal traversal;
         private double frameTime;
         private float carriedYaw;
         private bool remoteRiding;
-        public bool Riding => new MovingDeck.Frame(frameTime).Supports(motor.Position, motor.Velocity);
+        public bool Riding => deck && new MovingDeck.Frame(frameTime).Supports(motor.Position, motor.Velocity);
         private Field mode, active;
         public Field ActiveField => active;
         private InputAction cycle, restore;
@@ -49,8 +51,11 @@ namespace BeyondTheLastStar.Networking
             targetRotation = transform.rotation;
             chamber = FindAnyObjectByType<GravityChamber>();
             deck = FindAnyObjectByType<MovingDeck>();
+            Vessel = FindAnyObjectByType<VesselFlight>();
             frameTime = Time.fixedTimeAsDouble;
-            testing = Array.IndexOf(Environment.GetCommandLineArgs(), "-testMovement") >= 0;
+            testing = deck && Array.IndexOf(Environment.GetCommandLineArgs(), "-testMovement") >= 0;
+            if (Vessel && Array.IndexOf(Environment.GetCommandLineArgs(), "-testVessel") >= 0)
+                traversal = new VesselTraversal();
             if (!IsOwner || Application.isBatchMode) return;
             controls = InputSystem.actions.FindActionMap("Player", true).Clone();
             cycle = controls.AddAction("CycleGravity", binding: "<Keyboard>/g");
@@ -111,16 +116,19 @@ namespace BeyondTheLastStar.Networking
             yaw = Mathf.Repeat(yaw + delta.x, 360);
             pitch = Mathf.Clamp(pitch - delta.y, -85, 85);
             jump |= leap.WasPressedThisFrame();
-            if (cycle.WasPressedThisFrame() || restore.WasPressedThisFrame())
+            if (chamber && (cycle.WasPressedThisFrame() || restore.WasPressedThisFrame()))
                 ChangeFieldRpc(restore.WasPressedThisFrame());
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void ChangeFieldRpc(bool reset) => chamber.Request(motor.Position, reset);
+        private void ChangeFieldRpc(bool reset)
+        {
+            if (chamber) chamber.Request(motor.Position, reset);
+        }
 
         private void LateUpdate()
         {
-            if (IsSpawned && IsOwner) deck.DisplayTime = frameTime;
+            if (deck && IsSpawned && IsOwner) deck.DisplayTime = frameTime;
             if (!view || !IsSpawned) return;
             cameraBasis = Quaternion.RotateTowards(cameraBasis, basis, 210 * Time.deltaTime);
             // Tuck the view toward the capsule centre while rolling past a wall.
@@ -132,7 +140,12 @@ namespace BeyondTheLastStar.Networking
         private Command ReadCommand()
         {
             var input = new Command { Sequence = ++sequence, Yaw = yaw };
-            if (testing && NetworkManager.SpawnManager.SpawnedObjectsList.Count >= 2)
+            if (traversal != null && NetworkManager.SpawnManager.SpawnedObjectsList.Count >= 2)
+            {
+                input.Move = traversal.Drive(motor.Position, out input.Jump);
+                input.Sprint = true;
+            }
+            else if (testing && NetworkManager.SpawnManager.SpawnedObjectsList.Count >= 2)
             {
                 testStep++;
                 if (testStep <= 60) input.Move = Vector2.up;
@@ -178,6 +191,7 @@ namespace BeyondTheLastStar.Networking
 
             if (!IsServer) return;
             SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw);
+            traversal?.Observe(OwnerClientId, motor.Position, NetworkManager.ServerTime.Time);
             CheckDeck(motor.Position, motor.Velocity);
             CheckMovement(motor.Position);
             CheckGravity(active, motor.Position, motor.Velocity);
@@ -186,6 +200,13 @@ namespace BeyondTheLastStar.Networking
         private void Simulate(Command input)
         {
             if (!IsOwner) yaw = input.Yaw;
+            if (Vessel)
+            {
+                var facing = Quaternion.Euler(0, input.Yaw, 0);
+                motor.Step(input.Move, input.Sprint, input.Jump, facing, Vector3.down * 18, Time.fixedDeltaTime);
+                transform.SetPositionAndRotation(motor.Position, facing);
+                return;
+            }
             if (IsServer) mode = chamber.Mode;
             var next = GravityChamber.Contains(motor.Position) ? mode : Field.Floor;
             if (active != next)
@@ -221,7 +242,8 @@ namespace BeyondTheLastStar.Networking
             tick = step;
             frameTime = simulationTime;
             carriedYaw = deckYaw;
-            remoteRiding = new MovingDeck.Frame(frameTime).Supports(position, velocity);
+            remoteRiding = deck && new MovingDeck.Frame(frameTime).Supports(position, velocity);
+            traversal?.Observe(OwnerClientId, position, NetworkManager.ServerTime.Time);
             CheckDeck(position, velocity);
             mode = shared;
             active = applied;

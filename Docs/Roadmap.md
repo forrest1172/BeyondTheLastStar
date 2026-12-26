@@ -9,7 +9,7 @@ Complete one measurable milestone at a time. Use placeholder geometry and defer 
 | 1B. First-person controller | Two peers walk, sprint, jump and observe server-confirmed motion on the [training deck](NetworkTest.md). |
 | 1C. Gravity transitions | Passed two-player Windows loopback. Both peers observed sideways acceleration, constant zero-gravity drift, ceiling and wall contact, and a return to the floor. |
 | 1D. Moving frames | Passed Windows loopback on a translating, yawing turntable. Both peers confirmed boarding, steady riding, launch velocity, landing and walk-off. |
-| 1E. Walkable ship | Two peers traverse the interior during scripted motion. |
+| 1E. Walkable ship | [Kestrel 07](VesselTest.md) passed two-player Windows loopback. Both observers confirmed both crew traversed the interior during scripted motion. |
 | 1F. Flight | A pilot maneuvers while a second player walks. |
 | 1G. Spatial precision | A PlayMode origin shift preserves relative distances aboard a moving ship. |
 | 1H. Seeded system | EditMode tests reproduce systems in different load orders. |

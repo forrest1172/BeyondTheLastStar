@@ -1,5 +1,9 @@
-param([string]$Player = "$PSScriptRoot/../Builds/NetworkTest/NetworkTest.exe")
+param([string]$Player, [switch]$Vessel)
 $ErrorActionPreference = 'Stop'
+$scene = if ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
+$scenario = if ($Vessel) { '-testVessel' } else { '-testMovement' }
+$checks = if ($Vessel) { 'VESSEL' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
 $run = [guid]::NewGuid().ToString('N')
 $peers = @()
@@ -7,7 +11,7 @@ try {
     foreach ($role in 'Host','Client') {
         $log = Join-Path $env:TEMP "Beyond-$run-$role.log"
         $process = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -ArgumentList @(
-            "-test$role", '-testMovement', '-batchmode', '-nographics', "-logFile `"$log`""
+            "-test$role", $scenario, '-batchmode', '-nographics', "-logFile `"$log`""
         )
         $peers += [pscustomobject]@{ Process = $process; Log = $log }
         Write-Output "$role log $log"
@@ -21,23 +25,27 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
-                if (($lines -match 'MOVE PASS owner=0 ') -and ($lines -match 'MOVE PASS owner=1 ') -and
-                    ($lines -match 'GRAVITY PASS owner=0 ') -and ($lines -match 'GRAVITY PASS owner=1 ') -and
-                    ($lines -match 'FRAME PASS owner=0 ') -and ($lines -match 'FRAME PASS owner=1 ')) {
+                $complete = $true
+                foreach ($check in $checks) {
+                    foreach ($owner in 0,1) {
+                        if (!($lines -match "$check PASS owner=$owner ")) { $complete = $false }
+                    }
+                }
+                if ($complete) {
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern 'SPAWN PASS local=(\d+) owners=(0,1|1,0)' | Select-Object -First 1)
                 }
             }
         }
         if ($matchesFound.Count -eq 2) {
             $matchesFound.Line
-            foreach ($peer in $peers) { (Select-String -LiteralPath $peer.Log -Pattern 'MOVE PASS|GRAVITY PASS|FRAME PASS').Line }
+            foreach ($peer in $peers) { (Select-String -LiteralPath $peer.Log -Pattern 'PASS owner=').Line }
             if ($matchesFound[0].Line -notmatch 'local=0 ' -or $matchesFound[1].Line -notmatch 'local=1 ') {
                 throw 'Unexpected player ownership'
             }
             return
         }
     } while ((Get-Date) -lt $deadline)
-    throw 'Timed out waiting for both peers to confirm spawn, movement, gravity and frame transfer'
+    throw "Timed out waiting for both peers to confirm spawn and $checks"
 }
 finally {
     foreach ($peer in $peers) {

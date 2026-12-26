@@ -22,23 +22,29 @@ namespace BeyondTheLastStar.Networking
         private bool starting;
         private bool reported;
         private SessionMenu menu;
+        private bool aboard;
 
         private void Start()
         {
             Application.runInBackground = true;
-            var chamber = gameObject.AddComponent<Simulation.GravityChamber>();
+            aboard = FindAnyObjectByType<Simulation.VesselFlight>() != null;
             var root = new GameObject("Session");
             transport = root.AddComponent<UnityTransport>();
             manager = root.AddComponent<NetworkManager>();
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
+                ProtocolVersion = (ushort)(aboard ? 1 : 0),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true
             };
             manager.ConnectionApprovalCallback = Approve;
-            manager.OnServerStarted += chamber.ResetField;
+            if (!aboard)
+            {
+                var chamber = gameObject.AddComponent<Simulation.GravityChamber>();
+                manager.OnServerStarted += chamber.ResetField;
+            }
             manager.OnClientConnectedCallback += id => Debug.Log($"Connected {id}");
             manager.OnClientDisconnectCallback += id =>
             {
@@ -75,7 +81,9 @@ namespace BeyondTheLastStar.Networking
             }
 
             slots[request.ClientNetworkId] = slot;
-            response.Position = new Vector3((slot % 4 - 1.5f) * 2, 1.01f, -3 * (slot / 4));
+            response.Position = aboard
+                ? new Vector3(slot % 2 == 0 ? -0.63f : 0.63f, 1.01f, 1.8f - 1.5f * (slot / 2))
+                : new Vector3((slot % 4 - 1.5f) * 2, 1.01f, -3 * (slot / 4));
             response.CreatePlayerObject = true;
             response.Approved = true;
         }
