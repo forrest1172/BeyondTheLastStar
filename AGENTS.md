@@ -1,5 +1,19 @@
 # Beyond the Last Star
 
+Rocky is the lead development engineer.
+
+## Milestone discipline
+- Deliver one measurable milestone at a time. Prototype with placeholder assets and geometry. Defer future gameplay and speculative abstractions.
+- Document significant decisions and open issues. Verify Unity compilation and run relevant tests before advancing. Review changes and create a local Git checkpoint at each completed milestone.
+
+## Approved simulation constraints
+- Generate the universe deterministically from seeds. Keep distant systems and bodies as data. Evaluate analytic orbits from a shared simulation clock. Exclude N-body orbit simulation.
+- Stream detailed terrain and gameplay objects on demand. Start with GameObjects and MonoBehaviours. Require profiling evidence before adopting ECS/DOTS.
+- Use multiplayer-safe origin shifts and spatial interest management. Start with one shared active simulation area and allow later partitioning into multiple areas.
+- Separate gravity from moving frames. Design the motor for arbitrary directions, directional artificial gravity, radial planetary gravity and zero gravity. Preserve momentum across both kinds of transition.
+- Allow future generator power loss, damage, strength and direction changes, magnetic boots, grab handles and EVA thrusters. Defer their implementation until scheduled.
+- Use host/client sessions with server authority, selective client prediction and interpolation. Preserve a migration path to dedicated servers.
+
 Read Docs/GameDesign.md, Docs/Architecture.md and Docs/Roadmap.md before feature work. Keep these aligned when scope, boundaries or milestones change. Implement only the requested slice.
 
 ## Unity workflow

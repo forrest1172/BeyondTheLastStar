@@ -1,12 +1,13 @@
 # Roadmap
 
-These are proposed milestones with exit checks. Only the project setup belongs to the initial checkpoint.
+Complete one measurable milestone at a time. Use placeholder geometry and defer speculative features and abstractions. Record decisions and open issues, verify compilation, run relevant tests and checkpoint each completed milestone locally.
 
 | Stage | Exit check |
 | --- | --- |
 | 0. Project setup | MCP reaches the editor, the sample scene is clean, Unity compiles and a local checkpoint contains project sources and documentation. |
-| 1. Spatial prototype | EditMode tests reproduce seeded systems in different load orders. A PlayMode origin shift preserves relative distances aboard a moving ship. |
-| 2. Cooperative flight | After package approval, connect a host and client through Relay. Walk while another player pilots, transition to EVA and return. Verify late join and rejection of invalid control requests. |
+| 1A. Network foundation | Passed on Windows loopback. Both processes confirmed distinct server-spawned players and ownership. See [NetworkTest](NetworkTest.md) for reproduction and pending Relay verification. |
+| 1B. Spatial prototype | EditMode tests reproduce seeded systems in different load orders. A PlayMode origin shift preserves relative distances aboard a moving ship. |
+| 2. Cooperative flight | Walk while another player pilots, transition to EVA and return. Verify late join and rejection of invalid control requests. |
 | 3. Survival expedition | Mine an asteroid, craft a repair and survive a ship event solo and with a crew. Reload without duplicating cargo or restoring depleted ore. |
 | 4. Planetfall and horror | Land on seeded terrain, transition to planetary gravity, encounter a hostile creature and bring back an Origin Signal clue. |
 | 5. Persistent campaign | Resume individual and crew progress across systems. Exercise disconnects, save migration and eight-player sessions. |

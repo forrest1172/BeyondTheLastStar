@@ -2,13 +2,27 @@
 
 ## Baseline
 
-Unity 6000.4.6f1 with URP quality profiles, Input System and Unity Test Framework. Existing scene, settings and input assets stay in place. The following boundaries are planned. No game assemblies or multiplayer services are configured yet.
+Unity 6000.4.6f1 with URP quality profiles, Input System and Unity Test Framework. Start with GameObjects and MonoBehaviours. Consider ECS/DOTS only when profiling demonstrates a specific performance need. These constraints guide future milestones.
+
+## Simulation scale
+
+Keep distant solar systems and celestial bodies as deterministic records. Evaluate orbital elements analytically at a shared server simulation time so inactive systems need no continuous integration or N-body simulation. Stream detailed terrain and gameplay objects only where needed.
+
+Initially all 1-8 players share one active simulation area. Scope spatial interest to each observer using authoritative positions independent of local origin shifts. Keep area membership separate from session membership so multiple areas can be introduced later. Area boundaries, relevance distances and transfer rules remain open.
+
+## Motion
+
+The motor must work in moving frames with arbitrary gravity directions. A frame supplies motion. An independent field supplies directional artificial acceleration, radial planetary acceleration or zero acceleration. On frame changes preserve inertial momentum by accounting for frame translation and rotation at the point of transfer. A gravity change alone must never reset velocity.
+
+Allow generators to lose power, take damage and change strength or direction later. Magnetic boots and grab handles may constrain motion independently of gravity. EVA thrusters may add acceleration in any frame.
 
 ## Code boundaries
 
 Under Assets/_Project/Runtime, Core owns identifiers, coordinate math and seed derivation. Simulation depends on Core and owns rules and state transitions. Networking and Persistence adapt those contracts to external APIs. Presentation maps input actions to commands and renders snapshots. Keep adapters independent. Introduce assembly definitions as modules acquire code.
 
 ## Session authority
+
+Predict latency-sensitive local actions when needed and reconcile against server state. Interpolate remote snapshots. Static spawn tests need neither technique.
 
 Start with a player host running Netcode for GameObjects through Unity Relay. Relay provides connectivity. The server checks sender identity, permissions, range and resources before applying a command once. Replicate authoritative outcomes. Bootstrap late joiners from a snapshot followed by ordered changes. Keep local controls outside the server loop so a dedicated process can later load the same simulation.
 

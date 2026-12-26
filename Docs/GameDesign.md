@@ -16,4 +16,6 @@ Characters retain individual skills and personal advancement. The crew shares sh
 
 ## Atmosphere
 
+A ship can keep moving while its gravity fails. Future generator damage or power loss can weaken, redirect or disable artificial gravity. Crew retain momentum through transitions. Magnetic boots, grab handles and EVA thrusters are future traversal options.
+
 Build dread through isolation and inconsistencies the crew can investigate. For example, a distress call might repeat the crew's own recent conversation. Give players a chance to recognize danger and retreat. Keep the source of the Signal unresolved during early prototypes.
