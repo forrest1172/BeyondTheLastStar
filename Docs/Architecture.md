@@ -166,7 +166,7 @@ Course subtracts astronomical positions in doubles before projecting a normalize
 
 The pilot submits the expected published target. The server validates seat ownership, route, crew EVA state, airlock, survey vacancy and machinery power. It commits the full trip on launch. PlanetTransfer samples the network clock in doubles. Six-second departure and braking legs bracket an eased crossing below the orbital plane, timed at one second per 20 million km of initial range with an eight-second minimum. This is a prototype FTL timing rule. Approach tracks the planet at 3.6 radii from its centre toward the illuminated hemisphere. After arrival the server adds planetary displacement separately from manual velocity.
 
-Flight snapshots include departure or current planet, destination, arrival time and authoritative pose. The hull stays in its local physics frame. The original survey asteroid remains at its original astronomical coordinates. Returning to planet 2 does not restore access to that mining site. A local rendezvous route remains open work. Sampled clearance tests cover selected seeds and departure times only.
+Flight snapshots include departure or current planet, destination, arrival time and authoritative pose. The hull stays in its local physics frame. Sampled clearance tests cover selected seeds and departure times only.
 
 ### Crew flashlight
 
@@ -192,3 +192,11 @@ Kestrel station interactions share the original console UI and server rules. Eac
 The server admits one transfer at a time and keeps a permanent collision boundary for bystanders. The carriage takes the crew member into the chamber, waits for venting and ascends. On return it lowers the crew member and waits for pressure before opening the inner door. Clients animate the two closures from replicated crew phases. Pressure is a timed sequence. The prototype models the roof as a contact plane and uses a 5.5 m tether. FourDeckTest retains its side-wall contact plane.
 
 Automatic flight advances once per fixed physics step. Repeated network timestamps during catch-up would corrupt the surface velocity used for launch. Analytic planetary orbits continue using shared server time.
+
+### Phase 3G orbital sites
+
+AsteroidField v1 derives the planet 3 site, fragment positions and scales from independent keys in the system seed. The planet catalog and generator version stay unchanged. The field has a clear central lane. Fragments reuse the survey mesh and have no colliders or deposits. Only graphical peers instantiate them while at planet 3.
+
+After transfer, each flight snapshot includes the exact approach sample time. Subtract the matching moving approach point from the ship in doubles, then rotate the difference into the site's fixed epoch-zero axes. This keeps the site stable during network delay and preserves manual thrust. Sky orientation continues to use the astronomical attitude. Returning home places the original A-01 and debris in this local frame with the existing survey inventory intact.
+
+The server records identification within 150 m of the field centre. The session flag travels in flight snapshots, including late joins. No discovery save format yet.

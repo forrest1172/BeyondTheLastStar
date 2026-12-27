@@ -7,6 +7,26 @@ namespace BeyondTheLastStar.Tests
     public class CourseTests
     {
         [Test]
+        public void FieldIsSeededAndLeavesRoomForTheApproach()
+        {
+            foreach (int seed in new[] { 81421, 17, StarSystem.DefaultSeed, int.MinValue })
+            {
+                var site = new AsteroidField(seed);
+                var copy = new AsteroidField(seed);
+                Assert.AreEqual(site.Center, copy.Center);
+                Assert.AreNotEqual(site.Center, new AsteroidField(seed + 1).Center);
+                Assert.Greater(math.length(site.Center), AsteroidField.DiscoveryRange);
+                Assert.Less(math.length(site.Center.xy), AsteroidField.DiscoveryRange);
+                for (int i = 0; i < site.Count; i++)
+                {
+                    Assert.AreEqual(site.Position(i), copy.Position(i));
+                    Assert.Greater(math.distance(site.Position(i).xy, site.Center.xy), 110);
+                    Assert.Greater(site.Position(i).z, 140);
+                }
+            }
+        }
+
+        [Test]
         public void TransferTracksMovingTargetsAndClearsBodies()
         {
             foreach (int seed in new[] { 81421, 17, StarSystem.DefaultSeed })

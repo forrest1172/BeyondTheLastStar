@@ -73,7 +73,15 @@ namespace BeyondTheLastStar.Networking
         protected override string Execute(string key)
         {
             if (key == "exit") { crew.CloseChart(); return ""; }
-            if (key == "help") return "inspect 0-8    next    plot    status    exit     /     0 star, 1-4 planets, 5-8 moons";
+            if (key == "help") return "inspect 0-8    next    plot    scan    status    exit     /     0 star, 1-4 planets, 5-8 moons";
+            if (key == "scan")
+            {
+                var ship = crew.Vessel;
+                if (ship.InTransit) return "Sensors offline in transit.";
+                if (ship.Lift == null) return "Local scan unavailable.";
+                if (ship.AtField) return ship.FieldReading();
+                return "Planet 2 / A-01 mining site. Planet 3 / " + (ship.FieldIdentified ? ship.Field.Name : "unresolved cluster.");
+            }
             if (key == "status") return header.text + "    /    " + destination.text;
             if (key == "plot") return Publish();
             if (key == "next") Select((selected+1)%StarSystem.Count);
@@ -117,6 +125,8 @@ namespace BeyondTheLastStar.Networking
             if (ship.Lift != null)
                 estimate.text = ship.InTransit ? ship.DriveStatus : !PlanetTransfer.Supported(selected) ? "Drive routes 2 and 3 only" :
                     selected == ship.LocalPlanet ? "Local planet" : $"Drive   {PlanetTransfer.Duration(course.Km):F0}s   /   J at helm";
+            if (ship.Lift != null && selected == PlanetTransfer.Outer)
+                orbit.text += ship.FieldIdentified ? $"\n{ship.Field.Name}   /   {ship.Field.Count} fragments" : ship.AtField ? "\nLocal cluster   /   Type scan" : "\nUnresolved asteroid cluster";
             action.text = ship.InTransit ? "COURSE LOCKED" : selected == 0 ? "STAR   /   VIEW ONLY" : selected == shown ? "CREW DESTINATION" : "SET CREW DESTINATION";
         }
     }

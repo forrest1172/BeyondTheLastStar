@@ -34,8 +34,17 @@ namespace BeyondTheLastStar.Networking
             else if (outbound && ship.SystemData.Seed == 81421 &&
                 System.Math.Abs(ship.ReadCourse(ship.LocalPlanet).Km * 1000 / ship.SystemData[ship.LocalPlanet].Radius - 3.6) < .01)
             {
-                if (ship.LocalPlanet == 3) arrived = true;
-                else if (arrived && returning && ship.Destination == 2 && (owner != 1 || walked))
+                if (ship.LocalPlanet == 3)
+                {
+                    if (!arrived && ship.FieldIdentified && ship.FieldCourse.Km < .151 && !ship.Rock.gameObject.activeSelf)
+                    {
+                        arrived = true;
+                        Debug.Log($"FIELD owner={owner} {ship.FieldReading()}");
+                    }
+                    if (!arrived && owner == 1) return Vector2.zero;
+                }
+                else if (arrived && returning && ship.FieldIdentified && ship.Rock.gameObject.activeSelf &&
+                    ship.Fix.Range > 117 && ship.Fix.Range < 121 && ship.Destination == 2 && (owner != 1 || walked))
                 {
                     passed = true;
                     Debug.Log($"TRANSIT PASS owner={owner} seed=81421 trip=2-3-2");

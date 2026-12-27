@@ -194,3 +194,7 @@ In Play Mode check that the alarm and HMI warnings start after 25 seconds, norma
 Build KestrelTest and run `Tools/Test-NetworkSpawn.ps1 -Transit` in PowerShell. The host takes the helm, a remote navigator plots planet 3 and walks away from the console during transit, and a third peer joins en route. All three must see both legs and arrival ranges within 0.01 planet radii of the expected 3.6.
 
 For a manual check, use E at the navigation table, select planet 3 and set the crew destination. Take the left pilot seat with E and press J. Check window motion, countdown, braking and the final view toward the planet. Try leaving the helm during flight. Confirm EVA and course changes are blocked. Repeat with planet 2. Check with a Relay client before wider playtesting.
+
+### Phase 3G field discovery
+
+The same `-Transit` run now flies forward after arrival at planet 3. Check each FIELD log for matching designation and count. All three peers must identify the field before returning and see the original A-01 active about 119 m away after return. For a visual check, fly toward the cluster, brake with X after identification and compare the navigation scan with the pilot reading. Return to planet 2 and check the survey marker. Confirm no duplicate resources after revisiting.

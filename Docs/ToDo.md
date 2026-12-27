@@ -51,3 +51,7 @@ other subsystems of the ship. logins with higher privilege access like the capta
 - ai crew mates that fill empty roles.
 - ship defense system. rapid fire gatling style guns around the ship that shoots missiles and other hazards to the ship
 - plasma shield that can protect certain parts of the ship at once but has to be regened to get back to strength and can be controlled- full frontal or starboard, port, and rear. shield gen room. 
+
+## Kestrel passage review
+
+Mark dead-end openings during a walkthrough. Consider removable vent grilles with matching collision so future maintenance or boarding routes can reuse them. Keep the Blender source, export axes, scale, mesh names and door anchors stable across revisions.

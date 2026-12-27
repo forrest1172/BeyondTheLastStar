@@ -39,7 +39,7 @@ try {
         Write-Output "$role log $log"
         if ($role -eq 'Host') { Start-Sleep -Seconds 4 }
     }
-    $deadline = (Get-Date).AddSeconds(120)
+    $deadline = (Get-Date).AddSeconds($(if ($Transit) { 210 } else { 120 }))
     do {
         Start-Sleep -Milliseconds 500
         $matchesFound = @()

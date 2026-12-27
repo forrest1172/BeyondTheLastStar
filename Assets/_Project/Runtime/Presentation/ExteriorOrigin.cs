@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BeyondTheLastStar.Core;
+using BeyondTheLastStar.Core.Astronomy;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -14,12 +15,45 @@ namespace BeyondTheLastStar.Presentation
         private readonly List<(Transform item, double3 absolute)> anchors = new();
         private readonly Vector3[] before;
         private double3 origin;
+        private readonly double3 start;
+        private Transform field;
+        private bool outer;
+
+        public void SetArea(bool atField, AsteroidField site, Transform rock)
+        {
+            if (outer == atField) return;
+            outer = atField;
+            if (field)
+            {
+                field.gameObject.SetActive(false);
+                Object.Destroy(field.gameObject);
+                field = null;
+            }
+            if (outer && !Application.isBatchMode)
+            {
+                field = new GameObject(site.Name).transform;
+                field.SetParent(root, false);
+                for (int i = 0; i < site.Count; i++)
+                {
+                    var item = Object.Instantiate(rock, field);
+                    item.name = site.Name + " fragment " + i;
+                    item.localPosition = (float3)site.Position(i);
+                    item.localRotation = Quaternion.Euler(i * 39, i * 83, i * 17);
+                    item.localScale = rock.localScale * site.Scale(i);
+                    item.gameObject.SetActive(true);
+                }
+            }
+            PlaceAnchors();
+        }
+
+        public void AlignSky(Quaternion attitude) => sky.rotation = Quaternion.Inverse(attitude);
         public int Shifts { get; private set; }
         public float MaxShiftError { get; private set; }
 
         public ExteriorOrigin(Transform root, double3 start)
         {
             this.root = root;
+            this.start = start;
             sky = root.Find("Sky");
             foreach (Transform child in root)
             {
@@ -41,9 +75,15 @@ namespace BeyondTheLastStar.Presentation
 
         private void PlaceAnchors()
         {
+            if (field)
+            {
+                bool nearby = math.distancesq(start, origin) < Visibility * Visibility;
+                field.gameObject.SetActive(nearby);
+                if (nearby) field.localPosition = GalacticPose.Relative(start, origin);
+            }
             foreach (var (item, absolute) in anchors)
             {
-                bool visible = math.distancesq(absolute, origin) <= Visibility * Visibility;
+                bool visible = !outer && math.distancesq(absolute, origin) <= Visibility * Visibility;
                 item.gameObject.SetActive(visible);
                 if (visible) item.localPosition = GalacticPose.Relative(absolute, origin);
             }

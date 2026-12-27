@@ -36,6 +36,39 @@ namespace BeyondTheLastStar.Simulation
         public bool InTransit => Arrival > 0;
         private GalacticPose departure;
         private double launch, trackedTime;
+        public double FrameTime => trackedTime;
+        public AsteroidField Field { get; private set; }
+        public bool FieldIdentified { get; private set; }
+        public bool AtField => !InTransit && LocalPlanet == PlanetTransfer.Outer;
+        private GalacticPose localView = Initial;
+
+        // Use the same snapshot time for the planet and ship, even on a delayed peer.
+        private GalacticPose SitePose()
+        {
+            if (trackedTime == 0 || InTransit) return Ship;
+            var anchor = PlanetTransfer.Approach(SystemData, LocalPlanet, trackedTime);
+            var forward = SystemData.Position(LocalPlanet, 0) - PlanetTransfer.Approach(SystemData, LocalPlanet, 0);
+            var inverse = Quaternion.Inverse(Quaternion.LookRotation((Vector3)(float3)math.normalize(forward)));
+            var offset = inverse * GalacticPose.Relative(Ship.Position, anchor);
+            return new GalacticPose(StartPoint + new double3(offset.x, offset.y, offset.z), inverse * Ship.Rotation);
+        }
+
+        public Course FieldCourse
+        {
+            get
+            {
+                var pose = SitePose();
+                return new Course(Field.Center - (pose.Position - StartPoint), pose.Rotation);
+            }
+        }
+
+        public string FieldReading()
+        {
+            var course = FieldCourse;
+            double metres = course.Km * 1000;
+            string contact = FieldIdentified ? $"{Field.Name}   /   {Field.Count} fragments" : "Unidentified cluster";
+            return $"{contact}   /   {metres:N0} m   /   AZ {course.Bearing:+0;-0;0}   EL {course.Elevation:+0;-0;0}";
+        }
         public string DriveStatus => InTransit ? $"{(Arrival - orbitTime > 6 ? "TRANSIT" : "BRAKING")}   {Math.Max(0, Arrival - orbitTime):F1}s" :
             !PlanetTransfer.Supported(Destination) || Destination == LocalPlanet ? $"Plot planet {(LocalPlanet == 2 ? 3 : 2)} at NAV" :
             !Grid.Machinery ? "Restore machinery" : Survey.Operator != Empty ? "Release survey seat" :
@@ -137,8 +170,15 @@ namespace BeyondTheLastStar.Simulation
         public SurveyState Survey { get; } = new();
         public Transform Rock { get; private set; }
         private double3 rockPosition;
-        public SurveyFix Fix => new(Quaternion.Inverse(Ship.Rotation) *
-            GalacticPose.Relative(rockPosition, Ship.Position), Velocity.magnitude);
+        public SurveyFix Fix
+        {
+            get
+            {
+                var pose = AtField ? Ship : SitePose();
+                return new SurveyFix(Quaternion.Inverse(pose.Rotation) *
+                    GalacticPose.Relative(rockPosition, pose.Position), Velocity.magnitude);
+            }
+        }
         private KestrelBridge bridge;
         public Vector3 HelmSeat => bridge ? new Vector3(-2.5f, 1.12f, 54.25f) : Chair;
         public Vector3 SurveySeat => bridge ? new Vector3(2.5f, 1.12f, 54.25f) : SurveyChair;
@@ -216,6 +256,7 @@ namespace BeyondTheLastStar.Simulation
         {
             if (SystemData?.Seed == seed) return;
             SystemData = new StarSystem(seed, StartPoint);
+            Field = new AsteroidField(seed);
             Destination = selected = StarSystem.Home;
         }
 
@@ -224,6 +265,7 @@ namespace BeyondTheLastStar.Simulation
         public string Navigation(Transform camera)
         {
             if (InTransit) return $"{SystemData[Destination].Name}   /   {DriveStatus}";
+            if (AtField && selected == LocalPlanet) return FieldReading() + "   /   N Inspect";
             var vector = SystemData.Position(selected, orbitTime) - displayed.Position;
             var local = Quaternion.Inverse(camera.rotation) * Quaternion.Inverse(displayed.Rotation)
                 * (Vector3)(float3)math.normalizesafe(vector);
@@ -243,6 +285,7 @@ namespace BeyondTheLastStar.Simulation
         public void ResetFlight()
         {
             Destination = selected = StarSystem.Home;
+            FieldIdentified = false;
             Arrival = trackedTime = 0;
             LocalPlanet = StarSystem.Home;
             Fault = false;
@@ -253,7 +296,8 @@ namespace BeyondTheLastStar.Simulation
             drillTime = 25;
             Survey.Restore(Empty, false, 0, Ore.Unknown);
             Pilot = Empty;
-            Ship = displayed = Initial;
+            Ship = displayed = localView = Initial;
+            Exterior.SetArea(false, Field, Rock);
             Exterior.Reset(StartPoint);
             automaticTime = 0;
             Automatic = true;
@@ -301,11 +345,12 @@ namespace BeyondTheLastStar.Simulation
             if (snapPending)
             {
                 displayed = Ship;
-                Exterior.Reset(Ship.Position);
-                Exterior.Present(displayed);
+                localView = SitePose();
+                Exterior.Reset(localView.Position);
+                Exterior.Present(localView);
                 snapPending = false;
             }
-            Exterior.Rebase(displayed);
+            Exterior.Rebase(localView);
             if (!manager.IsServer) return;
             Grid.Step(Time.fixedDeltaTime);
             Lift?.Step(manager, Time.fixedDeltaTime, Grid.Machinery);
@@ -323,7 +368,7 @@ namespace BeyondTheLastStar.Simulation
             }
             if (trackedTime > 0)
             {
-                var drift = SystemData.Position(LocalPlanet, now) - SystemData.Position(LocalPlanet, trackedTime);
+                var drift = PlanetTransfer.Approach(SystemData, LocalPlanet, now) - PlanetTransfer.Approach(SystemData, LocalPlanet, trackedTime);
                 Ship = new GalacticPose(Ship.Position + drift, Ship.Rotation);
                 trackedTime = now;
             }
@@ -347,15 +392,19 @@ namespace BeyondTheLastStar.Simulation
             Velocity = Braking ? Vector3.MoveTowards(Velocity, Vector3.zero, 14 * dt)
                 : Vector3.ClampMagnitude(Velocity + rotation * thrust * (8 * dt), 12);
             Ship = Ship.Advance(Velocity, dt, rotation);
+            if (AtField && !FieldIdentified && FieldCourse.Km * 1000 <= AsteroidField.DiscoveryRange)
+                FieldIdentified = true;
         }
 
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
             int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
-            ulong decks, ulong upper, ulong lower, ulong extra, byte destination, byte localPlanet, double arrival)
+            ulong decks, ulong upper, ulong lower, ulong extra, byte destination, byte localPlanet, double arrival, double frameTime, bool identified)
         {
             if (tick <= latest) return;
             SetSeed(seed);
+            FieldIdentified = identified;
+            trackedTime = frameTime;
             LocalPlanet = localPlanet;
             Arrival = arrival;
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
@@ -401,8 +450,12 @@ namespace BeyondTheLastStar.Simulation
             if (snapPending) return;
             float blend = 1 - Mathf.Exp(-22 * Time.deltaTime);
             displayed = displayed.Blend(Ship, blend);
-            Exterior.Rebase(displayed);
-            Exterior.Present(displayed);
+            var site = SitePose();
+            localView = math.distancesq(localView.Position, site.Position) > 256 * 256 ? site : localView.Blend(site, blend);
+            Exterior.SetArea(AtField, Field, Rock);
+            Exterior.Rebase(localView);
+            Exterior.Present(localView);
+            Exterior.AlignSky(displayed.Rotation);
             orbitTime = manager && manager.IsListening ? manager.ServerTime.Time : 0;
             sky?.Draw(SystemData, orbitTime, displayed.Position);
             if (lighting) lighting.AimStar(SystemData.Position(0, orbitTime) - displayed.Position,
