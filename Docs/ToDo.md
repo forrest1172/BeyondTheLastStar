@@ -55,3 +55,64 @@ other subsystems of the ship. logins with higher privilege access like the capta
 ## Kestrel passage review
 
 Mark dead-end openings during a walkthrough. Consider removable vent grilles with matching collision so future maintenance or boarding routes can reuse them. Keep the Blender source, export axes, scale, mesh names and door anchors stable across revisions.
+
+## TODE and GreenText
+
+Backlog proposal for programmable ship HMIs. **TODE** stands for **Totally Original Development Environment**. Open it from the station CLI with `tode`. Write **GreenText** scripts in `.gt` files. Reading a program should feel like reading a story that happens to execute. Choose keywords people would actually type in a greentext post.
+
+### Language rules
+
+- Every source line starts with `>`. TODE can insert it automatically. Indent after the marker.
+- `be` declares a variable. `set` changes its value.
+- `while` repeats a block and `if` runs a block conditionally.
+- `cooked` and `end` both close the innermost block.
+- `say` prints to the station log.
+
+Proposed first script, `bad_vibes.gt`. Start with the deck lights on. Change `pause` to adjust the interval in seconds.
+
+```gt
+>be pause 1
+>be flashes 3
+>while flashes > 0
+>  lights off
+>  wait pause
+>  lights on
+>  wait pause
+>  set flashes flashes - 1
+>cooked
+>say "act normal"
+```
+
+Later example, `night_shift.gt`. The sensor names and machine commands are proposed vocabulary. Each machine action waits for completion or reports why it stopped.
+
+```gt
+>while ore > 0
+>  if storage_full
+>    say "nowhere to put this"
+>    stop
+>  end
+>  process ore
+>  store output
+>cooked
+```
+
+### First playable milestone
+
+- [ ] Open TODE at one deck HMI. Edit, check, run and stop a short script. Keep drafts in memory for the first test. Show line numbers, the current line, errors and a bounded output log.
+- [ ] Support the core grammar, numeric comparisons, subtraction, `wait` and local `lights on/off`. Reject invalid programs before changing ship state.
+- [ ] Run `bad_vibes.gt` once on the server. The author can walk away. A second player can inspect and stop it at the same station. Confirm three cycles on both peers, correct current state for a late joiner and no extra toggles from joining.
+- [ ] Test malformed blocks, an infinite loop without a wait, simultaneous starts, manual override and power loss. Manual control cancels the script and wins. A stopped script must never override a later crew command.
+
+### Implementation notes from the existing project
+
+- `ConsoleLayout.Type` lowercases input, caps it at 40 characters and excludes the source marker. Keep the quick CLI intact. Route keyboard focus through `SessionMenu` to a separate multiline editor that preserves strings and punctuation. Survey has its own parser.
+- Build a small C# line parser and interpreter with no Unity dependencies. Match block boundaries when checking the source. Resume at the next instruction after a wait on the shared simulation clock. Test the grammar and timing with a simulated clock.
+- Validate script submission on the server at the physical HMI. Bind a running job to that station and deck. `CrewPlayer.DeckRpc` and `DeckSystems.Command` currently check the player's position and expected settings. Preserve manual checks. Share the underlying device rules with a narrowly scoped station action that checks permission and power on every write. Read current state before toggling so `lights on` is safe to repeat.
+- Allow only explicit game commands. Bound source size, nesting, variables, instructions per tick, output and device writes. Start with one job per station. Yield on waits and stop runaway scripts with a line error. No arbitrary C#, file access, network calls or direct scene access.
+- Replicate visible device state and job status. Keep execution on the server. Decide later whether saved scripts belong to a station, player or ship and who can edit another crew member's work.
+
+### Follow-up gameplay ideas
+
+- [ ] Crew pranks and sabotage. Trigger a timed room lockdown when someone enters. Show the active job and provide a physical or bridge override. Preserve emergency releases, power-loss rules and airlock interlocks.
+- [ ] Automated ore processing and storage. Check available ore, machinery power and locker capacity. Test interruptions so ore and items cannot duplicate or disappear.
+- [ ] Programmable robot crew assistant. Start with a simple fetch-and-store job using the same language. Give the robot limited permissions, a visible task and a recall command. Handle blocked paths and full lockers.
