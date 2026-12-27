@@ -188,7 +188,7 @@ namespace BeyondTheLastStar.Networking
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);
             bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
-            bool alert = outside || (playing && crew && vessel && vessel.Fault && Simulation.VesselFlight.AtRegulator(player.transform.position));
+            bool alert = outside || (playing && crew && vessel && vessel.Fault && vessel.AtRegulator(player.transform.position));
             faultHint.gameObject.SetActive(alert);
             if (alert)
             {

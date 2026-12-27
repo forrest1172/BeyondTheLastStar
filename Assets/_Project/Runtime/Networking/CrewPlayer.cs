@@ -226,11 +226,11 @@ namespace BeyondTheLastStar.Networking
                 traversal = new VesselTraversal();
             if (Vessel && IsOwner && Application.isBatchMode && Array.IndexOf(Environment.GetCommandLineArgs(), "-testSurvey") >= 0)
                 surveyRun = new SurveyRun(Array.IndexOf(Environment.GetCommandLineArgs(), "-soloSurvey") >= 0);
-            if (surveyRun != null && Vessel.FourDeck && Array.IndexOf(Environment.GetCommandLineArgs(), "-testSeal") >= 0)
+            if (surveyRun != null && Vessel.Decks != null && Array.IndexOf(Environment.GetCommandLineArgs(), "-testSeal") >= 0)
                 sealRun = new SealRun();
-            if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
+            if (IsOwner && Vessel && Vessel.Decks != null && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testDrill") >= 0) repairRun = new RepairRun();
-            if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
+            if (IsOwner && Vessel && Vessel.Decks != null && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testPower") >= 0) repairRun = new RepairRun(true);
             if (IsOwner && Vessel && Vessel.Decks != null && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testEva") >= 0) evaRun = new EvaRun();
@@ -421,7 +421,7 @@ namespace BeyondTheLastStar.Networking
             }
             else if (CanUseDeck && eva.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
             else if (CanUseDeck && Vessel.NearPump(motor.Position)) ServiceRpc();
-            else if (Vessel.Fault && VesselFlight.AtRegulator(motor.Position)) RepairRpc();
+            else if (Vessel.Fault && Vessel.AtRegulator(motor.Position)) RepairRpc();
             else if (CanUseDeck && Vessel.Decks.PanelAt(motor.Position) >= 0)
             {
                 DeckPanel = Vessel.Decks.PanelAt(motor.Position);
@@ -813,7 +813,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void RepairRpc()
         {
-            if (Vessel && !Piloting && !Surveying) Vessel.Repair(motor.Position);
+            if (CanUseDeck) Vessel.Repair(motor.Position);
         }
 
         // Sample only the authoritative simulation, never client prediction or replay.
@@ -862,7 +862,7 @@ namespace BeyondTheLastStar.Networking
             }
 
             if (!IsServer) return;
-            if (Vessel && Vessel.FourDeck) Footfall(previous);
+            if (Vessel && Vessel.Audio) Footfall(previous);
             SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw, Phase,
                 Vessel ? Vessel.Lift?.Height ?? 0 : 0, Vessel ? Vessel.Lift?.Docked ?? 0 : 0,
                 Vessel ? Vessel.Lift?.Target ?? 0 : 0, Vessel ? Vessel.Lift?.Aperture ?? 0 : 0);

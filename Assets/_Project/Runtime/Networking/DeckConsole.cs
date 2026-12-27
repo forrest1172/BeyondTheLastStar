@@ -77,7 +77,9 @@ namespace BeyondTheLastStar.Networking
                 "CALL LIFT    /    " + crew.Vessel.Lift.Status : "LIFT OFFLINE";
             guidance.gameObject.SetActive(!crew.AtLift && count == 1);
             shown = decks.Settings;
-            title.text = $"D0{deck+1}    /    DECK CONTROL";
+            bool fault = decks.Kestrel && crew.Vessel.Fault;
+            title.color = fault ? Amber : Color.white;
+            title.text = fault ? $"D0{deck+1}  /  REG FAULT  D03 > D22" : $"D0{deck+1}    /    DECK CONTROL";
             services.text = "LIGHTS  " + State(decks.Lights(deck), crew.Vessel.Grid.Lights)
                 + "     /     VENT  " + State(decks.Vent(deck), crew.Vessel.Grid.Machinery);
             for (int row = 0; row < 6; row++)

@@ -92,7 +92,7 @@ The view stays aligned to the ship's up axis. The tether is a straight visual li
 
 ## Ship audio and repair drill
 
-FourDeckTest uses protocol 43 and VesselTest uses 44. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
+FourDeckTest uses protocol 43 and VesselTest uses 44. Both flight snapshots carry the regulator state. FourDeckTest and KestrelTest start the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the original regulator. Kestrel uses its own 1.8 m front-side and line-of-sight check. The fault clears once per session. A new session resets the timer.
 
 Only server movement accumulates footstep distance. After 1.55 m of grounded horizontal travel a server RPC tells each client which impact to play at the crew avatar. Prediction and replay do not emit steps. Stair slopes use colliders named Ramp. Keep that name when editing the stairs. Emitters use local ship coordinates and distance attenuation without wall occlusion. Batch mode skips playback.
 
@@ -166,7 +166,7 @@ Course subtracts astronomical positions in doubles before projecting a normalize
 
 The player owner requests a toggle over a reliable RPC. The server stores pitch in degrees (-85 to 85) or -128 for off. Late joiners receive that NetworkVariable. While lit, clients sample pitch at 10 Hz and retry lost changes until echoed. Remote beams use replicated body orientation. The owner follows the camera each frame. Batch servers create no lights. Rebuild all peers together.
 
-### KestrelTest (protocol 42)
+### KestrelTest (protocol 46)
 
 KestrelTest uses the existing network session, player motor, flight authority, exterior sky and survey system. VesselFlight selects seat and exit coordinates for the imported bridge. Both prompts and server validation use the same station ranges. Forward floor and window boxes supplement mesh collision. Rotate the prefab 180 degrees around Y to face the bridge along +Z. Temporary deck boxes smooth floor trim and imported mesh colliders provide walls and equipment. D01 is the roof EVA lock. D32 remains sealed for docking.
 
@@ -179,7 +179,7 @@ The car moves in ship space. Before the motor casts, synchronize the floor colli
 
 Crew07 is a visual child of remote players on graphical peers. Root motion stays disabled. Planar displacement drives idle, walk and run. Pilot, survey and weightlessness select the corresponding clips. EVA phase selects the suit. Local first-person players and headless servers skip the visual child.
 
-Kestrel station interactions share the original console UI and server rules. Each imported station has a panel facing the player along its local positive X axis. The server checks range, side and line of sight from the motor before accepting a command. Inventory, survey pump checks and course publication are available on both ships. The regulator drill still requires FourDeckTest.
+Kestrel station interactions share the original console UI and server rules. Each imported station has a panel facing the player along its local positive X axis. The server checks range, side and line of sight from the motor before accepting a command. Inventory, survey pump checks and course publication are available on both ships. A 25-second regulator drill leaves gravity intact. A local D22 reset clears the alarm and replicated HMI indicators. Each graphical peer plays the existing fan, drive, alarm and footstep clips in the Kestrel layout.
 
 ### D01 roof EVA
 

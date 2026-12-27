@@ -161,7 +161,7 @@ Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming
 
 ### KestrelTest bridge
 
-Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 42.
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 46.
 
 On KestrelTest use E at the panel beside D02 or the bridge-side panel. Set door 1 to soft, press E at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.
 
@@ -178,3 +178,13 @@ Build KestrelTest for Windows and run `Tools/Test-NetworkSpawn.ps1 -Eva -Player 
 ### Kestrel moving lift regression
 
 Run `Tools/Test-NetworkSpawn.ps1 -Lift` after rebuilding KestrelTest. Both peers walk from Command spawn to the port lift. The client requests Flight from inside the car. Expect two LIFT PASS lines after disembarking. In Play Mode call the car back from an empty landing, check that waiting crew cannot enter the shaft, and stand across an open threshold during departure. Check that the doors stay open until clear. Repeat under Relay latency and join mid-trip.
+
+### Kestrel engineering regression
+
+Use a current KestrelTest Windows build. Supply `-Player ./Builds/KestrelTest/KestrelTest.exe` to `Tools/Test-NetworkSpawn.ps1` and run each scenario separately.
+
+- `-Drill` checks that a host staying on Command cannot clear a regulator fault and a client can ride down to D03 and reset it beside D22.
+- `-Power` checks the Systems panel, load shedding, overload and restart. Both peers must see 90 kW restored.
+- `-Seal` starts with flight and survey, banks two ore, takes both players to Ore and exercises printing, locker storage and handoff. The host takes the seal to Systems and installs it. Both peers must see zero cargo and ten ore remaining.
+
+In Play Mode check that the alarm and HMI warnings start after 25 seconds, normal gravity remains on and the D22 reset quiets the alarm. Check the fan at each lift landing with vent off/on. The drive is spatialized by the engine room.

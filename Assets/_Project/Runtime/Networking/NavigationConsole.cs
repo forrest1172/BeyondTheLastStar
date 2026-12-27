@@ -73,7 +73,7 @@ namespace BeyondTheLastStar.Networking
         {
             if (key == "exit") { crew.CloseChart(); return ""; }
             if (key == "help") return "inspect 0-8    next    plot    status    exit     /     0 star, 1-4 planets, 5-8 moons";
-            if (key == "status") return destination.text;
+            if (key == "status") return header.text + "    /    " + destination.text;
             if (key == "plot") return Publish();
             if (key == "next") Select((selected+1)%StarSystem.Count);
             else if (key.StartsWith("inspect ") && int.TryParse(key.Substring(8),out int id) &&
@@ -93,7 +93,9 @@ namespace BeyondTheLastStar.Networking
             var ship = crew.Vessel;
             var system = ship.SystemData;
             shown = ship.Destination;
-            header.text = $"D01   /   NAVIGATION      K-{system.Seed}";
+            bool fault = ship.Fault && ship.Decks.Kestrel;
+            header.color = fault ? new Color(1,.68f,.29f) : Color.white;
+            header.text = fault ? "NAV   /   REGULATOR FAULT   D03 > D22" : $"D01   /   NAVIGATION      K-{system.Seed}";
             destination.text = "CREW TARGET    /    " + system[shown].Name;
             for (int i = 0; i < rows.Length; i++)
             {

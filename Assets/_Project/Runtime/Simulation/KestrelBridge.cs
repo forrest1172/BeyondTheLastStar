@@ -27,6 +27,20 @@ namespace BeyondTheLastStar.Simulation
         public Transform Power { get; private set; }
         public Transform Printer { get; private set; }
         public Transform Pump { get; private set; }
+        public Transform Regulator { get; private set; }
+        private TextMesh regulatorLabel, navigationLabel, powerLabel;
+        private bool? warning;
+
+        public void ShowFault(bool active)
+        {
+            if (warning == active) return;
+            warning = active;
+            var color = active ? new Color(1,.58f,.1f) : new Color(.08f,.88f,.86f);
+            regulatorLabel.color = navigationLabel.color = powerLabel.color = color;
+            regulatorLabel.text = active ? "D22   /   E\nRESET REG" : "D22   /   REG\nONLINE";
+            navigationLabel.text = active ? "NAV   /   E\nD22 FAULT" : "D01   /   E\nNAVIGATION";
+            powerLabel.text = active ? "POWER   /   E\nD22 FAULT" : "D03   /   E\nPOWER";
+        }
 
         private Transform Station(string name, int deck, float x, float z)
         {
@@ -48,6 +62,11 @@ namespace BeyondTheLastStar.Simulation
             Navigation = Station("NAVIGATION", 0, -4.5f, 42.25f);
             Printer = Station("3D PRINTER", 1, -16.55f, 7.18f);
             Power = Station("POWER", 2, -16.55f, 7.18f);
+            Regulator = Station("REGULATOR", 2, 3.7f, -8.8f);
+            regulatorLabel = Regulator.GetComponentInChildren<TextMesh>();
+            navigationLabel = Navigation.GetComponentInChildren<TextMesh>();
+            powerLabel = Power.GetComponentInChildren<TextMesh>();
+            ShowFault(false);
             Pump = Station("COOLANT", 2, -12.28f, 3);
             Pump.rotation = Quaternion.Euler(0,180,0);
             DoorView.Panel(transform, alloy, CorridorPanel, 0, lettering, alloy).rotation = Quaternion.Euler(0,90,0);

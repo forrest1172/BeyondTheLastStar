@@ -53,7 +53,8 @@ namespace BeyondTheLastStar.Networking
             }
             if (ship.Pilot != owner)
             {
-                var goal = operatorRole ? VesselFlight.SurveyAisle : VesselFlight.Aisle;
+                var goal = operatorRole ? ship.SurveyExit : ship.HelmExit;
+                if (ship.Lift != null && position.z < 51.8f) return Vector2.up;
                 if (position.z < 6) goal.x = 0;
                 var offset = new Vector2(goal.x - position.x, goal.z - position.z);
                 if (offset.magnitude > .16f) return offset.normalized;

@@ -5,7 +5,7 @@ namespace BeyondTheLastStar.Networking
     // Standalone -testLift clients board from spawn through the Forum.
     internal sealed class LiftRun
     {
-        private static readonly Vector2[] Route =
+        internal static readonly Vector2[] Route =
         {
             new(-.62f, 4), new(-3.5f,3), new(-4,0), new(-14.91f,0),
             new(-14.91f,6), new(-14.91f,9.44f)

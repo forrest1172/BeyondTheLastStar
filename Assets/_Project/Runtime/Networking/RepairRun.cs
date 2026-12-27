@@ -18,6 +18,39 @@ namespace BeyondTheLastStar.Networking
         private bool sawEconomy, sawTrip;
         public RepairRun(bool power = false) => this.power = power;
 
+        private int approach;
+        private bool called;
+        private static readonly Vector2[] ToGravity = { new(-14.91f,6), new(-13,6), new(-13,-10), new(3.7f,-10) };
+        private static readonly Vector2[] ToPower = { new(-14.91f,6), new(-16.55f,6) };
+
+        private Vector2 WalkSystems(CrewPlayer player, Vector3 point)
+        {
+            var lift = player.Vessel.Lift;
+            var position = new Vector2(point.x, point.z);
+            var path = LiftRun.Route;
+            Vector2 goal;
+            if (approach < path.Length) goal = path[approach];
+            else
+            {
+                if (!called)
+                {
+                    called = true;
+                    player.LiftRpc(2);
+                }
+                if (lift.Docked != 2 || !lift.Open) return Vector2.zero;
+                var stops = power ? ToPower : ToGravity;
+                if (approach - path.Length >= stops.Length)
+                {
+                    index = Route.Length;
+                    return Vector2.zero;
+                }
+                goal = stops[approach - path.Length];
+            }
+            var delta = goal - position;
+            if (delta.magnitude < .13f) approach++;
+            return Vector2.ClampMagnitude(delta * 5, 1);
+        }
+
         private int index, alarmTicks;
         private bool requested, passed;
 
@@ -54,6 +87,7 @@ namespace BeyondTheLastStar.Networking
                     stage++;
                     return Vector2.zero;
                 }
+                if (player.Vessel.Lift != null) return WalkSystems(player, position);
                 var goal = index < Route.Length - 2 ? Route[index] :
                     index == Route.Length - 2 ? new Vector2(0, 1.9f) : new Vector2(-5, 1.65f);
                 var move = goal - new Vector2(position.x, position.z);
@@ -75,6 +109,7 @@ namespace BeyondTheLastStar.Networking
                 Debug.Log($"DRILL PASS owner={player.OwnerClientId} at={position}");
             }
             if (host || index == Route.Length) return Vector2.zero;
+            if (player.Vessel.Lift != null) return WalkSystems(player, position);
             var delta = Route[index] - new Vector2(position.x, position.z);
             if (delta.magnitude < .18f) index++;
             return Vector2.ClampMagnitude(delta * 4, 1);

@@ -63,6 +63,7 @@ namespace BeyondTheLastStar.Networking
                 "Safe to reduce output. Essential load is 10 kW.";
             drill.color = ship.Fault || !string.IsNullOrEmpty(crew.PowerReply) ? Amber : Mint;
             drill.text = !string.IsNullOrEmpty(crew.PowerReply) ? crew.PowerReply :
+                ship.Fault && ship.Decks.Kestrel ? "REGULATOR FAULT    /    D03 Systems, beside D22 Gravity" :
                 ship.Fault ? "REGULATOR FAULT    /    Reset the amber panel in D04 Gravity." :
                 "Regulator healthy    /    Emergency controls available";
         }

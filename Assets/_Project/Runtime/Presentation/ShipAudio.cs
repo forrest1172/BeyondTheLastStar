@@ -32,12 +32,29 @@ namespace BeyondTheLastStar.Presentation
             return source;
         }
 
+        private bool kestrel;
+        private Light indicator;
+
+        public void BindRegulator(Transform panel)
+        {
+            kestrel = true;
+            beacon = panel.Find("Battery").GetComponent<Renderer>();
+            beacon.SetPropertyBlock(null);
+            if (Application.isBatchMode) return;
+            indicator = new GameObject("Regulator indicator").AddComponent<Light>();
+            indicator.transform.SetParent(panel,false);
+            indicator.transform.localPosition = new Vector3(.48f,.22f,0);
+            indicator.range = 1.8f;
+            indicator.color = new Color(1,.35f,.04f);
+            indicator.enabled = false;
+        }
+
         private void Start()
         {
             if (Application.isBatchMode) { enabled = false; return; }
-            motor = Source(transform, new Vector3(7,-10,-14), drive, .22f, 9);
+            motor = Source(transform, kestrel ? new Vector3(10,-8,-20) : new Vector3(7,-10,-14), drive, .22f, 9);
             for (int i = 0; i < fans.Length; i++)
-                fans[i] = Source(transform, new Vector3(-1, 2 - i * 4, -6), vent, .16f, 7);
+                fans[i] = Source(transform, kestrel ? new Vector3(-14, 2 - i * 5, 5) : new Vector3(-1, 2 - i * 4, -6), vent, .16f, 7);
             const int rate = 24000;
             var data = new float[rate * 2];
             for (int i = 0; i < rate; i++)
@@ -82,6 +99,11 @@ namespace BeyondTheLastStar.Presentation
                 }
             }
             bool active = connected && vessel.Fault;
+            if (indicator)
+            {
+                indicator.enabled = active;
+                if (active) indicator.intensity = 1.4f + .5f * Mathf.Sin((float)net.ServerTime.Time * 6.28f);
+            }
             if (active && !alarm.isPlaying) alarm.Play();
             if (!active && alarm.isPlaying) alarm.Stop();
             beacon.sharedMaterial = active ? warning : ready;

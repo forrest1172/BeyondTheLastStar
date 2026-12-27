@@ -21,6 +21,84 @@ namespace BeyondTheLastStar.Networking
         private const int Processing = 13;
         private bool sawSeal, passed, deposited, recovered;
 
+        private int stop;
+        private bool ordered;
+        private static readonly Vector2[] BridgeExit = { new(0,52), new(-.62f,25) };
+
+        private Vector2 Kestrel(CrewPlayer player, bool solo, Vector3 point, Vector3 confirmed)
+        {
+            var survey = player.Vessel.Survey;
+            var lift = player.Vessel.Lift;
+            var p = new Vector2(point.x, point.z);
+            bool printer = solo || !player.IsServer;
+            if (ticks % 400 == 0) Debug.Log($"Kestrel seal {index} stop={stop} at {point} {lift.Status} {survey.Pump}");
+
+            if (stop == 0 && index < BridgeExit.Length + LiftRun.Route.Length)
+            {
+                var goal = index < BridgeExit.Length ? BridgeExit[index] : LiftRun.Route[index-BridgeExit.Length];
+                var move = goal - p;
+                if (move.magnitude < .14f) index++;
+                return Vector2.ClampMagnitude(move * 4, 1);
+            }
+            if (stop == 0 || stop == 2)
+            {
+                int destination = stop == 0 ? 1 : 2;
+                if (!lift.Inside(point)) return Vector2.zero;
+                if (!ordered && (solo || player.IsServer))
+                {
+                    if (!solo && stop == 0)
+                        foreach (var client in player.NetworkManager.ConnectedClientsList)
+                            if (!client.PlayerObject || !lift.Inside(client.PlayerObject.transform.position))
+                                return Vector2.zero;
+                    player.LiftRpc(destination);
+                    ordered = true;
+                }
+                if (!lift.Open || lift.Docked != destination) return Vector2.zero;
+                stop++;
+                ordered = false;
+                index = 0;
+            }
+            if (index == 0)
+            {
+                if (point.z > 6.12f) return Vector2.down;
+                index++;
+            }
+            if (stop == 3)
+            {
+                var delta = new Vector2(-13.4f,3) - p;
+                if (delta.magnitude > .13f) return Vector2.ClampMagnitude(delta * 4,1);
+                if (ticks % 10 == 0) player.ServiceRpc();
+                return Vector2.zero;
+            }
+            if (index == 1)
+            {
+                var delta = new Vector2(-16.48f,6) - p;
+                if (delta.magnitude > .13f) return Vector2.ClampMagnitude(delta * 4,1);
+                if (Vector3.Distance(point,confirmed) > .25f || ticks % 10 != 0) return Vector2.zero;
+                if (survey.Pump == Cooling.Leaking && printer) player.CraftRpc(Design.Seal);
+                else if (survey.Stored && printer)
+                {
+                    deposited = true;
+                    player.LockerRpc(Design.Seal,true);
+                }
+                else if (survey.Seal.Dropped && (solo || !printer))
+                {
+                    recovered = true;
+                    player.PickupRpc(player.PickupIndex());
+                }
+                else if (survey.Carries(player.OwnerClientId))
+                {
+                    if (recovered) index++;
+                    else if (!deposited) player.LockerRpc(Design.Seal,false);
+                    else player.DropRpc();
+                }
+                return Vector2.zero;
+            }
+            var offset = new Vector2(-14.91f,index == 2 ? 6 : 9.44f) - p;
+            if (offset.magnitude < .13f && ++index == 4) stop = 2;
+            return Vector2.ClampMagnitude(offset * 4,1);
+        }
+
         public Vector2 Drive(CrewPlayer player, bool solo, Vector3 position, Vector3 confirmed)
         {
             var survey = player.Vessel.Survey;
@@ -43,6 +121,7 @@ namespace BeyondTheLastStar.Networking
                 if (ticks == 1) player.StationRpc(StationCommand.Exit);
                 return Vector2.zero;
             }
+            if (player.Vessel.Lift != null) return Kestrel(player, solo, position, confirmed);
             if (ticks % 400 == 0) Debug.Log($"Seal route {index} at {position} pump={survey.Pump}");
             // On D03 the remote operator sets soft lock. Both peers wait for the replicated mode.
             if (index == 9 && player.Vessel.Decks.Mode(Processing) != DoorMode.SoftLock)

@@ -84,11 +84,12 @@ namespace BeyondTheLastStar.Simulation
         public static readonly Vector3 Regulator = new(5, -10.5f, -3.5f);
         public bool Fault { get; private set; }
         private float drillTime;
-        public static bool AtRegulator(Vector3 position) => Vector3.Distance(position, Regulator) <= 1.85f;
+        public bool AtRegulator(Vector3 position) => bridge ? KestrelBridge.AtStation(position, bridge.Regulator) :
+            Vector3.Distance(position, Regulator) <= 1.85f;
 
         public bool Repair(Vector3 position)
         {
-            if (!fourDeck || !Fault || !AtRegulator(position)) return false;
+            if (Decks == null || !Fault || !AtRegulator(position)) return false;
             Fault = false;
             return true;
         }
@@ -137,6 +138,8 @@ namespace BeyondTheLastStar.Simulation
             if (bridge)
             {
                 bridge.Initialize();
+                Audio = bridge.GetComponent<ShipAudio>();
+                Audio.BindRegulator(bridge.Regulator);
                 Lift = new KestrelLift(bridge.transform);
                 Airlock = new EvaMotion(true);
                 RoofLock = new KestrelAirlock(Airlock, bridge);
@@ -269,7 +272,7 @@ namespace BeyondTheLastStar.Simulation
             Grid.Step(Time.fixedDeltaTime);
             Lift?.Step(manager, Time.fixedDeltaTime, Grid.Machinery);
             Decks?.Step(manager, Time.fixedDeltaTime, Grid.Tripped);
-            if (fourDeck && drillTime > 0)
+            if (Decks != null && drillTime > 0)
             {
                 drillTime -= Time.fixedDeltaTime;
                 if (drillTime <= 0) Fault = true;
@@ -331,6 +334,7 @@ namespace BeyondTheLastStar.Simulation
 
         private void LateUpdate()
         {
+            if (bridge) bridge.ShowFault(Fault);
             RoofLock?.Present(BeaconOnline);
             if (hatch)
             {
@@ -364,8 +368,13 @@ namespace BeyondTheLastStar.Simulation
             }
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "E    /    Take helm" : "Helm occupied    /    " + state;
-            if (bridge) return position.z < 30 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
-                "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
+            if (bridge)
+            {
+                int level = Mathf.Clamp(Mathf.RoundToInt((1.13f - position.y) / 5), 0, 3);
+                if (level == 0) return position.z < 30 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
+                    "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
+                return $"D0{level+1}    /    {KestrelBridge.Groups[level]}    /    {state}";
+            }
             if (position.z > 5) return "COCKPIT    /    E    Left: helm     Right: survey console";
             if (fourDeck)
             {
