@@ -12,6 +12,8 @@ namespace BeyondTheLastStar.Simulation
         private readonly Transform car;
         private readonly Gate[] landings = new Gate[4];
         private readonly Gate doors;
+        private readonly HydraulicAudio gateAudio;
+        private bool received;
         public float Height { get; private set; }
         public int Docked { get; private set; }
         public float Aperture { get; private set; }
@@ -86,6 +88,8 @@ namespace BeyondTheLastStar.Simulation
             for (int i = 0; i < 4; i++)
                 landings[i] = new Gate($"{KestrelBridge.Groups[i]}_Landing_gate_0{i+1}_1",root,-5*i,7.67f,
                     i == 0 ? .375f : .46f,.85f);
+            // Car and landing gates move together. Use one source for the pair.
+            gateAudio = new HydraulicAudio(car, car.TransformPoint(new Vector3(X,1.65f,7.78f)));
             doors = new Gate("Car_Car_gate_1",car,0,7.88f,.275f,.8f);
             if (!Application.isBatchMode)
             {
@@ -102,7 +106,8 @@ namespace BeyondTheLastStar.Simulation
         public void Reset()
         {
             state.Reset();
-            Apply(0,0,0,1);
+            Apply(0,0,0,1, false);
+            received = false;
         }
 
         public bool Inside(Vector3 p) => Mathf.Abs(p.x-X) < 1.43f && p.z >= 8.36f &&
@@ -140,12 +145,14 @@ namespace BeyondTheLastStar.Simulation
             Apply(state.Height,state.Moving ? -1 : state.Floor,state.Target,state.Aperture);
         }
 
-        public void Apply(float height, int docked, int target, float aperture)
+        public void Apply(float height, int docked, int target, float aperture, bool snapshot = true)
         {
             bool moved = height != Height;
             Height = height;
             Docked = docked;
             Target = target;
+            gateAudio.Travel(Aperture, aperture, received && snapshot);
+            received = true;
             Aperture = aperture;
             car.localPosition = Vector3.up * height;
             // The motor casts during FixedUpdate, before Unity synchronizes moved colliders.

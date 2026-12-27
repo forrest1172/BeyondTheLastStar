@@ -10,6 +10,7 @@ namespace BeyondTheLastStar.Simulation
         private readonly Renderer beacon;
         private int innerUsers, outerUsers, cycling;
         private float inner, lid;
+        private readonly HydraulicAudio innerAudio, outerAudio;
         private bool? lit;
         public bool Busy => cycling > 0;
 
@@ -21,6 +22,9 @@ namespace BeyondTheLastStar.Simulation
             leftClosed = innerLeft.position;
             rightClosed = innerRight.position;
             outerClosed = outer.position;
+            innerAudio = new HydraulicAudio(bridge.transform,
+                (innerLeft.GetComponent<Renderer>().bounds.center + innerRight.GetComponent<Renderer>().bounds.center) * .5f);
+            outerAudio = new HydraulicAudio(bridge.transform, outer.GetComponent<Renderer>().bounds.center);
 
             // The carriage controls passage. Walking crew cannot follow into the shaft.
             var guard = new GameObject("D01 pressure boundary").AddComponent<BoxCollider>();
@@ -67,9 +71,12 @@ namespace BeyondTheLastStar.Simulation
 
         public void Present(bool online)
         {
+            float previousInner = inner, previousLid = lid;
             float step = 2.5f * Time.deltaTime;
             inner = Mathf.MoveTowards(inner, innerUsers > 0 && lid == 0 ? 1 : 0, step);
             lid = Mathf.MoveTowards(lid, outerUsers > 0 && inner == 0 ? 1 : 0, step);
+            innerAudio.Travel(previousInner, inner);
+            outerAudio.Travel(previousLid, lid);
             innerLeft.position = leftClosed - Vector3.right * (inner * 1.32f);
             innerRight.position = rightClosed + Vector3.right * (inner * 1.32f);
             outer.position = outerClosed + Vector3.right * (lid * 2.7f);

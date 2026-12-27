@@ -224,3 +224,5 @@ Check D09 from both directions and D33 into the galley with doors open. Walk int
 ### Crew roster
 
 Host KestrelTest and join with a matching client. Open Esc on both. Check that only the host has Captain and only their rows are clickable. Assign the remote Engineer, then assign the captain Engineer too. Verify both displays, continued helm access and a third late joiner seeing both assignments. Cycle back to Unassigned. Disconnect a crew member, confirm their row disappears and rejoin with a fresh duty. Repeat with eight crew and confirm Resume restores mouse look.
+
+On Kestrel approach a door from both sides, ride the lift and cycle the roof airlock. Listen for one positional hydraulic cue per opening or closing, including the inner door and outer hatch. Verify EVA access as an unassigned crew member.

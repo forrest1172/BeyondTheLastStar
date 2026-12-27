@@ -100,6 +100,6 @@ D03 Systems houses the power console inside D21 Reactor. The printer and locker 
 
 ### Crew assignments
 
-Press Esc aboard ship to see the roster. The host is Captain and can select a crew member repeatedly to cycle Unassigned, Pilot, Engineer, Navigator, Miner, EVA, Medic and Security. Captain authority is separate from duty. Multiple players can share a duty. Duties confer no stat bonuses or station restrictions and reset on a fresh connection.
+Press Esc aboard ship to see the roster. The host is Captain and can select a crew member repeatedly to cycle Unassigned, Pilot, Engineer, Navigator, Miner, Medic and Security. Every crew member can perform EVA regardless of duty. Captain authority is separate from duty. Multiple players can share a duty. Duties confer no stat bonuses or station restrictions and reset on a fresh connection.
 
 Plan one shipboard helper for Phase 3. Give the captain simple Go to station, Hold and Recall orders. Show the crew its current task and any obstruction. Leave scripting and inventory handling for later.

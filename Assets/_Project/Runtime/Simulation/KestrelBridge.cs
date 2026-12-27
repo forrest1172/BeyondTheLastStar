@@ -101,8 +101,6 @@ namespace BeyondTheLastStar.Simulation
                 DoorView.Panel(transform, alloy, LiftPanel(deck), deck, lettering, alloy, true).rotation = Quaternion.Euler(0,90,0);
             }
 
-            var open = Resources.Load<AudioClip>("Hydraulics/Open");
-            var close = Resources.Load<AudioClip>("Hydraulics/Close");
             foreach (var button in Hull.GetComponentsInChildren<Renderer>())
             {
                 int split = button.name.IndexOf("_BUTTON_A_", System.StringComparison.Ordinal);
@@ -111,7 +109,7 @@ namespace BeyondTheLastStar.Simulation
                 int n = int.Parse(prefix.Substring(prefix.Length - 2));
                 if (n == 1 || n == 32) continue; // exterior locks
                 int id = n >= 33 ? n - 21 : n <= 13 ? n - 2 : n + 2;
-                doors[id] = new Door(prefix, button, open, close);
+                doors[id] = new Door(prefix, button, Hull);
             }
         }
 
@@ -144,13 +142,12 @@ namespace BeyondTheLastStar.Simulation
             private readonly Vector3 leftOpen, rightOpen, axis;
             public readonly Vector3 Center;
             public readonly string Name;
-            private readonly AudioSource source;
-            private readonly AudioClip open, close;
+            private readonly HydraulicAudio audio;
             private bool opening;
             private DoorMode mode = (DoorMode)255;
             private float last = -1;
 
-            public Door(string prefix, Renderer button, AudioClip up, AudioClip down)
+            public Door(string prefix, Renderer button, Transform hull)
             {
                 left = GameObject.Find(prefix + "_L").GetComponent<Renderer>();
                 right = GameObject.Find(prefix + "_R").GetComponent<Renderer>();
@@ -161,14 +158,7 @@ namespace BeyondTheLastStar.Simulation
                 rightOpen = right.transform.position;
                 Center = (left.bounds.center + right.bounds.center) * .5f;
                 axis = (right.bounds.center - left.bounds.center).normalized;
-                if (Application.isBatchMode) return;
-                open = up;
-                close = down;
-                source = a.gameObject.AddComponent<AudioSource>();
-                source.spatialBlend = 1;
-                source.dopplerLevel = 0;
-                source.rolloffMode = AudioRolloffMode.Linear;
-                source.maxDistance = 8;
+                audio = new HydraulicAudio(hull, Center);
             }
 
             public bool AtButton(Vector3 p)
@@ -203,13 +193,47 @@ namespace BeyondTheLastStar.Simulation
                     DoorView.Tint(a, color);
                     DoorView.Tint(b, color);
                 }
-                if (play && target != opening && source)
-                {
-                    source.clip = target ? open : close;
-                    source.Play();
-                }
+                if (play && target != opening) audio.Play(target);
                 opening = target;
             }
+        }
+    }
+
+    // Anchor at the actual opening. Imported mesh pivots can be at the hull origin.
+    internal sealed class HydraulicAudio
+    {
+        private readonly AudioSource source;
+        private readonly AudioClip open, close;
+        private int direction;
+
+        public HydraulicAudio(Transform parent, Vector3 center)
+        {
+            if (Application.isBatchMode) return;
+            open = Resources.Load<AudioClip>("Hydraulics/Open");
+            close = Resources.Load<AudioClip>("Hydraulics/Close");
+            source = new GameObject("Hydraulic actuator").AddComponent<AudioSource>();
+            source.transform.SetParent(parent, false);
+            source.transform.position = center;
+            source.playOnAwake = false;
+            source.spatialBlend = 1;
+            source.dopplerLevel = 0;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.maxDistance = 8;
+        }
+
+        public void Play(bool opening)
+        {
+            if (!source) return;
+            source.clip = opening ? open : close;
+            source.Play();
+        }
+
+        public void Travel(float before, float after, bool audible = true)
+        {
+            int next = after > before ? 1 : after < before ? -1 : 0;
+            if (next == 0) return;
+            if (audible && next != direction) Play(next > 0);
+            direction = next;
         }
     }
 }

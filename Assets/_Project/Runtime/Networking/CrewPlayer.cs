@@ -12,7 +12,7 @@ namespace BeyondTheLastStar.Networking
 {
     public sealed class CrewPlayer : NetworkBehaviour
     {
-        public enum Duty : byte { Unassigned, Pilot, Engineer, Navigator, Miner, EVA, Medic, Security }
+        public enum Duty : byte { Unassigned, Pilot, Engineer, Navigator, Miner, Medic, Security }
 
         private readonly NetworkVariable<Duty> assignment = new();
         public Duty Assignment => assignment.Value;
