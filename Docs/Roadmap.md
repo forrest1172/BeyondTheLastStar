@@ -39,6 +39,10 @@ The playable prototype runs through 3J. Kestrel completed the planet 2 to 3 roun
 | 3I - Complete | Variable systems | Browse a seed-specific catalog, inspect star classes and multiple moons, and see rare ion veils and supernova remnants. |
 | 3J - Complete | Planetary and lunar transfers | Plot and visit any planet or moon, brake automatically, and return to the home mining site. |
 
+### Phase 3 crew operations
+
+The host is Captain. The Esc roster supports session duties. Local host cycling and reset passed. Verify replication and read-only behavior with a second player and a late joiner.
+
 ### Proposed next work before Phase 4 | Ship survival
 
 Defer planetfall while we deepen onboard operations. These are proposed drills, not implemented features. Keep station placement independent of the upcoming hull revision.
@@ -49,6 +53,7 @@ Defer planetfall while we deepen onboard operations. These are proposed drills, 
 | 3L | **Generator repair.** A damaged oxygen generator stays offline after a restart. Print a replacement part, carry it to the generator and install it with E. Check solo recovery with the printer offline and prevent duplicate repairs. |
 | 3M | **Suit survival.** Switch to finite personal air during EVA or cabin depletion. Refill aboard from available ship supply. Verify warnings, crew rescue and solo recovery before enabling lethal consequences. |
 | 3N | **EVA thrusters.** Use short aimed burns, coast and counterthrust with limited propellant. Keep the tether and winch usable when empty. Verify remote motion and recovery on a moving ship. |
+| 3O | **One crew robot.** The captain orders a placeholder robot to a station, holds it and recalls it. Verify one deck under way, a blocked route, a non-captain request and a late joiner. No GreenText dependency. |
 
 Start 3K with one server-owned reserve measured in crew-minutes. Only crew breathing cabin air consume it. A working generator supports eight and replenishes the reserve. Report production, demand and time to depletion during a deficit. Keep station faults on HMIs with visible warnings and a distinct alarm. Test one and eight occupants, empty and full limits, power cycling and late join. Tune capacity against the time a solo player needs to reach Engineering during a blackout.
 

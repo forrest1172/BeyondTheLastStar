@@ -220,3 +220,7 @@ Use seed 7307. Plot catalog ID 21 (moon 6c), take the helm and press J. Verify t
 Leave D02 lit. Turn off D01 lights and look down each stairwell from Command. Verify the landing stays lit while descending. Reverse the breakers and confirm the upper landing remains visible from below. Check the engine bay from D23 to the aft end and listen for the drive along both sides. Turn machinery off and confirm the motor stops.
 
 Check D09 from both directions and D33 into the galley with doors open. Walk into Security through D03 and turn left toward the open rack. Verify the front is clear of the desks and the bridge HUD is absent.
+
+### Crew roster
+
+Host KestrelTest and join with a matching client. Open Esc on both. Check that only the host has Captain and only their rows are clickable. Assign the remote Engineer, then assign the captain Engineer too. Verify both displays, continued helm access and a third late joiner seeing both assignments. Cycle back to Unassigned. Disconnect a crew member, confirm their row disappears and rejoin with a fresh duty. Repeat with eight crew and confirm Resume restores mouse look.

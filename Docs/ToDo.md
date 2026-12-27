@@ -115,4 +115,5 @@ Later example, `night_shift.gt`. The sensor names and machine commands are propo
 
 - [ ] Crew pranks and sabotage. Trigger a timed room lockdown when someone enters. Show the active job and provide a physical or bridge override. Preserve emergency releases, power-loss rules and airlock interlocks.
 - [ ] Automated ore processing and storage. Check available ore, machinery power and locker capacity. Test interruptions so ore and items cannot duplicate or disappear.
-- [ ] Programmable robot crew assistant. Start with a simple fetch-and-store job using the same language. Give the robot limited permissions, a visible task and a recall command. Handle blocked paths and full lockers.
+- [ ] Phase 3O robot. Accept captain orders and demonstrate ship-local pathfinding before scripting.
+- [ ] Later programmable robot crew assistant. Start with a simple fetch-and-store job using the same language. Give the robot limited permissions, a visible task and a recall command. Handle blocked paths and full lockers.

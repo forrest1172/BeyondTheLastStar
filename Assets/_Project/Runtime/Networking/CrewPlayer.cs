@@ -12,6 +12,24 @@ namespace BeyondTheLastStar.Networking
 {
     public sealed class CrewPlayer : NetworkBehaviour
     {
+        public enum Duty : byte { Unassigned, Pilot, Engineer, Navigator, Miner, EVA, Medic, Security }
+
+        private readonly NetworkVariable<Duty> assignment = new();
+        public Duty Assignment => assignment.Value;
+        public bool Captain => IsSpawned && OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId;
+
+        // Only the local host has this command path. No client-writable state or assignment RPC.
+        public bool AssignDuty(CrewPlayer target, Duty duty)
+        {
+            if (!IsHost || !IsOwner || !Captain || !target || !target.IsSpawned ||
+                (byte)duty > (byte)Duty.Security ||
+                !NetworkManager.ConnectedClients.TryGetValue(target.OwnerClientId, out var member) ||
+                member.PlayerObject != target.NetworkObject) return false;
+
+            target.assignment.Value = duty;
+            return true;
+        }
+
         private struct Command
         {
             public int Sequence;

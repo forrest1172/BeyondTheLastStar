@@ -236,3 +236,9 @@ KestrelFurniture temporarily adjusts merged furniture at FBX import. The source 
 BusLighting centres emissive strips under measured ceiling panels and mounts the associated spotlights 0.19 m below the ceiling. Their range includes the floor between fixtures. They use the existing deck circuits and distance fade. See [Blender handoff](BlenderHandoff.md) before replacing authored positions or merging new fixtures into the hull.
 
 Kestrel room downlights reach across the 7 by 6 m grid. Low landing lights retain a shorter range. Local point lights approximate reflected light around the Forum entrances, stairs and outer passages on the Command circuit. Check these positions against the revised Blender hull and profile the additional lights on target hardware.
+
+### Crew authority and robot navigation
+
+CrewPlayer exposes a server-written duty NetworkVariable per spawned player. Only the owning host can assign to a connected player object. There is no remote assignment RPC. Captain authority follows the host player independently of duty. Dedicated servers will need an explicit authority policy. All scenes using CrewPlayer require matching updated builds.
+
+For Phase 3O, test a small waypoint graph in vessel-local coordinates with nodes at stations, turns and door thresholds on one deck. Use the revised hull to place nodes and check robot clearance. The server validates captain orders and chooses a reachable route. Respect door interlocks, stop before obstructions and replan or report blocked. Keep the airlock, lift and stairs outside the first route. Replicate local pose and current order to observers including late joiners. Use an NPC separate from the eight player slots.

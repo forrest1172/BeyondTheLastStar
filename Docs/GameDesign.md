@@ -97,3 +97,9 @@ The first four planets comprise one rocky world, one global ocean, one mixed lan
 ### Kestrel cabin controls
 
 D03 Systems houses the power console inside D21 Reactor. The printer and locker are inside D17 Workshop on D02 Ore. Press E in front of either screen. During gravity loss use nearby surfaces to pull with WASD, push in the direction of view with Space or grip with X. Release to drift. The suit tether controls remain specific to EVA.
+
+### Crew assignments
+
+Press Esc aboard ship to see the roster. The host is Captain and can select a crew member repeatedly to cycle Unassigned, Pilot, Engineer, Navigator, Miner, EVA, Medic and Security. Captain authority is separate from duty. Multiple players can share a duty. Duties confer no stat bonuses or station restrictions and reset on a fresh connection.
+
+Plan one shipboard helper for Phase 3. Give the captain simple Go to station, Hold and Recall orders. Show the crew its current task and any obstruction. Leave scripting and inventory handling for later.

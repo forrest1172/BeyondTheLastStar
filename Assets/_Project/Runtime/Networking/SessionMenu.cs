@@ -9,7 +9,64 @@ namespace BeyondTheLastStar.Networking
 {
     public sealed class SessionMenu : MonoBehaviour
     {
-        private RectTransform panel;
+        private RectTransform panel, roster;
+        private Text rosterHint;
+        private readonly Text[] dutyLabels = new Text[8];
+        private readonly System.Collections.Generic.List<CrewPlayer> members = new(8);
+        private CrewPlayer localCrew;
+
+        private void BuildRoster()
+        {
+            roster = Box(panel, "Crew roster", 0, 320, 394);
+            roster.anchoredPosition = new Vector2(354, 0);
+            roster.GetComponent<Image>().color = panel.GetComponent<Image>().color;
+            Label(roster, "CREW   /   DUTIES", 169, 19);
+            rosterHint = Label(roster, "", 138, 14);
+            for (int i = 0; i < dutyLabels.Length; i++)
+            {
+                int row = i;
+                var button = Button(roster, "Duty " + i, 102 - 39 * i, () => CycleDuty(row));
+                ((RectTransform)button.transform).sizeDelta = new Vector2(294, 34);
+                dutyLabels[i] = button.GetComponentInChildren<Text>();
+                dutyLabels[i].fontSize = 15;
+            }
+        }
+
+        private void CycleDuty(int row)
+        {
+            if (!localCrew || row >= members.Count || !members[row]) return;
+            var member = members[row];
+            var next = member.Assignment == CrewPlayer.Duty.Security
+                ? CrewPlayer.Duty.Unassigned : member.Assignment + 1;
+            localCrew.AssignDuty(member, next);
+        }
+
+        private void ShowRoster(CrewPlayer crew)
+        {
+            localCrew = crew;
+            roster.gameObject.SetActive(crew != null);
+            panel.anchoredPosition = crew ? new Vector2(-168, 0) : Vector2.zero;
+            if (!crew || !panel.gameObject.activeSelf) return;
+
+            members.Clear();
+            foreach (var obj in crew.NetworkManager.SpawnManager.SpawnedObjectsList)
+                if (obj.IsPlayerObject && obj.TryGetComponent<CrewPlayer>(out var member))
+                    members.Add(member);
+            members.Sort((a,b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
+            rosterHint.text = crew.Captain ? "Select a crew member to cycle duty" : "Captain assigns duties";
+            for (int i = 0; i < dutyLabels.Length; i++)
+            {
+                var label = dutyLabels[i];
+                var button = label.transform.parent.GetComponent<Button>();
+                button.gameObject.SetActive(i < members.Count);
+                if (i >= members.Count) continue;
+                var member = members[i];
+                button.interactable = crew.Captain;
+                string title = member.Captain ? "Captain" : $"Crew {member.OwnerClientId}";
+                label.text = $"{title}{(member == crew ? " (you)" : "")}    /    {member.Assignment}";
+            }
+        }
+
         private Text status;
         private Text gravityHint, faultHint;
         private GameObject connect, resume, stop, saveButton;
@@ -135,6 +192,7 @@ namespace BeyondTheLastStar.Networking
                 }
             }
             panel.GetComponent<Image>().color = new Color(0.025f, 0.06f, 0.12f, 0.96f);
+            if (vessel) BuildRoster();
             Label(panel, "BEYOND THE LAST STAR", 158, 21);
             status = Label(panel, "Ready", 112, 15);
             connect = Box(panel, "Connect", -44, 320, 254).gameObject;
@@ -187,6 +245,7 @@ namespace BeyondTheLastStar.Networking
             surveyOpen = crew && (crew.LiftOpen || crew.ChartOpen || crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
             if (!wasOpen && surveyOpen && vessel && vessel.Audio) vessel.Audio.PanelOpened();
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
+            if (roster) ShowRoster(crew);
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);
             bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
