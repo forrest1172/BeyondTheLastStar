@@ -550,6 +550,9 @@ MonoBehaviour:
   stairStep: {fileID: 8300000, guid: 7432447d22a292a4698cd9a388e8bf61, type: 3}
   drive: {fileID: 8300000, guid: 2cae53cf9b4b143409dd301b8c5b7210, type: 3}
   vent: {fileID: 8300000, guid: 985c4a2fabf8f14468a4719e4cfdc8e5, type: 3}
+  cabinTone: {fileID: 8300000, guid: a5fde12e27b1441468fbf3e084cbe453, type: 3}
+  hullTone: {fileID: 8300000, guid: 587bd1599bbc37b4dae0a04826439ab5, type: 3}
+  panelClick: {fileID: 8300000, guid: 30177c6f1304c394f96ac567399bbd66, type: 3}
   beacon: {fileID: 0}
   warning: {fileID: 2100000, guid: 7d31b2ed572c3ff479b8d45d02ea36a1, type: 2}
   ready: {fileID: 2100000, guid: 3d3206196fc127642875892c4cadf241, type: 2}

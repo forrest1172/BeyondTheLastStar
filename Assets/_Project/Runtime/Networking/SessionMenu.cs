@@ -183,7 +183,9 @@ namespace BeyondTheLastStar.Networking
             lift?.Show(crew);
             printer?.Show(crew);
             chart?.Show(crew);
+            bool wasOpen = surveyOpen;
             surveyOpen = crew && (crew.LiftOpen || crew.ChartOpen || crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
+            if (!wasOpen && surveyOpen && vessel && vessel.Audio) vessel.Audio.PanelOpened();
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);

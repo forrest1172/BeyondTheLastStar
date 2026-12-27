@@ -10,7 +10,8 @@ namespace BeyondTheLastStar.Presentation
         [SerializeField] private Renderer beacon;
         [SerializeField] private Material warning, ready;
         [SerializeField] private Simulation.VesselFlight vessel;
-        private AudioSource motor, alarm;
+        [SerializeField] private AudioClip cabinTone, hullTone, panelClick;
+        private AudioSource motor, alarm, cabin, hull, panel;
         private readonly AudioSource[] fans = new AudioSource[4];
         private AudioClip pulse;
         private bool running;
@@ -56,6 +57,14 @@ namespace BeyondTheLastStar.Presentation
             motor = Source(transform, kestrel ? new Vector3(10,-8,-20) : new Vector3(7,-10,-14), drive, .22f, 9);
             for (int i = 0; i < fans.Length; i++)
                 fans[i] = Source(transform, kestrel ? new Vector3(-14, 2 - i * 5, 5) : new Vector3(-1, 2 - i * 4, -6), vent, .16f, 7);
+            if (kestrel)
+            {
+                cabin = Source(transform, transform.position, cabinTone, 0, 1);
+                hull = Source(transform, transform.position, hullTone, 0, 1);
+                panel = Source(transform, transform.position, panelClick, .16f, 1);
+                cabin.spatialBlend = hull.spatialBlend = panel.spatialBlend = 0;
+                panel.loop = false;
+            }
             const int rate = 24000;
             var data = new float[rate * 2];
             for (int i = 0; i < rate; i++)
@@ -80,11 +89,37 @@ namespace BeyondTheLastStar.Presentation
             source.PlayOneShot(stairs ? stairStep : deckStep);
         }
 
+        public void PanelOpened()
+        {
+            if (panel) panel.Play();
+        }
+
+        private static void Fade(AudioSource source, float volume)
+        {
+            source.volume = Mathf.MoveTowards(source.volume, volume, Time.unscaledDeltaTime * .065f);
+            if (source.volume > 0 && !source.isPlaying) source.Play();
+            else if (source.volume == 0 && source.isPlaying) source.Stop();
+        }
+
+        private void Ambience(NetworkManager net, bool connected, bool powered)
+        {
+            var avatar = connected ? net.LocalClient.PlayerObject : null;
+            bool inside = avatar && avatar.TryGetComponent<Networking.CrewPlayer>(out var crew)
+                && crew.Phase == Simulation.EvaPhase.Cabin;
+            float depth = inside ? Mathf.InverseLerp(1.15f, -13.85f, avatar.transform.position.y) : 0;
+            float cabinLevel = powered ? .075f : .015f;
+            float hullLevel = powered ? .025f + .065f * depth : 0;
+            if (vessel.InTransit) hullLevel += .07f;
+            Fade(cabin, inside ? cabinLevel : 0);
+            Fade(hull, inside ? hullLevel : 0);
+        }
+
         private void Update()
         {
             var net = NetworkManager.Singleton;
             bool connected = net && net.IsConnectedClient;
             bool powered = connected && vessel.Grid.Machinery;
+            if (kestrel) Ambience(net, connected, powered);
             if (powered != running)
             {
                 running = powered;
