@@ -40,7 +40,11 @@ namespace BeyondTheLastStar.Simulation
                     part.Carrier = SurveyState.Vacant;
                     serializer.SerializeValue(ref part.Point);
                 }
-                else serializer.SerializeValue(ref part.Carrier);
+                else
+                {
+                    serializer.SerializeValue(ref part.Carrier);
+                    if (part.Carrier != SurveyState.Vacant) serializer.SerializeValue(ref part.Slot);
+                }
                 if (serializer.IsReader) parts.Add(part);
             }
         }

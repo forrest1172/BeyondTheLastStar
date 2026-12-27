@@ -41,6 +41,7 @@ namespace BeyondTheLastStar.Core.Survey
     {
         public Design Id;
         public ulong Carrier;
+        public byte Slot;
         public bool Dropped;
         public Vector3 Point;
         public bool Stored => !Dropped && Carrier == SurveyState.Vacant;
@@ -49,6 +50,7 @@ namespace BeyondTheLastStar.Core.Survey
         {
             Id = id;
             Carrier = carrier;
+            Slot = byte.MaxValue;
             Dropped = false;
             Point = default;
         }
@@ -77,7 +79,57 @@ namespace BeyondTheLastStar.Core.Survey
             parts.Clear();
         }
 
-        public void Add(PrintedPart part) => parts.Add(part);
+        public const int BeltSize = 9;
+        public const int Capacity = BeltSize * 4;
+
+        public Design At(ulong owner, int slot, out int count)
+        {
+            count = 0;
+            Design id = Design.None;
+            if (owner == SurveyState.Vacant || (uint)slot >= Capacity) return id;
+            foreach (var part in parts)
+                if (part.Carrier == owner && part.Slot == slot)
+                {
+                    id = part.Id;
+                    count++;
+                }
+            return id;
+        }
+
+        private byte Destination(ulong owner, Design id)
+        {
+            if (owner == SurveyState.Vacant) return byte.MaxValue;
+            int stack = Find(id, owner);
+            if (stack >= 0) return parts[stack].Slot;
+            for (byte slot = 0; slot < Capacity; slot++)
+                if (At(owner, slot, out _) == Design.None) return slot;
+            throw new System.InvalidOperationException("Inventory exceeds the session item limit");
+        }
+
+        public void Add(PrintedPart part)
+        {
+            if (part.Slot >= Capacity) part.Slot = Destination(part.Carrier, part.Id);
+            parts.Add(part);
+        }
+
+        // The source remains in the pack until the server commits both sides of the move.
+        public bool Arrange(ulong owner, byte from, byte to, Design expected, Design target, bool single)
+        {
+            if (owner == SurveyState.Vacant || from >= Capacity || to >= Capacity || from == to ||
+                expected == Design.None || At(owner, from, out _) != expected || At(owner, to, out _) != target ||
+                (single && target != Design.None && target != expected)) return false;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var part = parts[i];
+                if (part.Carrier != owner) continue;
+                if (part.Slot == from) part.Slot = to;
+                else if (part.Slot == to && expected != target) part.Slot = from;
+                else continue;
+                parts[i] = part;
+                if (single) break;
+            }
+            return true;
+        }
 
         public int Find(Design id, ulong owner)
         {
@@ -105,7 +157,7 @@ namespace BeyondTheLastStar.Core.Survey
                 lamps++;
                 if (parts[i].Dropped) loose = i;
             }
-            var lamp = new PrintedPart(Design.Flashlight, owner);
+            var lamp = new PrintedPart(Design.Flashlight, owner) { Slot = Destination(owner, Design.Flashlight) };
             if (lamps < 8) parts.Add(lamp);
             else if (loose >= 0) parts[loose] = lamp;
         }
@@ -132,14 +184,19 @@ namespace BeyondTheLastStar.Core.Survey
         public bool Move(Design id, ulong from, ulong to)
         {
             int index = Find(id, from);
-            if (id == Design.None || index < 0 || id == Design.Flashlight || from == to || Has(id, to)) return false;
-            parts[index] = new PrintedPart(id, to);
+            if (id == Design.None || index < 0 || id == Design.Flashlight || from == to) return false;
+            parts[index] = new PrintedPart(id, to) { Slot = Destination(to, id) };
             return true;
         }
 
-        public bool Drop(ulong owner, Vector3 point, Design id)
+        public bool Drop(ulong owner, Vector3 point, Design id, int slot = -1)
         {
             int index = Find(id, owner);
+            if (slot >= 0)
+            {
+                if ((uint)slot >= Capacity) return false;
+                index = parts.FindIndex(p => p.Carrier == owner && p.Id == id && p.Slot == slot);
+            }
             if (id == Design.None || owner == SurveyState.Vacant || index < 0) return false;
             parts[index] = new PrintedPart(parts[index].Id, SurveyState.Vacant) { Dropped = true, Point = point };
             return true;
@@ -148,8 +205,9 @@ namespace BeyondTheLastStar.Core.Survey
         public bool Pickup(ulong owner, int index)
         {
             if (owner == SurveyState.Vacant || (uint)index >= parts.Count ||
-                !parts[index].Dropped || Has(parts[index].Id, owner)) return false;
-            parts[index] = new PrintedPart(parts[index].Id, owner);
+                !parts[index].Dropped || (parts[index].Id == Design.Flashlight && Has(Design.Flashlight, owner))) return false;
+            var id = parts[index].Id;
+            parts[index] = new PrintedPart(id, owner) { Slot = Destination(owner, id) };
             return true;
         }
 

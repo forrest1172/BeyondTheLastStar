@@ -97,7 +97,7 @@ namespace BeyondTheLastStar.Networking
                 {
                     if (recovered) index++;
                     else if (!deposited) player.LockerRpc(Design.Seal,false);
-                    else { player.SelectRpc(Design.Seal); player.DropRpc(Design.Seal); }
+                    else { player.SelectRpc(survey.Seal.Slot); player.DropRpc(Design.Seal); }
                 }
                 return Vector2.zero;
             }
@@ -172,7 +172,7 @@ namespace BeyondTheLastStar.Networking
                 {
                     if (!deposited) player.LockerRpc(Design.Seal, false);
                     else if (solo && recovered) index++;
-                    else { player.SelectRpc(Design.Seal); player.DropRpc(Design.Seal); }
+                    else { player.SelectRpc(survey.Seal.Slot); player.DropRpc(Design.Seal); }
                 }
                 return Vector2.zero;
             }

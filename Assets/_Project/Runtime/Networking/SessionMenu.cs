@@ -245,10 +245,11 @@ namespace BeyondTheLastStar.Networking
             bool wasOpen = surveyOpen;
             surveyOpen = crew && (crew.LiftOpen || crew.ChartOpen || crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
             if (!wasOpen && surveyOpen && vessel && vessel.Audio) vessel.Audio.PanelOpened();
-            panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
+            panel.gameObject.SetActive(!surveyOpen && !(crew && crew.PackOpen) && (!connected || Cursor.lockState != CursorLockMode.Locked));
             if (roster) ShowRoster(crew);
-            bool playing = !panel.gameObject.activeSelf && !surveyOpen;
-            if (vessel) ShowPack(playing ? crew : null);
+            bool aboard = !panel.gameObject.activeSelf && !surveyOpen;
+            if (vessel) ShowPack(aboard ? crew : null);
+            bool playing = aboard && !(crew && crew.PackOpen);
             gravityHint.gameObject.SetActive(playing);
             bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
             bool alert = outside || (playing && crew && vessel && vessel.Fault && vessel.AtRegulator(player.transform.position));

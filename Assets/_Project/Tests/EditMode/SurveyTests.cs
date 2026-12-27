@@ -21,7 +21,9 @@ namespace BeyondTheLastStar.Tests
             Assert.IsTrue(stock.Has(Design.Seal, 1));
             Assert.IsTrue(stock.Pickup(1, 2));
             stock.Add(new PrintedPart(Design.Capsule, SurveyState.Vacant));
-            Assert.IsFalse(stock.Move(Design.Capsule, SurveyState.Vacant, 1));
+            Assert.IsTrue(stock.Move(Design.Capsule, SurveyState.Vacant, 1));
+            Assert.AreEqual(Design.Capsule, stock.At(1, 2, out int count));
+            Assert.AreEqual(2, count);
             stock.Release(1);
             Assert.AreEqual(1, stock.Stored(Design.Seal));
             Assert.AreEqual(2, stock.Stored(Design.Capsule));
@@ -43,6 +45,28 @@ namespace BeyondTheLastStar.Tests
             Assert.AreEqual(8, stock.Parts.Count);
             Assert.IsTrue(stock.Has(Design.Flashlight, 8));
             Assert.AreEqual(0, stock.Spent);
+        }
+
+        [Test]
+        public void ArrangeStacksAcrossBeltAndBagRejectsInvalidAndStaleRequests()
+        {
+            var stock = new PrintInventory();
+            stock.IssueLamp(0);
+            stock.Add(new PrintedPart(Design.Mount, 0));
+            stock.Add(new PrintedPart(Design.Mount, 0));
+            Assert.IsFalse(stock.Arrange(1, 1, 9, Design.Mount, Design.None, false));
+            Assert.IsFalse(stock.Arrange(0, 1, 36, Design.Mount, Design.None, false));
+            Assert.IsTrue(stock.Arrange(0, 1, 35, Design.Mount, Design.None, true));
+            Assert.AreEqual(Design.Mount, stock.At(0, 1, out int n));
+            Assert.AreEqual(1, n);
+            Assert.IsTrue(stock.Arrange(0, 0, 35, Design.Flashlight, Design.Mount, false));
+            Assert.IsFalse(stock.Arrange(0, 0, 35, Design.Flashlight, Design.Mount, false));
+            Assert.IsTrue(stock.Drop(0, Vector3.one, Design.Mount, 1));
+            Assert.AreEqual(Design.None, stock.At(0, 1, out _));
+            Assert.IsTrue(stock.Pickup(0, 2));
+            Assert.AreEqual(Design.Mount, stock.At(0, 0, out n));
+            Assert.AreEqual(2, n);
+            Assert.AreEqual(Design.Flashlight, stock.At(0, 35, out _));
         }
 
         private static SurveyFix Fix(float range = 65, float angle = 0, float speed = 0) =>

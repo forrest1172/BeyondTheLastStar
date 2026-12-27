@@ -78,7 +78,7 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Phase 3D | Carried coolant seal
 
-Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. The D03 printer now handles multiple designs and duplicate utility parts in the locker. Each pack holds one flashlight and one of each print.
+Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. The D03 printer now handles multiple designs and duplicate utility parts in the locker. Each pack has a nine-slot hotbar and 27 storage slots. Test splitting, swapping and dropping stacks on two peers.
 
 ### Phase 3C | Ship power
 

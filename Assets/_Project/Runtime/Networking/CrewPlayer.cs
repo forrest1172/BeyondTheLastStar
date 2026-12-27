@@ -149,13 +149,15 @@ namespace BeyondTheLastStar.Networking
         {
             var stock = Vessel.Survey.Inventory;
             int used = 0;
+            bool shownHeld = false;
             for (int i = 0; i < stock.Parts.Count; i++)
             {
                 var part = stock.Parts[i];
                 // The local player presents all loose parts once. Other crew show their carried item.
-                if (part.Dropped ? !IsOwner : part.Carrier != OwnerClientId || part.Id != Selected ||
+                if (part.Dropped ? !IsOwner : part.Carrier != OwnerClientId || part.Slot != SelectedSlot || shownHeld ||
                     (IsOwner && (part.Id != Design.Flashlight || !view || Piloting || Surveying ||
                     Cursor.lockState != CursorLockMode.Locked))) continue;
+                if (!part.Dropped) shownHeld = true;
                 if (used == printViews.Count)
                     printViews.Add(new Presentation.PrintView(transform, GetComponent<Renderer>().sharedMaterial));
                 printViews[used++].Show(part.Id, part.Point, part.Dropped, view, LampOn);
@@ -169,45 +171,48 @@ namespace BeyondTheLastStar.Networking
         private static int captureFrame;
         private InputActionMap controls;
         private InputAction flashlight, scroll;
-        private readonly InputAction[] slotKeys = new InputAction[4];
-        private readonly NetworkVariable<Design> selected = new(Design.Flashlight);
+        private readonly InputAction[] slotKeys = new InputAction[PrintInventory.BeltSize];
+        private readonly NetworkVariable<byte> selected = new();
+        private byte localSlot;
         private bool issued;
-        public Design Selected => selected.Value;
+        public byte SelectedSlot => IsOwner && !IsServer ? localSlot : selected.Value;
+        public Design Selected => ItemAt(SelectedSlot, out _);
+        public Design ItemAt(int slot, out int count) => Vessel.Survey.Inventory.At(OwnerClientId, slot, out count);
         public bool PackOpen => packOpen;
         public bool LampOn => lampPitch.Value != LampOff;
         public bool HasItem(Design id) => Vessel && Vessel.Survey.Inventory.Has(id, OwnerClientId);
-        public static Design Slot(int index) => index == 0 ? Design.Flashlight : (Design)index;
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void SelectRpc(Design id) => SelectItem(id);
-
-        private void SelectItem(Design id)
+        public void SelectRpc(byte slot)
         {
-            if (!Vessel || id == Design.None || (byte)id > (byte)Design.Flashlight) return;
-            selected.Value = id;
-            if (id != Design.Flashlight) lampPitch.Value = LampOff;
+            if (!Vessel || slot >= PrintInventory.BeltSize) return;
+            selected.Value = slot;
+            if (Selected != Design.Flashlight) lampPitch.Value = LampOff;
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void ArrangeRpc(byte from, byte to, Design expected, Design target, bool single)
+        {
+            if (!Vessel || !Vessel.Survey.Inventory.Arrange(OwnerClientId, from, to, expected, target, single)) return;
+            if (Selected != Design.Flashlight) lampPitch.Value = LampOff;
         }
 
         private void ReadPack()
         {
-            if (inventory.WasPressedThisFrame()) packOpen = !packOpen;
-            for (int i = 0; i < slotKeys.Length; i++)
-                if (slotKeys[i].WasPressedThisFrame()) SelectRpc(Slot(i));
-
+            // Accumulate from local input so fast wheel steps never wait for an RPC echo.
+            int next = SelectedSlot;
             float wheel = scroll.ReadValue<float>();
             if (wheel != 0)
+                next = (next + slotKeys.Length + (wheel > 0 ? -1 : 1)) % slotKeys.Length;
+            for (int i = 0; i < slotKeys.Length; i++)
+                if (slotKeys[i].WasPressedThisFrame()) next = i;
+            if (next != SelectedSlot)
             {
-                int index = Selected == Design.Flashlight ? 0 : (int)Selected;
-                for (int i = 0; i < slotKeys.Length; i++)
-                {
-                    index = (index + (wheel > 0 ? 3 : 1)) % slotKeys.Length;
-                    if (!HasItem(Slot(index))) continue;
-                    SelectRpc(Slot(index));
-                    break;
-                }
+                localSlot = (byte)next;
+                SelectRpc(localSlot);
             }
             if (flashlight.WasPressedThisFrame()) ToggleLampRpc(Mathf.RoundToInt(pitch));
-            if (CanUseDeck && dropItem.WasPressedThisFrame()) DropRpc(Selected);
+            if (CanUseDeck && dropItem.WasPressedThisFrame() && Selected != Design.None) DropRpc(Selected);
         }
 
         private Light beam;
@@ -418,8 +423,24 @@ namespace BeyondTheLastStar.Networking
                 jump = false;
             }
             if (consoleOpen) return;
+            if (packOpen)
+            {
+                if (inventory.WasPressedThisFrame() || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                {
+                    packOpen = false;
+                    Capture(true);
+                }
+                return;
+            }
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
+            if (Vessel && inventory.WasPressedThisFrame())
+            {
+                packOpen = true;
+                jump = false;
+                Capture(false);
+                return;
+            }
             if (Vessel) ReadPack();
             if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
             if (Vessel && interact.WasPressedThisFrame()) Interact();
@@ -612,7 +633,7 @@ namespace BeyondTheLastStar.Networking
                 var point = hit.point + Vector3.up * .13f;
                 if (!Reachable(motor.Position, point) || Physics.CheckBox(point, new Vector3(.21f,.065f,.21f),
                     Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
-                if (Vessel.Survey.Inventory.Drop(OwnerClientId, point, id) && id == Design.Flashlight)
+                if (Vessel.Survey.Inventory.Drop(OwnerClientId, point, id, SelectedSlot) && id == Design.Flashlight)
                     lampPitch.Value = LampOff;
                 return;
             }
@@ -627,7 +648,7 @@ namespace BeyondTheLastStar.Networking
             for (int i = 0; i < parts.Count; i++)
             {
                 var item = parts[i];
-                if (!item.Dropped || HasItem(item.Id) || !Reachable(motor.Position, item.Point)) continue;
+                if (!item.Dropped || (item.Id == Design.Flashlight && HasItem(item.Id)) || !Reachable(motor.Position, item.Point)) continue;
                 float distance = (motor.Position - item.Point).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;
@@ -641,7 +662,7 @@ namespace BeyondTheLastStar.Networking
         {
             if (index < 0 || PickupIndex() != index) return;
             var stock = Vessel.Survey.Inventory;
-            if (stock.Pickup(OwnerClientId, index)) SelectItem(stock.Parts[index].Id);
+            stock.Pickup(OwnerClientId, index);
         }
 
         public string InventoryHint

@@ -91,7 +91,7 @@ Try this with a pilot coasting, then during a slow turn. Have a third player joi
 1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
 2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press F at the 3D printer. Select **coolant_seal.stl** and confirm no ore was spent. Click **Print to pack** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
    - Click **Store in locker** and **Take from locker**. Close with Escape, the Close button or the exit command. Tab toggles the pack readout.
-   - Select slot 2 and press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press F to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
+   - Select the seal and press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press F to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
    - Try disconnecting the carrier or loading a ready checkpoint. Collect the part at the D03 press.
 3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press F at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
 
@@ -130,7 +130,7 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 
 1. Before surveying, inspect the printer on D03. Only coolant_seal.stl should be available. The two other entries show how to recover them.
 2. Scan A-01 and bank at least three ore. Select sample_capsule.stl and print one for one ore. Verify the remaining two ore are reserved for the leaking pump. Store the capsule and print the seal. Install it on D04.
-3. Restore the EVA beacon. Have another player select beacon_mount.stl and print it for three banked ore. Select slot 4 and check G drop, F pickup and locker retrieval. An occupied matching slot or disabled machinery should prevent printing.
+3. Restore the EVA beacon. Have another player select beacon_mount.stl and print it for three banked ore. Select the mount and check G drop, F pickup and locker retrieval. Repeat prints should stack. Disabled machinery should prevent printing.
 4. Save mining progress with the cutter stopped and buffer empty. Reload as host and join from another player. Check the crew files, locker counts and remaining ore. Confirm the mount file stays available even though the EVA drill resets.
 
 ## Station terminals and cabin lighting
@@ -161,7 +161,7 @@ Host FourDeckTest, cut the lighting bus and select slot 1 and left-click in a co
 
 ### KestrelTest bridge
 
-Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use F to take the helm, W to accelerate, X to brake and F to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use F to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Use matching Kestrel builds (protocol 73).
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use F to take the helm, W to accelerate, X to brake and F to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use F to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Use matching Kestrel builds (protocol 77).
 
 On KestrelTest use F at the panel beside D02 or the bridge-side panel. Set door 1 to soft, press F at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.
 
@@ -229,4 +229,4 @@ On Kestrel approach a door from both sides, ride the lift and cycle the roof air
 
 ### Hotbar and item transfer
 
-Join a host on matching builds. Confirm the four slots, Tab inventory and wheel selection. Select 1 and left-click, switch to 2 and verify both peers see the beam shut off. Both players drop their lamps with G. Swap them with F. Try taking a second lamp, dropping in the lift and dropping during EVA. No extra items should appear. Verify that all three prints fit together, G drops only the selected item and F installs a carried seal at the pump. At the helm confirm Q/E roll and F exits. Check a late join and disconnect with prints carried.
+Join a host on matching builds. With only the starting lamp, scroll both ways through all nine slots and wrap around. Press Tab, move the lamp to storage and swap it back. Split a stack by right-clicking its destination. Merge it and drop one unit. Confirm Tab and Escape restore mouse look. Select 1 and left-click, switch to 2 and verify both peers see the beam shut off. Both players drop their lamps with G. Swap them with F. Try taking a second lamp, dropping in the lift and dropping during EVA. No extra items should appear. Verify that all three prints fit together, G drops only the selected item and F installs a carried seal at the pump. At the helm confirm Q/E roll and F exits. Check a late join and disconnect with prints carried.

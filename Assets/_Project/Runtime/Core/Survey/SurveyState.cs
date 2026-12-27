@@ -80,7 +80,7 @@ namespace BeyondTheLastStar.Core.Survey
         public string PrintBlock(Design id, ulong owner)
         {
             if (!Unlocked(id)) return "File unavailable";
-            if (owner == Vacant || Inventory.Has(id, owner)) return "Store or drop the matching part first";
+            if (owner == Vacant) return "No crew member selected";
             if (id == Design.Seal && Pump != Cooling.Leaking)
                 return Pump == Cooling.Normal ? "Bank two ore at Survey" :
                     Pump == Cooling.Repaired ? "Pump already repaired" : "Replacement seal already printed";

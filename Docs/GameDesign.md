@@ -30,7 +30,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 
 From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
 
-F is the primary interaction key. Nearby pickups take priority over stations. At the helm, F returns to the aisle and Q/E control roll. Each crew member has four fixed slots. Use 1 for the flashlight, 2 for a coolant seal, 3 for a sample capsule and 4 for a beacon mount. The wheel cycles occupied slots. Selecting another slot switches off the lamp. Use the printer (Kestrel D02 or FourDeckTest D03) to choose a crew file, print into the pack or access the locker. Tab toggles the pack readout. G places the selected item on deck for anyone nearby to collect with F. The bridge navigation station lets the crew compare planets and moons and publish one destination. On Kestrel the pilot engages the plotted route with J at the helm. The drive can reach any other planet or moon in the current system. Bring everyone aboard, release the survey station and power machinery before launch. No fuel is spent in the prototype. Crew can leave their seats and walk during transit. Automatic braking continues even if the pilot leaves or power trips. The airlock and course stay locked until arrival.
+F is the primary interaction key. Nearby pickups take priority over stations. At the helm, F returns to the aisle and Q/E control roll. Each crew member has nine general hotbar slots and 27 storage slots. Use 1 through 9 or scroll through all slots including empty ones. Matching prints stack. Tab releases the cursor. Click a stack then a destination to move, merge or swap. Right-click an empty or matching destination to place one. Tab or Escape closes the pack. Selecting another slot switches off the lamp. Use the printer (Kestrel D02 or FourDeckTest D03) to choose a crew file, print into the pack or access the locker. G places one selected item on deck for anyone nearby to collect with F. The bridge navigation station lets the crew compare planets and moons and publish one destination. On Kestrel the pilot engages the plotted route with J at the helm. The drive can reach any other planet or moon in the current system. Bring everyone aboard, release the survey station and power machinery before launch. No fuel is spent in the prototype. Crew can leave their seats and walk during transit. Automatic braking continues even if the pilot leaves or power trips. The airlock and course stay locked until arrival.
 
 ## Power loss aboard the ship
 
@@ -78,7 +78,7 @@ The navigator can inspect the system map and compare direct travel times. The go
 
 ### Personal lighting
 
-Select slot 1 and left-click aboard ship or during EVA to toggle your flashlight. Aim with mouse look. It works during grid failure. The prototype has no battery cost. Close station menus before toggling.
+Select the flashlight (initially slot 1) and left-click aboard ship or during EVA to toggle your flashlight. Aim with mouse look. It works during grid failure. The prototype has no battery cost. Close station menus before toggling.
 
 ### Crew appearance
 

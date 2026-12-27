@@ -143,7 +143,7 @@ namespace BeyondTheLastStar.Networking
             locker.interactable = held || stored > 0;
             lockerText.text = held ? "STORE IN LOCKER" : stored == 0 ? "LOCKER EMPTY" :
                 "TAKE FROM LOCKER";
-            pack.text = held ? "PACK    /    " + recipe.Label : "PACK    /    Slot available";
+            pack.text = held ? "PACK    /    " + recipe.Label : "PACK    /    Not carried";
         }
     }
 }
