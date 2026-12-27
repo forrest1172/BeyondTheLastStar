@@ -136,7 +136,7 @@ namespace BeyondTheLastStar.Networking
                 state.text = "OFFLINE";
                 state.color = Amber;
                 telemetry.text = "Auxiliary machinery isolated";
-                result.text = vessel.Decks?.Kestrel == true ? "Restore power at D03 Systems. Buffered ore is retained." : "Restore power at D04 Monitoring. Buffered ore is retained.";
+                result.text = vessel.Decks?.Kestrel == true ? "Restore power at D03 Reactor. Buffered ore is retained." : "Restore power at D04 Monitoring. Buffered ore is retained.";
                 fill.sizeDelta = new Vector2(0, 8);
                 return;
             }
@@ -181,7 +181,7 @@ namespace BeyondTheLastStar.Networking
             string totals = $"{s.Result}   /   Rock {s.Remaining}    Buffer {s.Buffer}    Cargo {s.Cargo}/{SurveyState.Deposit}";
             string service = s.Pump switch
             {
-                Cooling.Leaking => vessel.Decks?.Kestrel == true ? "COOLANT LEAK   /   D02 Ore   /   Print coolant_seal.stl" : "COOLANT LEAK   /   D03 Processing   /   Print coolant_seal.stl",
+                Cooling.Leaking => vessel.Decks?.Kestrel == true ? "COOLANT LEAK   /   D02 Workshop   /   Print coolant_seal.stl" : "COOLANT LEAK   /   D03 Processing   /   Print coolant_seal.stl",
                 Cooling.SealReady => vessel.Decks?.Kestrel == true ? "SEAL READY   /   D03 Systems   /   Coolant panel" : "SEAL READY   /   Tab on foot for location",
                 Cooling.Repaired => "COOLING RESTORED",
                 _ => vessel.Decks != null ? "FILE RECOVERED   /   sample_capsule.stl" : ""

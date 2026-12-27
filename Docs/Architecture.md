@@ -132,7 +132,7 @@ FourDeckTest mounts the console at the Engineering HMI transform in Monitoring. 
 
 Supply is 100 or 60 kW. Normal draw includes 10 kW base, 15 lighting, 35 machinery and 30 gravity. Overload opens the main breaker. A manual restart or twenty seconds without artificial gravity resets all loads to normal. A new session always starts with normal power.
 
-Gravity loss removes acceleration from cabin movement without changing ship pose, EVA physics or crew velocity. There is no free thrust. Lighting uses local fixture and material changes with emergency markings left visible. Machinery isolates the cutter, survey, fabrication, drive and ventilation sounds. Cutting and scanning require a new command after restoration. The helm, winch, regulator reset and navigation remain available. Power is outside the mining save schema.
+Gravity loss removes acceleration from cabin movement without changing ship pose, EVA physics or crew velocity. There is no free thrust. A solid surface within 0.85 m of the crew capsule allows cabin pulls, aimed push-offs and braking. The server checks reach and applies bounded inputs using the same motor as client prediction. Letting go preserves drift. Training chamber and EVA rules are separate. Lighting uses local fixture and material changes with emergency markings left visible. Machinery isolates the cutter, survey, fabrication, drive and ventilation sounds. Cutting and scanning require a new command after restoration. The helm, winch, regulator reset and navigation remain available. Power is outside the mining save schema.
 
 ## Generation and persistence
 

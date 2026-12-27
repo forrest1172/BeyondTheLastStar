@@ -142,9 +142,9 @@ namespace BeyondTheLastStar.Simulation
             if (!NearPump(position)) return Decks.Hint(position);
             return Survey.Pump switch
             {
-                Cooling.Leaking => bridge ? "Seal needed   /   D02 Ore printer" : "Seal needed   /   D03 Processing",
+                Cooling.Leaking => bridge ? "Seal needed   /   D02 Workshop printer" : "Seal needed   /   D03 Processing",
                 Cooling.SealReady => Survey.Carries(viewer) ? "E   /   Install coolant seal" :
-                    Survey.Seal.Dropped ? "Seal on deck   /   Tab to locate" : Survey.Stored ? (bridge ? "Seal in D02 Ore locker" : "Seal in D03 Processing locker") : $"Seal carried by crew {Survey.Seal.Carrier}",
+                    Survey.Seal.Dropped ? "Seal on deck   /   Tab to locate" : Survey.Stored ? (bridge ? "Seal in D02 Workshop locker" : "Seal in D03 Processing locker") : $"Seal carried by crew {Survey.Seal.Carrier}",
                 _ => "Cutter cooling normal"
             };
         }
@@ -474,6 +474,7 @@ namespace BeyondTheLastStar.Simulation
                 double range = math.distance(Ship.Position, StartPoint);
                 return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   E  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/R  Roll";
             }
+            if (!Grid.Gravity) return "ZERO G   /   Near surfaces   /   WASD Pull   /   Space Push toward aim   /   X Grip";
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "E    /    Take helm" : "Helm occupied    /    " + state;
             if (bridge)

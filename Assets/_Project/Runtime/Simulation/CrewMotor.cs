@@ -11,6 +11,20 @@ namespace BeyondTheLastStar.Simulation
         public const float HalfSegment = 0.55f;
         public const float Skin = 0.01f;
 
+        // Cabin handholds are approximated by solid surfaces within reach of the capsule.
+        // A released grip preserves drift. EVA and the training chamber have separate rules.
+        public void CabinGrip(Vector2 move, Quaternion aim, bool push, bool brake, float dt)
+        {
+            if (!push && !brake && move.sqrMagnitude < .0001f) return;
+            var axis = Vector3.up * HalfSegment;
+            if (!Physics.CheckCapsule(Position - axis, Position + axis, Radius + .85f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
+
+            if (brake) Velocity = Vector3.MoveTowards(Velocity, Vector3.zero, 12 * dt);
+            else if (push) Velocity = Vector3.ClampMagnitude(Velocity + aim * Vector3.forward * 3, 5);
+            else Velocity = Vector3.MoveTowards(Velocity, aim * new Vector3(move.x, 0, move.y) * 2.5f, 9 * dt);
+        }
+
         public void Step(Vector2 input, bool sprint, bool jump, Quaternion heading, Vector3 acceleration, float dt,
             Vector3 launchVelocity = default)
         {

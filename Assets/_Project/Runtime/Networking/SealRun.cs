@@ -25,6 +25,12 @@ namespace BeyondTheLastStar.Networking
         private bool ordered;
         private static readonly Vector2[] BridgeExit = { new(0,52), new(-.62f,25) };
 
+        private static readonly Vector2[] Workshop =
+        {
+            new(-14.91f,6), new(-17.4f,6), new(-17.4f,14), new(10,14), new(10,18), new(12.6f,18)
+        };
+        private int waypoint;
+
         private Vector2 Kestrel(CrewPlayer player, bool solo, Vector3 point, Vector3 confirmed)
         {
             var survey = player.Vessel.Survey;
@@ -72,8 +78,9 @@ namespace BeyondTheLastStar.Networking
             }
             if (index == 1)
             {
-                var delta = new Vector2(-16.48f,6) - p;
+                var delta = Workshop[waypoint] - p;
                 if (delta.magnitude > .13f) return Vector2.ClampMagnitude(delta * 4,1);
+                if (waypoint < Workshop.Length - 1) { waypoint++; return Vector2.zero; }
                 if (Vector3.Distance(point,confirmed) > .25f || ticks % 10 != 0) return Vector2.zero;
                 if (survey.Pump == Cooling.Leaking && printer) player.CraftRpc(Design.Seal);
                 else if (survey.Stored && printer)
@@ -94,8 +101,8 @@ namespace BeyondTheLastStar.Networking
                 }
                 return Vector2.zero;
             }
-            var offset = new Vector2(-14.91f,index == 2 ? 6 : 9.44f) - p;
-            if (offset.magnitude < .13f && ++index == 4) stop = 2;
+            var offset = (waypoint >= 0 ? Workshop[waypoint] : new Vector2(-14.91f,9.44f)) - p;
+            if (offset.magnitude < .13f && --waypoint < -1) stop = 2;
             return Vector2.ClampMagnitude(offset * 4,1);
         }
 

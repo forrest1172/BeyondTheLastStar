@@ -7,7 +7,7 @@ namespace BeyondTheLastStar.Networking
     {
         internal static readonly Vector2[] Route =
         {
-            new(-.62f, 4), new(-3.5f,3), new(-4,0), new(-14.91f,0),
+            new(-.62f, 4), new(-3.5f,3), new(-4,0), new(-13,0), new(-13,6),
             new(-14.91f,6), new(-14.91f,9.44f)
         };
         private int index, ticks;

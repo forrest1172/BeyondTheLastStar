@@ -16,8 +16,8 @@ namespace BeyondTheLastStar.Networking
         {
             public int Sequence;
             public Vector2 Move;
-            public float Yaw;
-            public bool Sprint, Jump;
+            public float Yaw, Pitch;
+            public bool Sprint, Jump, Brake;
         }
 
         private readonly Queue<Command> commands = new();
@@ -593,7 +593,7 @@ namespace BeyondTheLastStar.Networking
                 if (!packOpen) return null;
                 var held = s.Inventory.Held(OwnerClientId);
                 if (held != Design.None) return $"PACK  1/1   {Blueprint.Get(held).Label}   /   G   Drop   /   Tab   Close";
-                return "PACK  0/1    /    " + (s.Stored ? (Vessel.FourDeck ? "Seal in D03 Processing locker" : "Seal in D02 Ore locker") :
+                return "PACK  0/1    /    " + (s.Stored ? (Vessel.FourDeck ? "Seal in D03 Processing locker" : "Seal in D02 Workshop locker") :
                     s.Seal.Dropped ? $"Seal on deck   {Vector3.Distance(s.Seal.Point, motor.Position):F1} m" :
                     s.Pump == Cooling.SealReady ? $"Seal with crew {s.Seal.Carrier}" : "Empty");
             }
@@ -767,7 +767,8 @@ namespace BeyondTheLastStar.Networking
             }
             if (repairRun != null)
             {
-                input.Move = repairRun.Drive(this, motor.Position);
+                input.Move = repairRun.Drive(this, motor.Position, IsServer ? motor.Position : target);
+                input.Brake = repairRun.Grip;
                 return input;
             }
             if (surveyRun != null)
@@ -825,6 +826,8 @@ namespace BeyondTheLastStar.Networking
                 input.Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1);
                 input.Sprint = sprint.IsPressed();
                 input.Jump = jump;
+                input.Pitch = pitch;
+                input.Brake = Vessel && brake.IsPressed();
             }
             jump = false;
             return input;
@@ -869,7 +872,7 @@ namespace BeyondTheLastStar.Networking
                 {
                     if (commands.Count >= 128) commands.Dequeue();
                     commands.Enqueue(input);
-                    InputRpc(input.Sequence, input.Move, input.Yaw, input.Sprint, input.Jump);
+                    InputRpc(input.Sequence, input.Move, input.Yaw, input.Sprint, input.Jump, input.Pitch, input.Brake);
                 }
                 Simulate(input);
             }
@@ -924,6 +927,8 @@ namespace BeyondTheLastStar.Networking
                     return;
                 }
                 var facing = Quaternion.Euler(0, input.Yaw, 0);
+                if (!Vessel.Grid.Gravity)
+                    motor.CabinGrip(input.Move, Quaternion.Euler(input.Pitch, input.Yaw, 0), input.Jump, input.Brake, Time.fixedDeltaTime);
                 motor.Step(input.Move, input.Sprint, input.Jump, facing,
                     Vessel.Grid.Gravity ? Vector3.down * 18 : Vector3.zero, Time.fixedDeltaTime);
                 transform.SetPositionAndRotation(motor.Position, facing);
@@ -946,14 +951,14 @@ namespace BeyondTheLastStar.Networking
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void InputRpc(int id, Vector2 axis, float angle, bool running, bool jumping)
+        private void InputRpc(int id, Vector2 axis, float angle, bool running, bool jumping, float tilt, bool braking)
         {
-            if (id <= lastReceived || !float.IsFinite(angle) || !float.IsFinite(axis.x)
+            if (!float.IsFinite(tilt) || Mathf.Abs(tilt) > 85 || id <= lastReceived || !float.IsFinite(angle) || !float.IsFinite(axis.x)
                 || !float.IsFinite(axis.y) || axis.sqrMagnitude > 1.001f) return;
             lastReceived = id;
             if (commands.Count >= 10) commands.Dequeue();
             commands.Enqueue(new Command { Sequence = id, Move = axis, Yaw = Mathf.Repeat(angle, 360),
-                Sprint = running, Jump = jumping });
+                Sprint = running, Jump = jumping, Pitch = tilt, Brake = braking });
         }
 
         [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Server)]

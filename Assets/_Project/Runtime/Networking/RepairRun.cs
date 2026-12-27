@@ -16,12 +16,17 @@ namespace BeyondTheLastStar.Networking
         private readonly bool power;
         private int stage, wait;
         private bool sawEconomy, sawTrip;
+        private int driftTicks;
+        private float startX;
+        private bool moved;
+        public bool Grip => driftTicks >= 12;
         public RepairRun(bool power = false) => this.power = power;
 
         private int approach;
         private bool called;
         private static readonly Vector2[] ToGravity = { new(-14.91f,6), new(-13,6), new(-13,-10), new(3.7f,-10) };
-        private static readonly Vector2[] ToPower = { new(-14.91f,6), new(-16.55f,6) };
+        private static readonly Vector2[] ToPower = { new(-14.91f,6), new(-13,6), new(-13,-10),
+            new(-6.5f,-10), new(-6.5f,-7), new(-9.3f,-7) };
 
         private Vector2 WalkSystems(CrewPlayer player, Vector3 point)
         {
@@ -54,7 +59,7 @@ namespace BeyondTheLastStar.Networking
         private int index, alarmTicks;
         private bool requested, passed;
 
-        public Vector2 Drive(CrewPlayer player, Vector3 position)
+        public Vector2 Drive(CrewPlayer player, Vector3 position, Vector3 confirmed)
         {
             bool host = player.IsServer;
             if (power)
@@ -69,7 +74,19 @@ namespace BeyondTheLastStar.Networking
                     Debug.LogError("Power access allowed outside Monitoring");
                 if (grid.Economy && grid.Draw == 55 && grid.Gravity && !grid.Machinery) sawEconomy = true;
                 if (sawEconomy && grid.Tripped && !grid.Lights && !grid.Gravity && !grid.Machinery) sawTrip = true;
-                if (sawTrip && grid.Gravity && grid.Lights && grid.Machinery && !passed)
+                if (!host && sawTrip && !grid.Gravity && player.Vessel.Lift != null && !moved)
+                {
+                    if (driftTicks == 0) startX = position.x;
+                    if (++driftTicks < 12) return Vector2.right;
+                    if (driftTicks >= 28 && confirmed.x > startX + .18f)
+                    {
+                        moved = true;
+                        Debug.Log($"CABIN PASS remote pull and grip during trip at {confirmed}");
+                    }
+                    return Vector2.zero;
+                }
+                bool motionVerified = host || player.Vessel.Lift == null || moved;
+                if (motionVerified && sawTrip && grid.Gravity && grid.Lights && grid.Machinery && !passed)
                 {
                     passed = true;
                     Debug.Log($"POWER PASS owner={player.OwnerClientId} restored={grid.Draw}");

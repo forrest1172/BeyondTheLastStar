@@ -60,8 +60,11 @@ namespace BeyondTheLastStar.Simulation
         {
             Hull = GameObject.Find("Kestrel").transform;
             Navigation = Station("NAVIGATION", 0, -4.5f, 42.25f);
-            Printer = Station("3D PRINTER", 1, -16.55f, 7.18f);
-            Power = Station("POWER", 2, -16.55f, 7.18f);
+            // Inside D17 Workshop and D21 Reactor, facing forward from the entrance walls.
+            Printer = Station("3D PRINTER", 1, 12.6f, 16.81f);
+            Printer.rotation = Quaternion.Euler(0, -90, 0);
+            Power = Station("POWER", 2, -9.3f, -8.24f);
+            Power.rotation = Quaternion.Euler(0, -90, 0);
             Regulator = Station("REGULATOR", 2, 3.7f, -8.8f);
             regulatorLabel = Regulator.GetComponentInChildren<TextMesh>();
             navigationLabel = Navigation.GetComponentInChildren<TextMesh>();

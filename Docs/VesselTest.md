@@ -169,7 +169,7 @@ Walk aft through D35, around the central Forum console and out D34. Turn toward 
 
 ### Kestrel station checks
 
-Use E at the port bridge table. Inspect a different body, plot and confirm the destination on another crew member's display. Bank two mined units at survey. At the D02 printer select coolant_seal.stl and print. Store and retrieve it, then use G to drop and E to collect. On D03 install it with E at the coolant panel. Confirm the seal is consumed and cooling restored. Check that disabling machinery at D03 stops the printer and lift. Restore machinery before leaving. Try the same commands from behind the panels and from another deck to confirm rejection.
+Use E at the port bridge table. Inspect a different body, plot and confirm the destination on another crew member's display. Bank two mined units at survey. Inside D17 Workshop on D02, turn right after entering and face back toward the wall. At the printer select coolant_seal.stl and print. Store and retrieve it, then use G to drop and E to collect. On D03 install it with E at the coolant panel. Confirm the seal is consumed and cooling restored. Check that disabling machinery at the power panel inside D21 Reactor on D03 stops the printer and lift. Restore machinery before leaving. Try the same commands from behind the panels and from another deck to confirm rejection.
 
 ### Kestrel roof EVA regression
 
@@ -198,3 +198,9 @@ For a manual check, use E at the navigation table, select planet 3 and set the c
 ### Phase 3G field discovery
 
 The same `-Transit` run now flies forward after arrival at planet 3. Check each FIELD log for matching designation and count. All three peers must identify the field before returning and see the original A-01 active about 119 m away after return. For a visual check, fly toward the cluster, brake with X after identification and compare the navigation scan with the pilot reading. Return to planet 2 and check the survey marker. Confirm no duplicate resources after revisiting.
+
+### Kestrel cabin gravity outage
+
+Use E on the power panel inside D21 Reactor, left of the entrance as you enter. Type `gravity off`, exit the panel and pull with WASD. Release to coast, hold X near a wall or floor to stop and tap Space to push along the view direction. Verify an unpowered midair drift cannot be steered without a surface. Check the return to walking after automatic recovery.
+
+Run `Tools/Test-NetworkSpawn.ps1 -Power -Player ./Builds/KestrelTest/KestrelTest.exe` with matching builds. The remote operator walks into Reactor, trips the bus, moves from rest and checks server-confirmed displacement before requesting restart.
