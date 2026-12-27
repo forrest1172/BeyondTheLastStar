@@ -1,0 +1,896 @@
+{
+ "nodes": [
+  {
+   "id": "Command_Vent_A_Bunks_Node",
+   "p": {
+    "x": -21.02,
+    "y": 0.84,
+    "z": -33
+   }
+  },
+  {
+   "id": "Command_Vent_A_Bunks_Socket",
+   "p": {
+    "x": -18.9,
+    "y": 0.84,
+    "z": -33
+   }
+  },
+  {
+   "id": "Command_Vent_A_Kitchen_Node",
+   "p": {
+    "x": -21.02,
+    "y": 0.84,
+    "z": -17.45
+   }
+  },
+  {
+   "id": "Command_Vent_A_Kitchen_Socket",
+   "p": {
+    "x": -18.9,
+    "y": 0.84,
+    "z": -17.45
+   }
+  },
+  {
+   "id": "Command_Vent_A_Stairs_Node",
+   "p": {
+    "x": -21.02,
+    "y": 0.84,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Command_Vent_A_Stairs_Socket",
+   "p": {
+    "x": -19.37,
+    "y": 0.84,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Command_Vent_A_Medbay_Node",
+   "p": {
+    "x": -21.02,
+    "y": 0.84,
+    "z": 22.55
+   }
+  },
+  {
+   "id": "Command_Vent_A_Medbay_Socket",
+   "p": {
+    "x": -18.9,
+    "y": 0.84,
+    "z": 22.55
+   }
+  },
+  {
+   "id": "Command_Vent_A_Security_Node",
+   "p": {
+    "x": -21.02,
+    "y": 0.84,
+    "z": 37.3
+   }
+  },
+  {
+   "id": "Command_Vent_A_Security_Socket",
+   "p": {
+    "x": -18.9,
+    "y": 0.84,
+    "z": 37.3
+   }
+  },
+  {
+   "id": "Ore_Vent_A_Receiving_Node",
+   "p": {
+    "x": -21.02,
+    "y": -4.16,
+    "z": -23
+   }
+  },
+  {
+   "id": "Ore_Vent_A_Receiving_Socket",
+   "p": {
+    "x": -19.68,
+    "y": -4.16,
+    "z": -23
+   }
+  },
+  {
+   "id": "Ore_Vent_A_Stairs_Node",
+   "p": {
+    "x": -21.02,
+    "y": -4.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Ore_Vent_A_Stairs_Socket",
+   "p": {
+    "x": -19.37,
+    "y": -4.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Ore_Vent_A_Assay_Node",
+   "p": {
+    "x": -21.02,
+    "y": -4.16,
+    "z": 20
+   }
+  },
+  {
+   "id": "Ore_Vent_A_Assay_Socket",
+   "p": {
+    "x": -17.32,
+    "y": -4.16,
+    "z": 20
+   }
+  },
+  {
+   "id": "Systems_Vent_A_Shield_Node",
+   "p": {
+    "x": -21.02,
+    "y": -9.16,
+    "z": -26.8
+   }
+  },
+  {
+   "id": "Systems_Vent_A_Shield_Socket",
+   "p": {
+    "x": -17.62,
+    "y": -9.16,
+    "z": -26.8
+   }
+  },
+  {
+   "id": "Systems_Vent_A_Stairs_Node",
+   "p": {
+    "x": -21.02,
+    "y": -9.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Systems_Vent_A_Stairs_Socket",
+   "p": {
+    "x": -19.37,
+    "y": -9.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Systems_Vent_A_Water_Node",
+   "p": {
+    "x": -21.02,
+    "y": -9.16,
+    "z": 21
+   }
+  },
+  {
+   "id": "Systems_Vent_A_Water_Socket",
+   "p": {
+    "x": -17.56,
+    "y": -9.16,
+    "z": 21
+   }
+  },
+  {
+   "id": "Flight_Vent_A_OreStore_Node",
+   "p": {
+    "x": -21.02,
+    "y": -14.16,
+    "z": -15
+   }
+  },
+  {
+   "id": "Flight_Vent_A_OreStore_Socket",
+   "p": {
+    "x": -17.88,
+    "y": -14.16,
+    "z": -15
+   }
+  },
+  {
+   "id": "Flight_Vent_A_Stairs_Node",
+   "p": {
+    "x": -21.02,
+    "y": -14.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Flight_Vent_A_Stairs_Socket",
+   "p": {
+    "x": -19.37,
+    "y": -14.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Flight_Vent_A_MiningBay_Node",
+   "p": {
+    "x": -21.02,
+    "y": -14.16,
+    "z": 12
+   }
+  },
+  {
+   "id": "Flight_Vent_A_MiningBay_Socket",
+   "p": {
+    "x": -18.2,
+    "y": -14.16,
+    "z": 12
+   }
+  },
+  {
+   "id": "Keel_A",
+   "p": {
+    "x": -21.02,
+    "y": -16.62,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Command_Vent_B_Bunks_Node",
+   "p": {
+    "x": 21.02,
+    "y": 0.84,
+    "z": -33
+   }
+  },
+  {
+   "id": "Command_Vent_B_Bunks_Socket",
+   "p": {
+    "x": 18.9,
+    "y": 0.84,
+    "z": -33
+   }
+  },
+  {
+   "id": "Command_Vent_B_Washroom_Node",
+   "p": {
+    "x": 21.02,
+    "y": 0.84,
+    "z": -17.45
+   }
+  },
+  {
+   "id": "Command_Vent_B_Washroom_Socket",
+   "p": {
+    "x": 18.9,
+    "y": 0.84,
+    "z": -17.45
+   }
+  },
+  {
+   "id": "Command_Vent_B_Stairs_Node",
+   "p": {
+    "x": 21.02,
+    "y": 0.84,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Command_Vent_B_Stairs_Socket",
+   "p": {
+    "x": 19.37,
+    "y": 0.84,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Command_Vent_B_Comms_Node",
+   "p": {
+    "x": 21.02,
+    "y": 0.84,
+    "z": 24
+   }
+  },
+  {
+   "id": "Command_Vent_B_Comms_Socket",
+   "p": {
+    "x": 18.9,
+    "y": 0.84,
+    "z": 24
+   }
+  },
+  {
+   "id": "Command_Vent_B_Captain_Node",
+   "p": {
+    "x": 21.02,
+    "y": 0.84,
+    "z": 34
+   }
+  },
+  {
+   "id": "Command_Vent_B_Captain_Socket",
+   "p": {
+    "x": 18.9,
+    "y": 0.84,
+    "z": 34
+   }
+  },
+  {
+   "id": "Ore_Vent_B_Sort_Node",
+   "p": {
+    "x": 21.02,
+    "y": -4.16,
+    "z": -19.7
+   }
+  },
+  {
+   "id": "Ore_Vent_B_Sort_Socket",
+   "p": {
+    "x": 16.38,
+    "y": -4.16,
+    "z": -19.7
+   }
+  },
+  {
+   "id": "Ore_Vent_B_Stairs_Node",
+   "p": {
+    "x": 21.02,
+    "y": -4.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Ore_Vent_B_Stairs_Socket",
+   "p": {
+    "x": 19.37,
+    "y": -4.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Ore_Vent_B_Workshop_Node",
+   "p": {
+    "x": 21.02,
+    "y": -4.16,
+    "z": 20
+   }
+  },
+  {
+   "id": "Ore_Vent_B_Workshop_Socket",
+   "p": {
+    "x": 17.3,
+    "y": -4.16,
+    "z": 20
+   }
+  },
+  {
+   "id": "Systems_Vent_B_Engines_Node",
+   "p": {
+    "x": 21.02,
+    "y": -9.16,
+    "z": -20.5
+   }
+  },
+  {
+   "id": "Systems_Vent_B_Engines_Socket",
+   "p": {
+    "x": 17.34,
+    "y": -9.16,
+    "z": -20.5
+   }
+  },
+  {
+   "id": "Systems_Vent_B_Stairs_Node",
+   "p": {
+    "x": 21.02,
+    "y": -9.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Systems_Vent_B_Stairs_Socket",
+   "p": {
+    "x": 19.37,
+    "y": -9.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Systems_Vent_B_Oxygen_Node",
+   "p": {
+    "x": 21.02,
+    "y": -9.16,
+    "z": 21
+   }
+  },
+  {
+   "id": "Systems_Vent_B_Oxygen_Socket",
+   "p": {
+    "x": 17.56,
+    "y": -9.16,
+    "z": 21
+   }
+  },
+  {
+   "id": "Flight_Vent_B_Cargo_Node",
+   "p": {
+    "x": 21.02,
+    "y": -14.16,
+    "z": -15
+   }
+  },
+  {
+   "id": "Flight_Vent_B_Cargo_Socket",
+   "p": {
+    "x": 17.88,
+    "y": -14.16,
+    "z": -15
+   }
+  },
+  {
+   "id": "Flight_Vent_B_Stairs_Node",
+   "p": {
+    "x": 21.02,
+    "y": -14.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Flight_Vent_B_Stairs_Socket",
+   "p": {
+    "x": 19.37,
+    "y": -14.16,
+    "z": -5.7
+   }
+  },
+  {
+   "id": "Flight_Vent_B_LanderBay_Node",
+   "p": {
+    "x": 21.02,
+    "y": -14.16,
+    "z": 12
+   }
+  },
+  {
+   "id": "Flight_Vent_B_LanderBay_Socket",
+   "p": {
+    "x": 18.2,
+    "y": -14.16,
+    "z": 12
+   }
+  },
+  {
+   "id": "Keel_B",
+   "p": {
+    "x": 21.02,
+    "y": -16.62,
+    "z": -5.7
+   }
+  }
+ ],
+ "links": [
+  {
+   "a": 0,
+   "b": 1
+  },
+  {
+   "a": 0,
+   "b": 2
+  },
+  {
+   "a": 2,
+   "b": 3
+  },
+  {
+   "a": 2,
+   "b": 4
+  },
+  {
+   "a": 4,
+   "b": 5
+  },
+  {
+   "a": 4,
+   "b": 6
+  },
+  {
+   "a": 6,
+   "b": 7
+  },
+  {
+   "a": 6,
+   "b": 8
+  },
+  {
+   "a": 8,
+   "b": 9
+  },
+  {
+   "a": 10,
+   "b": 11
+  },
+  {
+   "a": 10,
+   "b": 12
+  },
+  {
+   "a": 4,
+   "b": 12
+  },
+  {
+   "a": 12,
+   "b": 13
+  },
+  {
+   "a": 12,
+   "b": 14
+  },
+  {
+   "a": 14,
+   "b": 15
+  },
+  {
+   "a": 16,
+   "b": 17
+  },
+  {
+   "a": 16,
+   "b": 18
+  },
+  {
+   "a": 12,
+   "b": 18
+  },
+  {
+   "a": 18,
+   "b": 19
+  },
+  {
+   "a": 18,
+   "b": 20
+  },
+  {
+   "a": 20,
+   "b": 21
+  },
+  {
+   "a": 22,
+   "b": 23
+  },
+  {
+   "a": 22,
+   "b": 24
+  },
+  {
+   "a": 18,
+   "b": 24
+  },
+  {
+   "a": 24,
+   "b": 25
+  },
+  {
+   "a": 24,
+   "b": 26
+  },
+  {
+   "a": 26,
+   "b": 27
+  },
+  {
+   "a": 24,
+   "b": 28
+  },
+  {
+   "a": 29,
+   "b": 30
+  },
+  {
+   "a": 29,
+   "b": 31
+  },
+  {
+   "a": 31,
+   "b": 32
+  },
+  {
+   "a": 31,
+   "b": 33
+  },
+  {
+   "a": 33,
+   "b": 34
+  },
+  {
+   "a": 33,
+   "b": 35
+  },
+  {
+   "a": 35,
+   "b": 36
+  },
+  {
+   "a": 35,
+   "b": 37
+  },
+  {
+   "a": 37,
+   "b": 38
+  },
+  {
+   "a": 39,
+   "b": 40
+  },
+  {
+   "a": 39,
+   "b": 41
+  },
+  {
+   "a": 33,
+   "b": 41
+  },
+  {
+   "a": 41,
+   "b": 42
+  },
+  {
+   "a": 41,
+   "b": 43
+  },
+  {
+   "a": 43,
+   "b": 44
+  },
+  {
+   "a": 45,
+   "b": 46
+  },
+  {
+   "a": 45,
+   "b": 47
+  },
+  {
+   "a": 41,
+   "b": 47
+  },
+  {
+   "a": 47,
+   "b": 48
+  },
+  {
+   "a": 47,
+   "b": 49
+  },
+  {
+   "a": 49,
+   "b": 50
+  },
+  {
+   "a": 51,
+   "b": 52
+  },
+  {
+   "a": 51,
+   "b": 53
+  },
+  {
+   "a": 47,
+   "b": 53
+  },
+  {
+   "a": 53,
+   "b": 54
+  },
+  {
+   "a": 53,
+   "b": 55
+  },
+  {
+   "a": 55,
+   "b": 56
+  },
+  {
+   "a": 53,
+   "b": 57
+  },
+  {
+   "a": 28,
+   "b": 57
+  }
+ ],
+ "ports": [
+  {
+   "label": "A01  Bunks",
+   "cover": "Command_Vent_A_Bunks_Cover",
+   "node": 1,
+   "side": -1,
+   "deck": 0
+  },
+  {
+   "label": "A01  Kitchen",
+   "cover": "Command_Vent_A_Kitchen_Cover",
+   "node": 3,
+   "side": -1,
+   "deck": 0
+  },
+  {
+   "label": "A01  Stairs",
+   "cover": "Command_Vent_A_Stairs_Cover",
+   "node": 5,
+   "side": -1,
+   "deck": 0
+  },
+  {
+   "label": "A01  Medbay",
+   "cover": "Command_Vent_A_Medbay_Cover",
+   "node": 7,
+   "side": -1,
+   "deck": 0
+  },
+  {
+   "label": "A01  Security",
+   "cover": "Command_Vent_A_Security_Cover",
+   "node": 9,
+   "side": -1,
+   "deck": 0
+  },
+  {
+   "label": "A02  Receiving",
+   "cover": "Ore_Vent_A_Receiving_Cover",
+   "node": 11,
+   "side": -1,
+   "deck": 1
+  },
+  {
+   "label": "A02  Stairs",
+   "cover": "Ore_Vent_A_Stairs_Cover",
+   "node": 13,
+   "side": -1,
+   "deck": 1
+  },
+  {
+   "label": "A02  Assay",
+   "cover": "Ore_Vent_A_Assay_Cover",
+   "node": 15,
+   "side": -1,
+   "deck": 1
+  },
+  {
+   "label": "A03  Shield",
+   "cover": "Systems_Vent_A_Shield_Cover",
+   "node": 17,
+   "side": -1,
+   "deck": 2
+  },
+  {
+   "label": "A03  Stairs",
+   "cover": "Systems_Vent_A_Stairs_Cover",
+   "node": 19,
+   "side": -1,
+   "deck": 2
+  },
+  {
+   "label": "A03  Water",
+   "cover": "Systems_Vent_A_Water_Cover",
+   "node": 21,
+   "side": -1,
+   "deck": 2
+  },
+  {
+   "label": "A04  OreStore",
+   "cover": "Flight_Vent_A_OreStore_Cover",
+   "node": 23,
+   "side": -1,
+   "deck": 3
+  },
+  {
+   "label": "A04  Stairs",
+   "cover": "Flight_Vent_A_Stairs_Cover",
+   "node": 25,
+   "side": -1,
+   "deck": 3
+  },
+  {
+   "label": "A04  MiningBay",
+   "cover": "Flight_Vent_A_MiningBay_Cover",
+   "node": 27,
+   "side": -1,
+   "deck": 3
+  },
+  {
+   "label": "B01  Bunks",
+   "cover": "Command_Vent_B_Bunks_Cover",
+   "node": 30,
+   "side": 1,
+   "deck": 0
+  },
+  {
+   "label": "B01  Washroom",
+   "cover": "Command_Vent_B_Washroom_Cover",
+   "node": 32,
+   "side": 1,
+   "deck": 0
+  },
+  {
+   "label": "B01  Stairs",
+   "cover": "Command_Vent_B_Stairs_Cover",
+   "node": 34,
+   "side": 1,
+   "deck": 0
+  },
+  {
+   "label": "B01  Comms",
+   "cover": "Command_Vent_B_Comms_Cover",
+   "node": 36,
+   "side": 1,
+   "deck": 0
+  },
+  {
+   "label": "B01  Captain",
+   "cover": "Command_Vent_B_Captain_Cover",
+   "node": 38,
+   "side": 1,
+   "deck": 0
+  },
+  {
+   "label": "B02  Sort",
+   "cover": "Ore_Vent_B_Sort_Cover",
+   "node": 40,
+   "side": 1,
+   "deck": 1
+  },
+  {
+   "label": "B02  Stairs",
+   "cover": "Ore_Vent_B_Stairs_Cover",
+   "node": 42,
+   "side": 1,
+   "deck": 1
+  },
+  {
+   "label": "B02  Workshop",
+   "cover": "Ore_Vent_B_Workshop_Cover",
+   "node": 44,
+   "side": 1,
+   "deck": 1
+  },
+  {
+   "label": "B03  Engines",
+   "cover": "Systems_Vent_B_Engines_Cover",
+   "node": 46,
+   "side": 1,
+   "deck": 2
+  },
+  {
+   "label": "B03  Stairs",
+   "cover": "Systems_Vent_B_Stairs_Cover",
+   "node": 48,
+   "side": 1,
+   "deck": 2
+  },
+  {
+   "label": "B03  Oxygen",
+   "cover": "Systems_Vent_B_Oxygen_Cover",
+   "node": 50,
+   "side": 1,
+   "deck": 2
+  },
+  {
+   "label": "B04  Cargo",
+   "cover": "Flight_Vent_B_Cargo_Cover",
+   "node": 52,
+   "side": 1,
+   "deck": 3
+  },
+  {
+   "label": "B04  Stairs",
+   "cover": "Flight_Vent_B_Stairs_Cover",
+   "node": 54,
+   "side": 1,
+   "deck": 3
+  },
+  {
+   "label": "B04  LanderBay",
+   "cover": "Flight_Vent_B_LanderBay_Cover",
+   "node": 56,
+   "side": 1,
+   "deck": 3
+  }
+ ]
+}
