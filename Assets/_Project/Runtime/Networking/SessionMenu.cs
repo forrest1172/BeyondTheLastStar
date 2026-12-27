@@ -192,7 +192,7 @@ namespace BeyondTheLastStar.Networking
                 var p = player.transform.position;
                 faultHint.text = outside ?
                     (vessel.BeaconOnline ? "NAV LIGHT ONLINE   /   beacon_mount.stl recovered" : crew.AtBeacon ? "E    /    Reset navigation light" :
-                    $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, Simulation.EvaMotion.Service):F1} m") :
+                    $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, vessel.Airlock.Service):F1} m") :
                     "E    /    Reset gravity regulator";
             }
             if (survey) survey.Show(crew, playing);

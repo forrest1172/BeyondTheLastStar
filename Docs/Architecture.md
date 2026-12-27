@@ -166,9 +166,9 @@ Course subtracts astronomical positions in doubles before projecting a normalize
 
 The player owner requests a toggle over a reliable RPC. The server stores pitch in degrees (-85 to 85) or -128 for off. Late joiners receive that NetworkVariable. While lit, clients sample pitch at 10 Hz and retry lost changes until echoed. Remote beams use replicated body orientation. The owner follows the camera each frame. Batch servers create no lights. Rebuild all peers together.
 
-### KestrelTest (protocol 40)
+### KestrelTest (protocol 41)
 
-KestrelTest uses the existing network session, player motor, flight authority, exterior sky and survey system. VesselFlight selects seat and exit coordinates for the imported bridge. Both prompts and server validation use the same station ranges. Forward floor and window boxes supplement mesh collision. Rotate the prefab 180 degrees around Y to face the bridge along +Z. Temporary deck boxes smooth floor trim and imported mesh colliders provide walls and equipment. D01 roof and D32 side locks remain sealed.
+KestrelTest uses the existing network session, player motor, flight authority, exterior sky and survey system. VesselFlight selects seat and exit coordinates for the imported bridge. Both prompts and server validation use the same station ranges. Forward floor and window boxes supplement mesh collision. Rotate the prefab 180 degrees around Y to face the bridge along +Z. Temporary deck boxes smooth floor trim and imported mesh colliders provide walls and equipment. D01 is the roof EVA lock. D32 remains sealed for docking.
 
 Kestrel door slots follow D02-D13, D33-D36, D14-D18, D19-D25 and D26-D31 in that order. Deck boundaries are 0, 16, 21, 28 and 34. KestrelDoorModes stores 34 base-three digits below the high byte of deck breakers. FourDeckTest retains its original two-bit layout. Three snapshot words carry five bits of travel and target per door. The server validates the crew position, panel deck and expected switch state.
 
@@ -176,4 +176,10 @@ Each landing panel supports immediate server-authorized transfer while machinery
 
 Crew07 is a visual child of remote players on graphical peers. Root motion stays disabled. Planar displacement drives idle, walk and run. Pilot, survey and weightlessness select the corresponding clips. EVA phase selects the suit. Local first-person players and headless servers skip the visual child.
 
-Kestrel station interactions share the original console UI and server rules. Each imported station has a panel facing the player along its local positive X axis. The server checks range, side and line of sight from the motor before accepting a command. Inventory, survey pump checks and course publication are available on both ships. EVA and the regulator drill still require FourDeckTest.
+Kestrel station interactions share the original console UI and server rules. Each imported station has a panel facing the player along its local positive X axis. The server checks range, side and line of sight from the motor before accepting a command. Inventory, survey pump checks and course publication are available on both ships. The regulator drill still requires FourDeckTest.
+
+### D01 roof EVA
+
+The server admits one transfer at a time and keeps a permanent collision boundary for bystanders. The carriage takes the crew member into the chamber, waits for venting and ascends. On return it lowers the crew member and waits for pressure before opening the inner door. Clients animate the two closures from replicated crew phases. Pressure is a timed sequence. The prototype models the roof as a contact plane and uses a 5.5 m tether. FourDeckTest retains its side-wall contact plane.
+
+Automatic flight advances once per fixed physics step. Repeated network timestamps during catch-up would corrupt the surface velocity used for launch. Analytic planetary orbits continue using shared server time.

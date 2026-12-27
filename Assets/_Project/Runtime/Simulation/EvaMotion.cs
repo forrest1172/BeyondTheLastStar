@@ -3,15 +3,29 @@ using UnityEngine;
 
 namespace BeyondTheLastStar.Simulation
 {
-    public enum EvaPhase : byte { Cabin, Outbound, Latched, Drift, Reel, Inbound, Rewind, Docking }
+    public enum EvaPhase : byte { Cabin, Outbound, Latched, Drift, Reel, Inbound, Rewind, Docking, Venting, Rising, Pressurizing, Disembarking }
     public enum EvaAction : byte { Exit, Push, Return, Rewind }
 
     // Local position for presentation, inertial velocity for free flight.
     public sealed class EvaMotion
     {
-        public static readonly Vector3 Inside = new(8.75f, -6.99f, -9.5f);
-        public static readonly Vector3 Anchor = new(10.7f, -6.65f, -9.5f);
-        public static readonly Vector3 Service = Anchor + Vector3.forward * 4.2f;
+        public readonly Vector3 Inside, Anchor, Service, Normal;
+        private readonly Vector3 chamber;
+        private readonly bool roof;
+
+        public EvaMotion(bool roof = false)
+        {
+            this.roof = roof;
+            Normal = roof ? Vector3.up : Vector3.right;
+            Inside = roof ? new Vector3(6.3f, 1.14f, 20.85f) : new Vector3(8.75f, -6.99f, -9.5f);
+            Anchor = roof ? new Vector3(6.3f, 7.65f, 17.19f) : new Vector3(10.7f, -6.65f, -9.5f);
+            chamber = new Vector3(Anchor.x, Inside.y, Anchor.z);
+            Service = Anchor + Vector3.forward * 4.2f;
+        }
+
+        public static bool Cycling(EvaPhase phase) => phase is EvaPhase.Outbound or EvaPhase.Inbound
+            or EvaPhase.Venting or EvaPhase.Rising or EvaPhase.Pressurizing or EvaPhase.Disembarking;
+
         public const float LaunchSpeed = 2.5f;
         public const float Length = 5.5f;
         public EvaPhase Phase { get; private set; }
@@ -20,12 +34,12 @@ namespace BeyondTheLastStar.Simulation
         private float elapsed;
         private bool approaching;
 
-        public static bool Near(Vector3 p) => Vector3.Distance(p, Inside) <= 1.05f;
+        public bool Near(Vector3 p) => Vector3.Distance(p, Inside) <= 1.05f;
 
-        public static bool CanPush(Vector3 aim) => float.IsFinite(aim.sqrMagnitude) &&
-            Mathf.Abs(aim.sqrMagnitude - 1) <= .01f && aim.x >= -.2f;
+        public bool CanPush(Vector3 aim) => float.IsFinite(aim.sqrMagnitude) &&
+            Mathf.Abs(aim.sqrMagnitude - 1) <= .01f && Vector3.Dot(aim, Normal) >= -.2f;
 
-        public static bool AtService(Vector3 position) => Vector3.Distance(position, Service) < .15f;
+        public bool AtService(Vector3 position) => Vector3.Distance(position, Service) < .15f;
 
         public bool Request(EvaAction action, Vector3 point, Vector3 aim)
         {
@@ -37,7 +51,7 @@ namespace BeyondTheLastStar.Simulation
                 case EvaAction.Push when Phase == EvaPhase.Latched:
                     if (!CanPush(aim)) return false;
                     // Provide knuckle clearance when aiming parallel to the plating.
-                    aim.x = Mathf.Max(.12f, aim.x);
+                    aim += Normal * Mathf.Max(0, .12f - Vector3.Dot(aim, Normal));
                     approaching = !AtService(point);
                     impulse = aim.normalized * LaunchSpeed;
                     Phase = EvaPhase.Drift;
@@ -54,11 +68,43 @@ namespace BeyondTheLastStar.Simulation
             return true;
         }
 
+        private void Transition(EvaPhase next)
+        {
+            Phase = next;
+            elapsed = 0;
+        }
+
+        private void Move(ref CrewMotor motor, Vector3 goal, EvaPhase next, float dt, float delay)
+        {
+            if (elapsed < delay) return;
+            motor.Position = Vector3.MoveTowards(motor.Position, goal, 2.8f * dt);
+            if (motor.Position == goal) Transition(next);
+        }
+
         public void Step(ref CrewMotor motor, GalacticPose ship, float dt)
         {
             elapsed += dt;
             switch (Phase)
             {
+                case EvaPhase.Outbound when roof:
+                    if (elapsed < .55f) motor.Position = Vector3.MoveTowards(motor.Position, Inside, 2.8f * dt);
+                    else Move(ref motor, chamber, EvaPhase.Venting, dt, 0);
+                    break;
+                case EvaPhase.Venting:
+                    if (elapsed >= 1.5f) Transition(EvaPhase.Rising);
+                    break;
+                case EvaPhase.Rising:
+                    Move(ref motor, Anchor, EvaPhase.Latched, dt, .55f);
+                    break;
+                case EvaPhase.Inbound when roof:
+                    Move(ref motor, chamber, EvaPhase.Pressurizing, dt, .55f);
+                    break;
+                case EvaPhase.Pressurizing:
+                    if (elapsed >= 1.5f) Transition(EvaPhase.Disembarking);
+                    break;
+                case EvaPhase.Disembarking:
+                    Move(ref motor, Inside, EvaPhase.Cabin, dt, .55f);
+                    break;
                 case EvaPhase.Outbound:
                     motor.Position = Vector3.MoveTowards(motor.Position, elapsed < .55f ? Inside : Anchor, 2.8f * dt);
                     if (motor.Position == Anchor) Phase = EvaPhase.Latched;
@@ -76,11 +122,13 @@ namespace BeyondTheLastStar.Simulation
                     }
                     var next = inverse * (worldOffset + inertial * dt - shift);
                     var relative = inverse * (inertial - surface);
-                    bool contact = next.x <= Anchor.x && relative.x < 0;
-                    if (next.x < Anchor.x)
+                    float clearance = Vector3.Dot(next - Anchor, Normal);
+                    float inward = Vector3.Dot(relative, Normal);
+                    bool contact = clearance <= 0 && inward < 0;
+                    if (clearance < 0)
                     {
-                        next.x = Anchor.x;
-                        relative.x = Mathf.Max(0, relative.x);
+                        next -= Normal * clearance;
+                        relative -= Normal * Mathf.Min(0, inward);
                     }
                     var line = next - Anchor;
                     if (line.sqrMagnitude > Length * Length)

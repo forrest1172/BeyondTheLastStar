@@ -479,6 +479,7 @@ MonoBehaviour:
   alloy: {fileID: 2100000, guid: 3b0e98b63242cbb498537446f05552ad, type: 2}
   lettering: {fileID: 2100000, guid: 8b0bd122b264a104d81e3dbde16e55a4, type: 2}
   lighting: {fileID: 443258251}
+  guide: {fileID: 2100000, guid: c15a0c0febc44b24cbd32d2ae06511bb, type: 2}
 --- !u!1 &84666328 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6124197655018618757, guid: 344e77657a448204c97a22107bae88ee, type: 3}

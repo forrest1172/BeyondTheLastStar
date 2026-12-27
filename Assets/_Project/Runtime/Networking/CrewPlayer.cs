@@ -85,13 +85,13 @@ namespace BeyondTheLastStar.Networking
         private RepairRun repairRun;
         private NavigationRun navigationRun;
         private EvaRun evaRun;
-        private readonly EvaMotion eva = new();
+        private EvaMotion eva = new();
         public EvaPhase Phase { get; private set; }
         private LineRenderer tether;
         private Vector3 PushAim => Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
-        private float LineLength => Vector3.Distance(motor.Position, EvaMotion.Anchor);
-        public bool AtBeacon => Phase == EvaPhase.Latched && EvaMotion.AtService(motor.Position);
-        private string GripHint => !EvaMotion.CanPush(PushAim) ? "Turn away from hull" :
+        private float LineLength => Vector3.Distance(motor.Position, eva.Anchor);
+        public bool AtBeacon => Phase == EvaPhase.Latched && eva.AtService(motor.Position);
+        private string GripHint => !eva.CanPush(PushAim) ? "Turn away from hull" :
             LineLength < .1f && PushAim.z > .98f ? "SPACE   Push toward NAV" : "SPACE   Push off";
         public string EvaHint => Phase switch
         {
@@ -100,6 +100,9 @@ namespace BeyondTheLastStar.Networking
             EvaPhase.Drift => $"{(LineLength >= EvaMotion.Length - .03f ? "LINE TAUT" : "DRIFT")}   {motor.Velocity.magnitude:F1} m/s   /   {LineLength:F1} of {EvaMotion.Length:F1} m   /   R   To rail   /   E   Inside",
             EvaPhase.Rewind => "EVA    /    Returning to launch rail",
             EvaPhase.Docking => "EVA    /    Grabbing service rail",
+            EvaPhase.Venting => "AIRLOCK    /    Depressurizing",
+            EvaPhase.Pressurizing => "AIRLOCK    /    Restoring pressure",
+            EvaPhase.Rising => "AIRLOCK    /    Ascending to roof",
             EvaPhase.Reel => "EVA    /    Reeling in",
             _ => "AIRLOCK    /    Cycling"
         };
@@ -215,6 +218,7 @@ namespace BeyondTheLastStar.Networking
             chamber = FindAnyObjectByType<GravityChamber>();
             deck = FindAnyObjectByType<MovingDeck>();
             Vessel = FindAnyObjectByType<VesselFlight>();
+            eva = new EvaMotion(Vessel && Vessel.RoofLock != null);
             frameTime = Time.fixedTimeAsDouble;
             testing = deck && Array.IndexOf(Environment.GetCommandLineArgs(), "-testMovement") >= 0;
             if (Vessel && Array.IndexOf(Environment.GetCommandLineArgs(), "-testVessel") >= 0)
@@ -227,7 +231,7 @@ namespace BeyondTheLastStar.Networking
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testDrill") >= 0) repairRun = new RepairRun();
             if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testPower") >= 0) repairRun = new RepairRun(true);
-            if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
+            if (IsOwner && Vessel && Vessel.Decks != null && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testEva") >= 0) evaRun = new EvaRun();
             if (IsOwner && Vessel && Vessel.FourDeck && Application.isBatchMode &&
                 Array.IndexOf(Environment.GetCommandLineArgs(), "-testNavigation") >= 0) navigationRun = new NavigationRun();
@@ -399,7 +403,7 @@ namespace BeyondTheLastStar.Networking
                 jump = false;
                 Capture(false);
             }
-            else if (CanUseDeck && Vessel.FourDeck && EvaMotion.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
+            else if (CanUseDeck && eva.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
             else if (CanUseDeck && Vessel.NearPump(motor.Position)) ServiceRpc();
             else if (Vessel.Fault && VesselFlight.AtRegulator(motor.Position)) RepairRpc();
             else if (CanUseDeck && Vessel.Decks.PanelAt(motor.Position) >= 0)
@@ -633,25 +637,29 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void BeaconRpc()
         {
-            if (Vessel && Vessel.FourDeck && AtBeacon) Vessel.RestoreBeacon();
+            if (Vessel && Vessel.Decks != null && AtBeacon) Vessel.RestoreBeacon();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void EvaRpc(EvaAction action, Vector3 aim)
         {
-            if (!Vessel || !Vessel.FourDeck || Piloting || Surveying) return;
+            if (!Vessel || Vessel.Decks == null || Piloting || Surveying) return;
+            if (Vessel.RoofLock != null && (action == EvaAction.Exit || action == EvaAction.Return) &&
+                Vessel.RoofLock.Busy) return;
             if (eva.Request(action, motor.Position, aim)) SetPhase(eva.Phase);
         }
 
         private void SetPhase(EvaPhase next)
         {
             if (next == Phase) return;
-            bool crossing = next == EvaPhase.Outbound || next == EvaPhase.Inbound;
+            bool crossing = EvaMotion.Cycling(next);
             if (Vessel)
             {
-                if (Phase == EvaPhase.Outbound || Phase == EvaPhase.Inbound) Vessel.Crossings--;
+                Vessel.RoofLock?.Change(Phase, next);
+                if (EvaMotion.Cycling(Phase)) Vessel.Crossings--;
                 if (crossing) Vessel.Crossings++;
             }
+            if (next == EvaPhase.Latched && Phase == EvaPhase.Rising && IsOwner) yaw = pitch = 0;
             Phase = next;
             if (Application.isBatchMode) return;
             if (!tether && next != EvaPhase.Cabin)
@@ -676,7 +684,7 @@ namespace BeyondTheLastStar.Networking
         {
             if (tether && tether.enabled)
             {
-                tether.SetPosition(0, EvaMotion.Anchor + new Vector3(-.4f, -.3f, .85f));
+                tether.SetPosition(0, eva.Anchor + new Vector3(-.4f, -.3f, .85f));
                 tether.SetPosition(1, transform.position - Vector3.up * .28f);
             }
             if (deck && IsSpawned && IsOwner) deck.DisplayTime = frameTime;

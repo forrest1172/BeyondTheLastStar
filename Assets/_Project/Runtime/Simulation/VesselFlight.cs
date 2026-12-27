@@ -36,6 +36,8 @@ namespace BeyondTheLastStar.Simulation
             Vector3.Dot(p - Switchboard.position, Switchboard.forward) < -.1f;
         public bool NearPump(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Pump) : InReach(p, CoolantPump);
         public bool NearPrinter(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Printer) : InReach(p, Fabricator) && p.x > Fabricator.x;
+        public KestrelAirlock RoofLock { get; private set; }
+        public EvaMotion Airlock { get; private set; } = new();
         public int Crossings { get; set; }
         private Transform hatch;
         private Renderer beacon;
@@ -55,6 +57,8 @@ namespace BeyondTheLastStar.Simulation
         public string ServiceHint(Vector3 position, ulong viewer)
         {
             if (Decks == null) return null;
+            if (Airlock.Near(position)) return RoofLock?.Busy == true ? "AIRLOCK    /    Cycle in progress" :
+                "E    /    Cycle airlock and attach tether";
             if (NearChart(position)) return "E   /   Navigation   /   System map";
             if (NearPower(position)) return "E    /    Engineering power console";
             if (NearPrinter(position)) return "E   /   3D printer and locker";
@@ -116,7 +120,7 @@ namespace BeyondTheLastStar.Simulation
         private OrbitalSky sky;
         private BusLighting lighting;
         private int selected = StarSystem.Home;
-        private double orbitTime;
+        private double orbitTime, automaticTime;
 
         private void Awake()
         {
@@ -124,6 +128,9 @@ namespace BeyondTheLastStar.Simulation
             if (bridge)
             {
                 bridge.Initialize();
+                Airlock = new EvaMotion(true);
+                RoofLock = new KestrelAirlock(Airlock, bridge);
+                TetherMaterial = bridge.Guide;
                 if (!Application.isBatchMode)
                 {
                     lighting = bridge.gameObject.AddComponent<BusLighting>();
@@ -196,6 +203,7 @@ namespace BeyondTheLastStar.Simulation
             Pilot = Empty;
             Ship = displayed = Initial;
             Exterior.Reset(StartPoint);
+            automaticTime = 0;
             Automatic = true;
             Braking = false;
             Velocity = thrust = turn = Vector3.zero;
@@ -256,9 +264,11 @@ namespace BeyondTheLastStar.Simulation
             }
             if (Automatic)
             {
-                double t = manager.ServerTime.Time;
-                Ship = Sample(t);
-                Velocity = GalacticPose.Relative(Sample(t + 0.02).Position, Ship.Position) / 0.02f;
+                // Network time may repeat during catch-up ticks. EVA needs one pose per physics step.
+                automaticTime += Time.fixedDeltaTime;
+                var previous = Ship;
+                Ship = Sample(automaticTime);
+                Velocity = GalacticPose.Relative(Ship.Position, previous.Position) / Time.fixedDeltaTime;
                 return;
             }
             if (Grid.Machinery) Survey.Step(Fix, Time.fixedDeltaTime, SystemData.Seed);
@@ -309,6 +319,7 @@ namespace BeyondTheLastStar.Simulation
 
         private void LateUpdate()
         {
+            RoofLock?.Present(BeaconOnline);
             if (hatch)
             {
                 beacon.sharedMaterial = BeaconOnline ? onlineLight : offline;
@@ -344,7 +355,6 @@ namespace BeyondTheLastStar.Simulation
             if (bridge) return position.z < 30 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
                 "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
             if (position.z > 5) return "COCKPIT    /    E    Left: helm     Right: survey console";
-            if (fourDeck && EvaMotion.Near(position)) return "E    /    Cycle airlock and attach tether";
             if (fourDeck)
             {
                 int deck = Mathf.Clamp(Mathf.RoundToInt((1 - position.y) / 4), 0, 3);

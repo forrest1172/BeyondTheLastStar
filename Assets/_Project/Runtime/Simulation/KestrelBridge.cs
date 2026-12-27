@@ -7,6 +7,8 @@ namespace BeyondTheLastStar.Simulation
     {
         [SerializeField] private Material alloy, lettering;
         [SerializeField] private Transform lighting;
+        [SerializeField] private Material guide;
+        public Material Guide => guide;
         public Transform Lighting => lighting;
         public Transform Hull { get; private set; }
         public static readonly string[] Groups = { "Command", "Ore", "Systems", "Flight" };

@@ -161,7 +161,7 @@ Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming
 
 ### KestrelTest bridge
 
-Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 40.
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 41.
 
 On KestrelTest use E at the panel beside D02 or the bridge-side panel. Set door 1 to soft, press E at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.
 
@@ -170,3 +170,7 @@ Walk aft through D35, around the central Forum console and out D34. Turn toward 
 ### Kestrel station checks
 
 Use E at the port bridge table. Inspect a different body, plot and confirm the destination on another crew member's display. Bank two mined units at survey. At the D02 printer select coolant_seal.stl and print. Store and retrieve it, then use G to drop and E to collect. On D03 install it with E at the coolant panel. Confirm the seal is consumed and cooling restored. Check that disabling machinery at D03 stops the printer and lift. Restore machinery before leaving. Try the same commands from behind the panels and from another deck to confirm rejection.
+
+### Kestrel roof EVA regression
+
+Build KestrelTest for Windows and run `Tools/Test-NetworkSpawn.ps1 -Eva -Player ./Builds/KestrelTest/KestrelTest.exe`. The host takes the helm, client 1 walks to D01 and a third observer joins during drift. Expect three EVA PASS lines after tether extension, rewind, repair and return. In the editor also try automatic flight, check that adjacent crew cannot walk through the cycling hatch, and verify the printer file unlock.
