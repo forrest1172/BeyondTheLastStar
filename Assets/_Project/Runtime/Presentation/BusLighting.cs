@@ -13,6 +13,7 @@ namespace BeyondTheLastStar.Presentation
         private readonly List<Renderer> machines = new();
         private readonly float[] levels = { -1,-1,-1,-1 };
         private MaterialPropertyBlock block;
+        private readonly List<(Renderer surface, int deck)> surfaces = new();
         private VesselFlight ship;
         private TextMesh status;
         private Material lamp;
@@ -21,14 +22,15 @@ namespace BeyondTheLastStar.Presentation
         private Color ambient;
         private float reflections;
         private AmbientMode ambientMode;
+        private int visibleDeck = -1;
         private int lastState = -1;
         private bool fault;
 
-        public void Initialize(VesselFlight vessel)
+        public void Initialize(VesselFlight vessel, KestrelBridge bridge = null)
         {
             ship = vessel;
             block = new MaterialPropertyBlock();
-            status = transform.Find("Bus status").GetComponent<TextMesh>();
+            if (!bridge) status = transform.Find("Bus status").GetComponent<TextMesh>();
             ambientMode = RenderSettings.ambientMode;
             ambient = RenderSettings.ambientLight;
             reflections = RenderSettings.reflectionIntensity;
@@ -41,6 +43,40 @@ namespace BeyondTheLastStar.Presentation
             sun.shadowNormalBias = .15f;
             sun.shadowBias = .035f;
             RenderSettings.sun = sun;
+            if (bridge)
+            {
+                RenderSettings.ambientLight = new Color(.018f,.022f,.035f);
+                RenderSettings.reflectionIntensity = .008f;
+                foreach (var lamp in bridge.Lighting.GetComponentsInChildren<Light>())
+                {
+                    lamp.range = 4.7f;
+                    lamp.spotAngle = 158;
+                    lights.Add((lamp, 0, 8));
+                }
+                foreach (var surface in bridge.Hull.GetComponentsInChildren<Renderer>())
+                {
+                    if (surface.name.Contains("_BUTTON_")) continue;
+                    int deck = System.Array.FindIndex(KestrelBridge.Groups, group => surface.name.StartsWith(group + "_"));
+                    if (deck >= 0) surfaces.Add((surface,deck));
+                }
+                for (int deck = 0; deck < 4; deck++)
+                {
+                    // Small local fills illuminate vertical surfaces without reaching the next deck.
+                    Fill(KestrelBridge.Landing(deck) + new Vector3(.4f,1.1f,-.45f),deck);
+                    for (int z = -34; z <= 36; z += 6)
+                    {
+                        if (deck != 0 || z < 14) Ceiling(new Vector3(0, 3.3f - 5*deck, z), deck, 9);
+                        foreach (int side in new[] { -1, 1 })
+                        {
+                            Ceiling(new Vector3(14*side, 3.3f - 5*deck, z), deck, 9);
+                            Ceiling(new Vector3(7*side, 3.3f - 5*deck, z), deck, 9);
+                        }
+                    }
+                }
+                Fill(new Vector3(0,2.35f,28),0);
+                Fill(new Vector3(0,2.35f,31.4f),0);
+                return;
+            }
 
             foreach (var pool in transform.root.GetComponentsInChildren<Light>())
                 if (pool.type == LightType.Point) lights.Add((pool,0,pool.intensity));
@@ -78,6 +114,17 @@ namespace BeyondTheLastStar.Presentation
             }
         }
 
+        private void Fill(Vector3 point, int deck)
+        {
+            var light = new GameObject("Panel light").AddComponent<Light>();
+            light.transform.SetParent(transform, false);
+            light.transform.position = point;
+            light.type = LightType.Point;
+            light.range = 2.6f;
+            light.color = new Color(.75f,.89f,1);
+            lights.Add((light,deck,3.5f));
+        }
+
         private void Ceiling(Vector3 point, int deck, float strength)
         {
             var light = new GameObject("Cabin downlight").AddComponent<Light>();
@@ -105,17 +152,33 @@ namespace BeyondTheLastStar.Presentation
         private void LateUpdate()
         {
             var grid = ship.Grid;
+            if (surfaces.Count > 0 && Camera.main)
+            {
+                int deck = Mathf.Clamp(Mathf.RoundToInt((1.7f - Camera.main.transform.position.y) / 5), 0, 3);
+                if (visibleDeck != deck)
+                {
+                    if (visibleDeck >= 0) levels[visibleDeck] = -1;
+                    levels[deck] = -1;
+                    visibleDeck = deck;
+                }
+            }
             for (int i = 0; i < levels.Length; i++)
             {
                 float level = ship.Decks.Lights(i) ? grid.LampLevel(i) : 0;
                 if (levels[i] == level) continue;
                 levels[i] = level;
+                if (visibleDeck == i)
+                    RenderSettings.ambientLight = Color.Lerp(new Color(.018f,.022f,.035f),
+                        new Color(.22f,.26f,.32f), level);
                 foreach (var item in lights)
                 {
                     if (item.deck != i) continue;
-                    item.light.enabled = level > 0;
+                    item.light.enabled = level > 0 && (visibleDeck < 0 || visibleDeck == i);
                     item.light.intensity = item.intensity * level;
                 }
+                block.SetColor("_EmissionColor", Color.white * (.55f * level));
+                foreach (var item in surfaces)
+                    if (item.deck == i) item.surface.SetPropertyBlock(block);
                 block.SetColor("_EmissionColor", new Color(.32f,.62f,.8f) * level);
                 foreach (var item in fixtures)
                 {
@@ -124,7 +187,7 @@ namespace BeyondTheLastStar.Presentation
                     item.fixture.SetPropertyBlock(block);
                 }
             }
-            if (lastState == grid.State && fault == ship.Fault) return;
+            if (!status || (lastState == grid.State && fault == ship.Fault)) return;
             fault = ship.Fault;
             lastState = grid.State;
             foreach (var item in machines) item.enabled = grid.Machinery;

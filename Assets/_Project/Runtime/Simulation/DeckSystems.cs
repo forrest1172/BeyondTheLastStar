@@ -31,22 +31,32 @@ namespace BeyondTheLastStar.Simulation
         public ulong Settings { get; private set; }
         public ulong UpperMotion { get; private set; }
         public ulong LowerMotion { get; private set; }
-        public byte Breakers => (byte)(Settings >> 48);
+        public ulong ExtraMotion { get; private set; }
+        public bool Kestrel => bridge;
+        public int First(int deck) => bridge ? KestrelBridge.First[deck] : Slots * deck;
+        private int DeckOf(int id) => bridge ? (id < First(1) ? 0 : id < First(2) ? 1 : id < First(3) ? 2 : 3) : id / Slots;
+        private int BreakerShift => bridge ? 56 : 48;
+        public byte Breakers => (byte)(Settings >> BreakerShift);
         public bool Lights(int deck) => (Breakers & (1 << deck)) == 0;
         public bool Vent(int deck) => (Breakers & (16 << deck)) == 0;
-        public DoorMode Mode(int id) => (DoorMode)((Settings >> (id * 2)) & 3);
+        public DoorMode Mode(int id) => bridge ? KestrelDoorModes.Read(Settings, id) : (DoorMode)((Settings >> (id * 2)) & 3);
         public bool IsOpen(int id) => (Motion(id) & 16) != 0;
-        private int Motion(int id) => (int)(((id < 12 ? UpperMotion : LowerMotion) >> (id % 12 * 5)) & 31);
+        private int Motion(int id) => (int)(((id < 12 ? UpperMotion : id < 24 ? LowerMotion : ExtraMotion) >> (id % 12 * 5)) & 31);
 
         private readonly KestrelBridge bridge;
 
         public DeckSystems(KestrelBridge bridge)
         {
             this.bridge = bridge;
-            Rooms = new string[24];
-            Rooms[0] = "D02 BRIDGE";
-            rules[0] = new HydraulicDoor();
-            centers[0] = bridge.Center;
+            Rooms = new string[KestrelDoorModes.Count];
+            rules = new HydraulicDoor[KestrelDoorModes.Count];
+            centers = new Vector3[KestrelDoorModes.Count];
+            for (int id = 0; id < Rooms.Length; id++)
+            {
+                Rooms[id] = bridge[id].Name;
+                centers[id] = bridge[id].Center;
+                rules[id] = new HydraulicDoor();
+            }
             Reset();
         }
 
@@ -85,7 +95,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void Reset()
         {
-            Settings = UpperMotion = LowerMotion = 0;
+            Settings = UpperMotion = LowerMotion = ExtraMotion = 0;
             received = false;
             foreach (var rule in rules) rule?.Reset();
             Present(false);
@@ -93,7 +103,7 @@ namespace BeyondTheLastStar.Simulation
 
         public int PanelAt(Vector3 p)
         {
-            if (bridge) return bridge.AtPanel(p) ? 0 : -1;
+            if (bridge) return bridge.PanelAt(p);
             for (int i = 0; i < panels.Length; i++)
                 if (p.x > -1.95f && Vector3.Distance(p, panels[i]) < 1.52f) return i;
             return -1;
@@ -101,7 +111,7 @@ namespace BeyondTheLastStar.Simulation
 
         public int ButtonAt(Vector3 p)
         {
-            if (bridge) return bridge.AtButton(p) ? 0 : -1;
+            if (bridge) return bridge.ButtonAt(p);
             int closest = -1;
             float distance = 1.68f;
             for (int i = 0; i < rules.Length; i++)
@@ -120,6 +130,7 @@ namespace BeyondTheLastStar.Simulation
         public string Hint(Vector3 p)
         {
             int deck = PanelAt(p);
+            if (bridge && KestrelBridge.LiftAt(p) >= 0) return $"E   /   Lift and D0{deck+1} controls";
             if (deck >= 0) return $"E   /   D0{deck+1} deck controls";
             int id = ButtonAt(p);
             if (id < 0) return null;
@@ -136,7 +147,7 @@ namespace BeyondTheLastStar.Simulation
         public bool Command(Vector3 p, int id, DeckCommand command, ulong expected)
         {
             if ((uint)id >= rules.Length || rules[id] == null || Settings != expected ||
-                PanelAt(p) != id / Slots) return false;
+                PanelAt(p) != DeckOf(id)) return false;
             int shift = id * 2;
             switch (command)
             {
@@ -144,18 +155,19 @@ namespace BeyondTheLastStar.Simulation
                 case DeckCommand.Soft:
                 case DeckCommand.Hard:
                     rules[id].SetMode((DoorMode)command);
-                    Settings = (Settings & ~(3UL << shift)) | ((ulong)command << shift);
+                    Settings = bridge ? KestrelDoorModes.Write(Settings, id, (DoorMode)command) :
+                        (Settings & ~(3UL << shift)) | ((ulong)command << shift);
                     return true;
                 case DeckCommand.Override: return rules[id].Request(true);
-                case DeckCommand.Lights: Settings ^= 1UL << (48 + id / Slots); return true;
-                case DeckCommand.Ventilation: Settings ^= 1UL << (52 + id / Slots); return true;
+                case DeckCommand.Lights: Settings ^= 1UL << (BreakerShift + DeckOf(id)); return true;
+                case DeckCommand.Ventilation: Settings ^= 1UL << (BreakerShift + 4 + DeckOf(id)); return true;
                 default: return false;
             }
         }
 
         public void Step(NetworkManager net, float dt, bool blackout)
         {
-            ulong upper = 0, lower = 0;
+            ulong upper = 0, lower = 0, extra = 0;
             for (int id = 0; id < rules.Length; id++)
             {
                 var door = rules[id];
@@ -167,11 +179,7 @@ namespace BeyondTheLastStar.Simulation
                     var delta = client.PlayerObject.transform.position - centers[id];
                     if (bridge)
                     {
-                        if (Mathf.Abs(delta.y) < 2 && Mathf.Abs(delta.x) < 2.3f)
-                        {
-                            near |= Mathf.Abs(delta.z) < 4;
-                            blocked |= Mathf.Abs(delta.z) < 1.05f;
-                        }
+                        bridge[id].Sense(delta, ref near, ref blocked);
                         continue;
                     }
                     if (Mathf.Abs(delta.y) > 1.95f || Mathf.Abs(delta.z) > widths[id] * .5f + .48f) continue;
@@ -182,16 +190,17 @@ namespace BeyondTheLastStar.Simulation
                 // 5 bits per doorway: target and normalized aperture. Late joiners receive the current travel.
                 ulong motion = (ulong)(Mathf.RoundToInt(15 * door.Travel) | (door.Opening ? 16 : 0)) << (id % 12 * 5);
                 if (id < 12) upper |= motion;
-                else lower |= motion;
+                else if (id < 24) lower |= motion; else extra |= motion;
             }
-            Apply(Settings, upper, lower);
+            Apply(Settings, upper, lower, extra);
         }
 
-        public void Apply(ulong settings, ulong upper, ulong lower)
+        public void Apply(ulong settings, ulong upper, ulong lower, ulong extra)
         {
             Settings = settings;
             UpperMotion = upper;
             LowerMotion = lower;
+            ExtraMotion = extra;
             Present(received);
             received = true;
         }
@@ -200,7 +209,8 @@ namespace BeyondTheLastStar.Simulation
         {
             if (bridge)
             {
-                bridge.Present(Mode(0), IsOpen(0), (Motion(0) & 15) / 15f, play);
+                for (int i = 0; i < rules.Length; i++)
+                    bridge[i].Present(Mode(i), IsOpen(i), (Motion(i) & 15) / 15f, play);
                 return;
             }
             for (int i = 0; i < views.Length; i++)

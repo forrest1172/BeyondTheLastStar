@@ -2,6 +2,28 @@ namespace BeyondTheLastStar.Core.Power
 {
     public enum DoorMode : byte { Active, SoftLock, HardLock }
 
+    // Kestrel has 34 interior doors. Their ternary digits fit below eight breaker bits.
+    public static class KestrelDoorModes
+    {
+        public const int Count = 34;
+        private const ulong Mask = (1UL << 56) - 1;
+        private static readonly ulong[] Weights = new ulong[Count];
+
+        static KestrelDoorModes()
+        {
+            Weights[0] = 1;
+            for (int i = 1; i < Count; i++) Weights[i] = Weights[i-1] * 3;
+        }
+
+        public static DoorMode Read(ulong state, int id) => (DoorMode)(((state & Mask) / Weights[id]) % 3);
+
+        public static ulong Write(ulong state, int id, DoorMode mode)
+        {
+            if ((byte)mode > (byte)DoorMode.HardLock) throw new System.ArgumentOutOfRangeException(nameof(mode));
+            return state - (ulong)Read(state, id) * Weights[id] + (ulong)mode * Weights[id];
+        }
+    }
+
     public sealed class HydraulicDoor
     {
         public DoorMode Mode { get; private set; }

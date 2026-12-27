@@ -5,81 +5,146 @@ namespace BeyondTheLastStar.Simulation
 {
     public sealed class KestrelBridge : MonoBehaviour
     {
-        [SerializeField] private Transform left, right;
-        [SerializeField] private Renderer corridorButton, bridgeButton;
         [SerializeField] private Material alloy, lettering;
         [SerializeField] private Transform lighting;
-        private static readonly Vector3 CorridorPanel = new(-2.1f, 1.52f, 26);
+        public Transform Lighting => lighting;
+        public Transform Hull { get; private set; }
+        public static readonly string[] Groups = { "Command", "Ore", "Systems", "Flight" };
+        public static readonly int[] First = { 0, 16, 21, 28, 34 };
+        private static readonly Vector3 CorridorPanel = new(-2.6f, 1.52f, 29.10f);
         private static readonly Vector3 BridgePanel = new(2.7f, 1.52f, 30.18f);
-        private Vector3 leftOpen, rightOpen;
-        private Light[] lamps;
-        private float[] levels;
-        private VesselFlight vessel;
-        private AudioSource source;
-        private AudioClip open, close;
-        private bool opening;
-        private DoorMode mode = (DoorMode)255;
-        public Vector3 Center { get; private set; }
+        private readonly Door[] doors = new Door[KestrelDoorModes.Count];
 
         public static Vector3 Spawn(int slot) =>
             new(slot % 2 == 0 ? -.62f : .62f, 1.16f, 25f - 1.4f * (slot / 2));
 
-        public void Initialize(VesselFlight ship)
+        public static Vector3 Landing(int deck) => new(-14.91f, 1.16f - 5 * deck, 6);
+        private static Vector3 LiftPanel(int deck) => Landing(deck) + new Vector3(1.86f,.36f,1.26f);
+
+        public void Initialize()
         {
-            vessel = ship;
-            leftOpen = left.position;
-            rightOpen = right.position;
-            Center = (left.GetComponent<Renderer>().bounds.center + right.GetComponent<Renderer>().bounds.center) * .5f;
-            DoorView.Panel(transform, alloy, CorridorPanel, 0, lettering, alloy);
+            Hull = GameObject.Find("Kestrel").transform;
+            DoorView.Panel(transform, alloy, CorridorPanel, 0, lettering, alloy).rotation = Quaternion.Euler(0,90,0);
             DoorView.Panel(transform, alloy, BridgePanel, 0, lettering, alloy).rotation = Quaternion.Euler(0,-90,0);
-            lamps = lighting.GetComponentsInChildren<Light>();
-            levels = System.Array.ConvertAll(lamps, lamp => lamp.intensity);
-            if (Application.isBatchMode) return;
-            var audio = new GameObject("Bridge hydraulics");
-            audio.transform.SetParent(transform, false);
-            audio.transform.position = Center;
-            source = audio.AddComponent<AudioSource>();
-            source.spatialBlend = 1;
-            source.dopplerLevel = 0;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            source.maxDistance = 8;
-            open = Resources.Load<AudioClip>("Hydraulics/Open");
-            close = Resources.Load<AudioClip>("Hydraulics/Close");
+            for (int deck = 0; deck < 4; deck++)
+            {
+                DoorView.Panel(transform, alloy, LiftPanel(deck), deck, lettering, alloy, true).rotation = Quaternion.Euler(0,90,0);
+                // Keep the shaft sealed during instant landing transfers.
+                var barrier = new GameObject("Lift landing").AddComponent<BoxCollider>();
+                barrier.transform.SetParent(transform, false);
+                barrier.transform.position = Landing(deck) + new Vector3(0,.5f,1.67f);
+                barrier.size = new Vector3(3.1f,3.3f,.19f);
+            }
+
+            var open = Resources.Load<AudioClip>("Hydraulics/Open");
+            var close = Resources.Load<AudioClip>("Hydraulics/Close");
+            foreach (var button in Hull.GetComponentsInChildren<Renderer>())
+            {
+                int split = button.name.IndexOf("_BUTTON_A_", System.StringComparison.Ordinal);
+                if (split < 0) continue;
+                string prefix = button.name.Substring(0, split);
+                int n = int.Parse(prefix.Substring(prefix.Length - 2));
+                if (n == 1 || n == 32) continue; // exterior locks
+                int id = n >= 33 ? n - 21 : n <= 13 ? n - 2 : n + 2;
+                doors[id] = new Door(prefix, button, open, close);
+            }
         }
 
-        public bool AtPanel(Vector3 p) =>
-            (p.x > CorridorPanel.x && Vector3.Distance(p, CorridorPanel) < 1.52f) ||
-            (p.z > BridgePanel.z && Vector3.Distance(p, BridgePanel) < 1.52f);
-
-        public bool AtButton(Vector3 p) => Vector3.Distance(p,
-            (p.z < Center.z ? corridorButton : bridgeButton).bounds.center) < 1.65f;
-
-        public void Present(DoorMode next, bool target, float travel, bool play)
+        public int PanelAt(Vector3 p)
         {
-            var offset = Vector3.right * (1.32f * (1 - Mathf.SmoothStep(0, 1, travel)));
-            left.position = leftOpen + offset;
-            right.position = rightOpen - offset;
-            if (mode != next)
-            {
-                mode = next;
-                var color = mode == DoorMode.Active ? Color.cyan :
-                    mode == DoorMode.SoftLock ? new Color(1,.55f,.05f) : Color.red;
-                DoorView.Tint(corridorButton, color);
-                DoorView.Tint(bridgeButton, color);
-            }
-            if (play && target != opening && source)
-            {
-                source.clip = target ? open : close;
-                source.Play();
-            }
-            opening = target;
+            if ((p.z < CorridorPanel.z && Vector3.Distance(p, CorridorPanel) < 1.52f) ||
+                (p.z > BridgePanel.z && Vector3.Distance(p, BridgePanel) < 1.52f)) return 0;
+            return LiftAt(p);
         }
 
-        private void LateUpdate()
+        public static int LiftAt(Vector3 p)
         {
-            if (!vessel || Application.isBatchMode) return;
-            float level = vessel.Decks.Lights(0) ? vessel.Grid.LampLevel(0) : 0;
-            for (int i = 0; i < lamps.Length; i++) lamps[i].intensity = levels[i] * level;
+            for (int i = 0; i < 4; i++)
+                if (p.z < LiftPanel(i).z && Vector3.Distance(p, LiftPanel(i)) < 1.85f) return i;
+            return -1;
+        }
+
+        public int ButtonAt(Vector3 p)
+        {
+            for (int i = 0; i < doors.Length; i++)
+                if (doors[i].AtButton(p)) return i;
+            return -1;
+        }
+
+        public Door this[int id] => doors[id];
+
+        public sealed class Door
+        {
+            private readonly Renderer left, right, a, b;
+            private readonly Vector3 leftOpen, rightOpen, axis;
+            public readonly Vector3 Center;
+            public readonly string Name;
+            private readonly AudioSource source;
+            private readonly AudioClip open, close;
+            private bool opening;
+            private DoorMode mode = (DoorMode)255;
+            private float last = -1;
+
+            public Door(string prefix, Renderer button, AudioClip up, AudioClip down)
+            {
+                left = GameObject.Find(prefix + "_L").GetComponent<Renderer>();
+                right = GameObject.Find(prefix + "_R").GetComponent<Renderer>();
+                a = button;
+                b = GameObject.Find(a.name.Replace("_BUTTON_A_", "_BUTTON_B_")).GetComponent<Renderer>();
+                Name = prefix.Substring(prefix.Length - 3) + " " + a.name.Substring(prefix.Length + 10).Replace('_',' ');
+                leftOpen = left.transform.position;
+                rightOpen = right.transform.position;
+                Center = (left.bounds.center + right.bounds.center) * .5f;
+                axis = (right.bounds.center - left.bounds.center).normalized;
+                if (Application.isBatchMode) return;
+                open = up;
+                close = down;
+                source = a.gameObject.AddComponent<AudioSource>();
+                source.spatialBlend = 1;
+                source.dopplerLevel = 0;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.maxDistance = 8;
+            }
+
+            public bool AtButton(Vector3 p)
+            {
+                var normal = Vector3.Cross(axis, Vector3.up);
+                var side = Vector3.Dot(p - Center, normal) * Vector3.Dot(a.bounds.center - Center, normal);
+                return Vector3.Distance(p, (side > 0 ? a : b).bounds.center) < 1.65f;
+            }
+
+            public void Sense(Vector3 delta, ref bool near, ref bool blocked)
+            {
+                if (Mathf.Abs(delta.y) >= 2 || Mathf.Abs(Vector3.Dot(delta, axis)) >= 2.3f) return;
+                float distance = Mathf.Abs(delta.x * axis.z - delta.z * axis.x);
+                near |= distance < 4;
+                blocked |= distance < 1.05f;
+            }
+
+            public void Present(DoorMode next, bool target, float travel, bool play)
+            {
+                if (last != travel)
+                {
+                    var offset = axis * (1.32f * (1 - Mathf.SmoothStep(0, 1, travel)));
+                    left.transform.position = leftOpen + offset;
+                    right.transform.position = rightOpen - offset;
+                    last = travel;
+                }
+                if (mode != next)
+                {
+                    mode = next;
+                    var color = mode == DoorMode.Active ? Color.cyan :
+                        mode == DoorMode.SoftLock ? new Color(1,.55f,.05f) : Color.red;
+                    DoorView.Tint(a, color);
+                    DoorView.Tint(b, color);
+                }
+                if (play && target != opening && source)
+                {
+                    source.clip = target ? open : close;
+                    source.Play();
+                }
+                opening = target;
+            }
         }
     }
 }

@@ -5,6 +5,24 @@ namespace BeyondTheLastStar.Tests
 {
     public class HydraulicDoorTests
     {
+        [Test]
+        public void AllKestrelLocksRoundTripWithoutChangingDeckBreakers()
+        {
+            const ulong breakers = 0xABUL << 56;
+            ulong state = breakers;
+            for (int i = 0; i < KestrelDoorModes.Count; i++)
+                state = KestrelDoorModes.Write(state, i, DoorMode.HardLock);
+            Assert.AreEqual(0xABUL, state >> 56);
+            for (int i = KestrelDoorModes.Count-1; i >= 0; i--)
+            {
+                Assert.AreEqual(DoorMode.HardLock, KestrelDoorModes.Read(state, i));
+                state = KestrelDoorModes.Write(state, i, (DoorMode)(i % 3));
+            }
+            for (int i = 0; i < KestrelDoorModes.Count; i++)
+                Assert.AreEqual((DoorMode)(i % 3), KestrelDoorModes.Read(state, i));
+            Assert.AreEqual(0xABUL, state >> 56);
+        }
+
         [TestCase(DoorMode.Active)]
         [TestCase(DoorMode.SoftLock)]
         [TestCase(DoorMode.HardLock)]

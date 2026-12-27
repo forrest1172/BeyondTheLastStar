@@ -123,7 +123,12 @@ namespace BeyondTheLastStar.Simulation
             bridge = FindAnyObjectByType<KestrelBridge>();
             if (bridge)
             {
-                bridge.Initialize(this);
+                bridge.Initialize();
+                if (!Application.isBatchMode)
+                {
+                    lighting = bridge.gameObject.AddComponent<BusLighting>();
+                    lighting.Initialize(this, bridge);
+                }
                 Decks = new DeckSystems(bridge);
             }
             if (fourDeck)
@@ -272,7 +277,7 @@ namespace BeyondTheLastStar.Simulation
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
             int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
-            ulong decks, ulong upper, ulong lower, byte destination)
+            ulong decks, ulong upper, ulong lower, ulong extra, byte destination)
         {
             if (tick <= latest) return;
             SetSeed(seed);
@@ -282,7 +287,7 @@ namespace BeyondTheLastStar.Simulation
             Fault = fault;
             BeaconOnline = online;
             Grid.Restore(power, recovery);
-            Decks?.Apply(decks, upper, lower);
+            Decks?.Apply(decks, upper, lower, extra);
             Survey.Restore(surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, pump, restoreSeal: false);
             prints.Apply(Survey.Inventory);
             Pilot = pilot;

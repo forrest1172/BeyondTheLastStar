@@ -454,6 +454,22 @@ namespace BeyondTheLastStar.Networking
             if (CanUseDeck) Vessel.Decks.Command(motor.Position, id, command, expected);
         }
 
+        public bool AtLift => CanUseDeck && Vessel.Decks.Kestrel && KestrelBridge.LiftAt(motor.Position) >= 0;
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        public void LiftRpc(int destination)
+        {
+            if (!AtLift || !Vessel.Grid.Machinery || (uint)destination >= 4 ||
+                destination == KestrelBridge.LiftAt(motor.Position)) return;
+            var next = KestrelBridge.Landing(destination) + new Vector3(.75f,0,.2f);
+            var axis = Vector3.up * CrewMotor.HalfSegment;
+            if (Physics.CheckCapsule(next - axis, next + axis, CrewMotor.Radius,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return;
+            motor.Position = next;
+            motor.Velocity = Vector3.zero;
+            transform.position = next;
+        }
+
         public bool FabricatorOpen { get; private set; }
         private bool packOpen;
         private bool AtPress => CanHandle && VesselFlight.NearPrinter(motor.Position);
@@ -599,10 +615,10 @@ namespace BeyondTheLastStar.Networking
         private void FlightStateRpc(int step, int seed, ulong pilot, bool automatic, double x, double y, double z,
             Quaternion rotation, Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
             int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool beacon, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
-            ulong decks, ulong upper, ulong lower, byte destination)
+            ulong decks, ulong upper, ulong lower, ulong extra, byte destination)
         {
             Vessel.Receive(step, seed, pilot, automatic, new Unity.Mathematics.double3(x, y, z), rotation, velocity,
-                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump, prints, power, recovery, decks, upper, lower, destination);
+                braking, surveyor, armed, progress, ore, cargo, buffer, heat, cutting, tripped, fault, beacon, pump, prints, power, recovery, decks, upper, lower, extra, destination);
             if (reportMining && Vessel.Survey.Complete)
             {
                 reportMining = false;
@@ -823,7 +839,7 @@ namespace BeyondTheLastStar.Networking
                     Vessel.Survey.Heat, Vessel.Survey.Cutting, Vessel.Survey.Tripped, Vessel.Fault, Vessel.BeaconOnline, Vessel.Survey.Pump,
                     new PrinterSnapshot(Vessel.Survey.Inventory),
                     Vessel.Grid.State, Vessel.Grid.Recovery, Vessel.Decks?.Settings ?? 0,
-                    Vessel.Decks?.UpperMotion ?? 0, Vessel.Decks?.LowerMotion ?? 0, (byte)Vessel.Destination);
+                    Vessel.Decks?.UpperMotion ?? 0, Vessel.Decks?.LowerMotion ?? 0, Vessel.Decks?.ExtraMotion ?? 0, (byte)Vessel.Destination);
             traversal?.Observe(OwnerClientId, motor.Position, Vessel);
             CheckDeck(motor.Position, motor.Velocity);
             CheckMovement(motor.Position);
