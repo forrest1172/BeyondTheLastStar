@@ -16,11 +16,11 @@ namespace BeyondTheLastStar.Networking
         private readonly Text[] switches = new Text[4];
         private CrewPlayer crew;
 
-        public PowerConsole(Transform canvas, Font font) : base(font)
+        public PowerConsole(Transform canvas, Font font, string deck) : base(font)
         {
             root = Box(canvas, "Engineering console", 0, 0, 710, 458, Ink);
             Box(root, "Battery strip", 0, 227, 710, 4, Mint);
-            Write(root, "D04    /    POWER DISTRIBUTION", -113, 191, 430, 22, Color.white);
+            Write(root, deck + "    /    POWER DISTRIBUTION", -113, 191, 430, 22, Color.white);
             mode = Write(root, "", 230, 191, 190, 15, Mint);
             meter = Write(root, "", 0, 146, 650, 18, Color.white);
             Box(root, "Capacity", 0, 119, 640, 7, Slate);

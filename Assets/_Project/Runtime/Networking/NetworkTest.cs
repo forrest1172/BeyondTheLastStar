@@ -41,7 +41,7 @@ namespace BeyondTheLastStar.Networking
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = (ushort)(bridge ? 37 : aboard ? (vessel.FourDeck ? 38 : 39) : 15),
+                ProtocolVersion = (ushort)(bridge ? 40 : aboard ? (vessel.FourDeck ? 38 : 39) : 15),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true

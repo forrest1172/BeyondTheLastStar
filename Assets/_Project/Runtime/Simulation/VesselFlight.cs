@@ -18,7 +18,7 @@ namespace BeyondTheLastStar.Simulation
         public DeckSystems Decks { get; private set; }
         public PowerGrid Grid { get; } = new();
         private Transform chart;
-        public bool NearChart(Vector3 p) => chart && p.z > chart.position.z + .12f && InReach(p, chart.position);
+        public bool NearChart(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Navigation) : chart && p.z > chart.position.z + .12f && InReach(p, chart.position);
         public int Destination { get; private set; } = StarSystem.Home;
         public double OrbitTime => orbitTime;
         public double3 Observer => displayed.Position;
@@ -32,9 +32,10 @@ namespace BeyondTheLastStar.Simulation
         }
 
         public Transform Switchboard { get; private set; }
-        public bool NearPower(Vector3 p) => Switchboard && InReach(p, Switchboard.position) &&
+        public bool NearPower(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Power) : Switchboard && InReach(p, Switchboard.position) &&
             Vector3.Dot(p - Switchboard.position, Switchboard.forward) < -.1f;
-        public static bool NearPrinter(Vector3 p) => InReach(p, Fabricator) && p.x > Fabricator.x;
+        public bool NearPump(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Pump) : InReach(p, CoolantPump);
+        public bool NearPrinter(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Printer) : InReach(p, Fabricator) && p.x > Fabricator.x;
         public int Crossings { get; set; }
         private Transform hatch;
         private Renderer beacon;
@@ -53,17 +54,16 @@ namespace BeyondTheLastStar.Simulation
 
         public string ServiceHint(Vector3 position, ulong viewer)
         {
-            if (bridge) return Decks.Hint(position);
-            if (!fourDeck) return null;
+            if (Decks == null) return null;
             if (NearChart(position)) return "E   /   Navigation   /   System map";
             if (NearPower(position)) return "E    /    Engineering power console";
             if (NearPrinter(position)) return "E   /   3D printer and locker";
-            if (!InReach(position, CoolantPump)) return Decks.Hint(position);
+            if (!NearPump(position)) return Decks.Hint(position);
             return Survey.Pump switch
             {
-                Cooling.Leaking => "Seal needed   /   D03 Processing",
+                Cooling.Leaking => bridge ? "Seal needed   /   D02 Ore printer" : "Seal needed   /   D03 Processing",
                 Cooling.SealReady => Survey.Carries(viewer) ? "E   /   Install coolant seal" :
-                    Survey.Seal.Dropped ? "Seal on deck   /   Tab to locate" : Survey.Stored ? "Seal in D03 Processing locker" : $"Seal carried by crew {Survey.Seal.Carrier}",
+                    Survey.Seal.Dropped ? "Seal on deck   /   Tab to locate" : Survey.Stored ? (bridge ? "Seal in D02 Ore locker" : "Seal in D03 Processing locker") : $"Seal carried by crew {Survey.Seal.Carrier}",
                 _ => "Cutter cooling normal"
             };
         }
@@ -174,7 +174,7 @@ namespace BeyondTheLastStar.Simulation
             float bearing = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
             float elevation = Mathf.Asin(Mathf.Clamp(local.y, -1, 1)) * Mathf.Rad2Deg;
             string kind = selected == 0 ? "STAR" : selected <= StarSystem.Planets ? "PLANET" : "MOON";
-            if (fourDeck && selected == Destination)
+            if (Decks != null && selected == Destination)
             {
                 var course = ReadCourse(Destination);
                 return $"CREW   /   {SystemData[Destination].Name}   /   {course.Km:N0} km   /   " +

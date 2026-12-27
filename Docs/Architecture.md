@@ -166,7 +166,7 @@ Course subtracts astronomical positions in doubles before projecting a normalize
 
 The player owner requests a toggle over a reliable RPC. The server stores pitch in degrees (-85 to 85) or -128 for off. Late joiners receive that NetworkVariable. While lit, clients sample pitch at 10 Hz and retry lost changes until echoed. Remote beams use replicated body orientation. The owner follows the camera each frame. Batch servers create no lights. Rebuild all peers together.
 
-### KestrelTest (protocol 37)
+### KestrelTest (protocol 40)
 
 KestrelTest uses the existing network session, player motor, flight authority, exterior sky and survey system. VesselFlight selects seat and exit coordinates for the imported bridge. Both prompts and server validation use the same station ranges. Forward floor and window boxes supplement mesh collision. Rotate the prefab 180 degrees around Y to face the bridge along +Z. Temporary deck boxes smooth floor trim and imported mesh colliders provide walls and equipment. D01 roof and D32 side locks remain sealed.
 
@@ -175,3 +175,5 @@ Kestrel door slots follow D02-D13, D33-D36, D14-D18, D19-D25 and D26-D31 in that
 Each landing panel supports immediate server-authorized transfer while machinery is online. The server checks destination capsule clearance. No moving lift simulation yet. Shaft barriers stay in place. Ventilation remains a switch state. Kestrel uses the stellar light and shadows, per-deck emission and camera-deck local lighting. The ambient setting follows the current deck since the prototype has sealed floors.
 
 Crew07 is a visual child of remote players on graphical peers. Root motion stays disabled. Planar displacement drives idle, walk and run. Pilot, survey and weightlessness select the corresponding clips. EVA phase selects the suit. Local first-person players and headless servers skip the visual child.
+
+Kestrel station interactions share the original console UI and server rules. Each imported station has a panel facing the player along its local positive X axis. The server checks range, side and line of sight from the motor before accepting a command. Inventory, survey pump checks and course publication are available on both ships. EVA and the regulator drill still require FourDeckTest.

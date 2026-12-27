@@ -68,7 +68,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void PowerRpc(Switch control, byte expected)
         {
-            if (!Vessel || !Vessel.FourDeck) return;
+            if (!Vessel || Vessel.Decks == null) return;
             bool authorized = Phase == EvaPhase.Cabin && !Piloting && !Surveying && Vessel.NearPower(motor.Position);
             bool changed = Vessel.Grid.Request(control, expected, authorized);
             if (changed && !Vessel.Grid.Machinery) Vessel.Survey.StopTools();
@@ -292,7 +292,7 @@ namespace BeyondTheLastStar.Networking
         private void Update()
         {
             if (!IsSpawned) return;
-            if (Vessel && Vessel.FourDeck && !Application.isBatchMode) ShowPrints();
+            if (Vessel && Vessel.Decks != null && !Application.isBatchMode) ShowPrints();
             if (!IsOwner && !IsServer)
             {
                 float blend = 1 - Mathf.Exp(-16 * Time.deltaTime);
@@ -311,7 +311,7 @@ namespace BeyondTheLastStar.Networking
             if (!view) return;
             if (ChartOpen)
             {
-                if (!CanHandle || !Vessel.NearChart(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                if (!CanUseDeck || !Vessel.NearChart(motor.Position) || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                     CloseChart();
                 return;
             }
@@ -345,7 +345,7 @@ namespace BeyondTheLastStar.Networking
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
             if (flashlight != null && flashlight.WasPressedThisFrame()) ToggleLampRpc(Mathf.RoundToInt(pitch));
             if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
-            if (CanHandle)
+            if (CanUseDeck)
             {
                 if (inventory.WasPressedThisFrame()) packOpen = !packOpen;
                 if (dropItem.WasPressedThisFrame()) DropRpc();
@@ -385,7 +385,7 @@ namespace BeyondTheLastStar.Networking
                 else EvaRpc(EvaAction.Return, Vector3.zero);
             }
             else if (index >= 0) PickupRpc(index);
-            else if (CanHandle && Vessel.NearChart(motor.Position))
+            else if (CanUseDeck && Vessel.NearChart(motor.Position))
             {
                 ChartOpen = true;
                 jump = false;
@@ -399,8 +399,8 @@ namespace BeyondTheLastStar.Networking
                 jump = false;
                 Capture(false);
             }
-            else if (CanHandle && EvaMotion.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
-            else if (CanHandle && VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) ServiceRpc();
+            else if (CanUseDeck && Vessel.FourDeck && EvaMotion.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
+            else if (CanUseDeck && Vessel.NearPump(motor.Position)) ServiceRpc();
             else if (Vessel.Fault && VesselFlight.AtRegulator(motor.Position)) RepairRpc();
             else if (CanUseDeck && Vessel.Decks.PanelAt(motor.Position) >= 0)
             {
@@ -417,8 +417,8 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void ServiceRpc()
         {
-            if (!Vessel || !Vessel.FourDeck || Phase != EvaPhase.Cabin || Piloting || Surveying) return;
-            if (VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) Vessel.Survey.Install(OwnerClientId);
+            if (!CanUseDeck) return;
+            if (Vessel.NearPump(motor.Position)) Vessel.Survey.Install(OwnerClientId);
         }
 
         public bool ChartOpen { get; private set; }
@@ -431,7 +431,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void PlotRpc(int id, int expected)
         {
-            if (CanHandle) Vessel.Plot(id, expected, motor.Position);
+            if (CanUseDeck) Vessel.Plot(id, expected, motor.Position);
         }
 
         public int DeckPanel { get; private set; } = -1;
@@ -472,7 +472,7 @@ namespace BeyondTheLastStar.Networking
 
         public bool FabricatorOpen { get; private set; }
         private bool packOpen;
-        private bool AtPress => CanHandle && VesselFlight.NearPrinter(motor.Position);
+        private bool AtPress => CanUseDeck && Vessel.NearPrinter(motor.Position);
 
         public void CloseFabricator()
         {
@@ -489,7 +489,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void LockerRpc(Design id, bool take)
         {
-            if (!CanHandle || !VesselFlight.NearPrinter(motor.Position)) return;
+            if (!CanUseDeck || !Vessel.NearPrinter(motor.Position)) return;
             var stock = Vessel.Survey.Inventory;
             if (take) stock.Move(id, SurveyState.Vacant, OwnerClientId);
             else stock.Move(id, OwnerClientId, SurveyState.Vacant);
@@ -498,16 +498,13 @@ namespace BeyondTheLastStar.Networking
         private bool CanUseDeck => IsSpawned && Vessel && Vessel.Decks != null &&
             Phase == EvaPhase.Cabin && !Piloting && !Surveying;
 
-        private bool CanHandle => IsSpawned && Vessel && Vessel.FourDeck &&
-            Phase == EvaPhase.Cabin && !Piloting && !Surveying;
-
         private static bool Reachable(Vector3 a, Vector3 b) =>
             Vector3.Distance(a, b) <= 2 && !Physics.Linecast(a, b, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void DropRpc()
         {
-            if (!CanHandle || Vessel.Survey.Inventory.Held(OwnerClientId) == Design.None) return;
+            if (!CanUseDeck || Vessel.Survey.Inventory.Held(OwnerClientId) == Design.None) return;
             // Prefer the deck ahead. Fall back to the player's feet at a wall.
             for (int i = 1; i >= 0; i--)
             {
@@ -524,7 +521,7 @@ namespace BeyondTheLastStar.Networking
 
         public int PickupIndex()
         {
-            if (!CanHandle || Vessel.Survey.Inventory.Held(OwnerClientId) != Design.None) return -1;
+            if (!CanUseDeck || Vessel.Survey.Inventory.Held(OwnerClientId) != Design.None) return -1;
             var parts = Vessel.Survey.Inventory.Parts;
             float best = float.PositiveInfinity;
             int index = -1;
@@ -550,14 +547,14 @@ namespace BeyondTheLastStar.Networking
         {
             get
             {
-                if (!CanHandle) return null;
+                if (!CanUseDeck) return null;
                 var s = Vessel.Survey;
                 int index = PickupIndex();
                 if (index >= 0) return "E   /   Pick up " + Blueprint.Get(s.Inventory.Parts[index].Id).Label;
                 if (!packOpen) return null;
                 var held = s.Inventory.Held(OwnerClientId);
                 if (held != Design.None) return $"PACK  1/1   {Blueprint.Get(held).Label}   /   G   Drop   /   Tab   Close";
-                return "PACK  0/1    /    " + (s.Stored ? "Seal in D03 Processing locker" :
+                return "PACK  0/1    /    " + (s.Stored ? (Vessel.FourDeck ? "Seal in D03 Processing locker" : "Seal in D02 Ore locker") :
                     s.Seal.Dropped ? $"Seal on deck   {Vector3.Distance(s.Seal.Point, motor.Position):F1} m" :
                     s.Pump == Cooling.SealReady ? $"Seal with crew {s.Seal.Carrier}" : "Empty");
             }
@@ -569,7 +566,7 @@ namespace BeyondTheLastStar.Networking
             if (Vessel && !Vessel.Grid.Machinery && (command == StationCommand.Cut || command == StationCommand.Scan)) return;
             if (!Vessel || !Vessel.Survey.Request(OwnerClientId, command,
                 Vessel.AtSurvey(motor.Position), Piloting)) return;
-            if (command == StationCommand.Bank && Vessel.FourDeck) Vessel.Survey.CheckPump();
+            if (command == StationCommand.Bank && Vessel.Decks != null) Vessel.Survey.CheckPump();
             if (command != StationCommand.Enter && command != StationCommand.Exit) return;
             motor.Position = Surveying ? Vessel.SurveySeat : Vessel.SurveyExit;
             motor.Velocity = Vector3.zero;

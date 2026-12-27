@@ -41,7 +41,7 @@ namespace BeyondTheLastStar.Simulation
             renderer.SetPropertyBlock(block);
         }
 
-        public static Transform Panel(Transform ship, Material material, Vector3 position, int deck, Material lettering, Material indicator, bool lift = false)
+        public static Transform Panel(Transform ship, Material material, Vector3 position, int deck, Material lettering, Material indicator, bool lift = false, string station = null)
         {
             var root = new GameObject($"D0{deck+1} deck console").transform;
             root.SetParent(ship, false);
@@ -60,7 +60,7 @@ namespace BeyondTheLastStar.Simulation
             label.color = Cyan;
             // Default TextMesh lettering ignores depth. Use the same one-sided atlas as the hull.
             label.GetComponent<MeshRenderer>().sharedMaterial = lettering;
-            label.text = $"D0{deck+1}   /   E\n" + (lift ? "LIFT + DECK" : "DECK CONTROL");
+            label.text = $"D0{deck+1}   /   E\n" + (station ?? (lift ? "LIFT + DECK" : "DECK CONTROL"));
             return root;
         }
 

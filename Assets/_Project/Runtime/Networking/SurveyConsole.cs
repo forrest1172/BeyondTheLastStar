@@ -114,7 +114,7 @@ namespace BeyondTheLastStar.Networking
             screen.gameObject.SetActive(open);
             var survey = vessel.Survey;
             bool pilot = player && vessel.Pilot == player.OwnerClientId;
-            bool showTarget = playing && !open && (pilot || (player && player.transform.position.z > 5));
+            bool showTarget = playing && !open && (pilot || (player && (vessel.Decks?.Kestrel == true ? player.transform.position.y > -1 && player.transform.position.z > 31 : player.transform.position.z > 5)));
             marker.gameObject.SetActive(showTarget && vessel.Rock.gameObject.activeSelf);
             cross.gameObject.SetActive(playing && pilot);
             hud.gameObject.SetActive(playing && !open && (showTarget));
@@ -136,7 +136,7 @@ namespace BeyondTheLastStar.Networking
                 state.text = "OFFLINE";
                 state.color = Amber;
                 telemetry.text = "Auxiliary machinery isolated";
-                result.text = "Restore power at D04 Monitoring. Buffered ore is retained.";
+                result.text = vessel.Decks?.Kestrel == true ? "Restore power at D03 Systems. Buffered ore is retained." : "Restore power at D04 Monitoring. Buffered ore is retained.";
                 fill.sizeDelta = new Vector2(0, 8);
                 return;
             }
@@ -170,10 +170,10 @@ namespace BeyondTheLastStar.Networking
             string totals = $"{s.Result}   /   Rock {s.Remaining}    Buffer {s.Buffer}    Cargo {s.Cargo}/{SurveyState.Deposit}";
             string service = s.Pump switch
             {
-                Cooling.Leaking => "COOLANT LEAK   /   D03 Processing   /   Print coolant_seal.stl",
-                Cooling.SealReady => "SEAL READY   /   Tab on foot for location",
+                Cooling.Leaking => vessel.Decks?.Kestrel == true ? "COOLANT LEAK   /   D02 Ore   /   Print coolant_seal.stl" : "COOLANT LEAK   /   D03 Processing   /   Print coolant_seal.stl",
+                Cooling.SealReady => vessel.Decks?.Kestrel == true ? "SEAL READY   /   D03 Systems   /   Coolant panel" : "SEAL READY   /   Tab on foot for location",
                 Cooling.Repaired => "COOLING RESTORED",
-                _ => vessel.FourDeck ? "FILE RECOVERED   /   sample_capsule.stl" : ""
+                _ => vessel.Decks != null ? "FILE RECOVERED   /   sample_capsule.stl" : ""
             };
             hud.color = color;
             hud.text = $"{reading}\n{mode}   {s.Heat:F0}% heat    /    {totals}";

@@ -21,9 +21,33 @@ namespace BeyondTheLastStar.Simulation
         public static Vector3 Landing(int deck) => new(-14.91f, 1.16f - 5 * deck, 6);
         private static Vector3 LiftPanel(int deck) => Landing(deck) + new Vector3(1.86f,.36f,1.26f);
 
+        public Transform Navigation { get; private set; }
+        public Transform Power { get; private set; }
+        public Transform Printer { get; private set; }
+        public Transform Pump { get; private set; }
+
+        private Transform Station(string name, int deck, float x, float z)
+        {
+            var panel = DoorView.Panel(transform, alloy, new Vector3(x, 1.52f - deck * 5, z),
+                deck, lettering, alloy, station: name);
+            panel.rotation = Quaternion.Euler(0,90,0);
+            panel.name = name + " HMI";
+            return panel;
+        }
+
+        public static bool AtStation(Vector3 p, Transform panel) =>
+            Vector3.Dot(p - panel.position, panel.right) > .18f && VesselFlight.InReach(p, panel.position) &&
+            !Physics.Linecast(p, panel.position + panel.right * .23f, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+
         public void Initialize()
         {
             Hull = GameObject.Find("Kestrel").transform;
+            Navigation = Station("NAVIGATION", 0, -4.5f, 42.25f);
+            Printer = Station("3D PRINTER", 1, -16.55f, 7.18f);
+            Power = Station("POWER", 2, -16.55f, 7.18f);
+            Pump = Station("COOLANT", 2, -12.28f, 3);
+            Pump.rotation = Quaternion.Euler(0,180,0);
             DoorView.Panel(transform, alloy, CorridorPanel, 0, lettering, alloy).rotation = Quaternion.Euler(0,90,0);
             DoorView.Panel(transform, alloy, BridgePanel, 0, lettering, alloy).rotation = Quaternion.Euler(0,-90,0);
             for (int deck = 0; deck < 4; deck++)

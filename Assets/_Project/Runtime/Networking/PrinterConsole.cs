@@ -20,11 +20,11 @@ namespace BeyondTheLastStar.Networking
         private int page;
         private const int Rows = 4;
 
-        public PrinterConsole(Transform canvas, Font font) : base(font)
+        public PrinterConsole(Transform canvas, Font font, string deck) : base(font)
         {
-            root = Box(canvas,"D03 Printer",0,0,780,462,Ink);
+            root = Box(canvas,deck + " Printer",0,0,780,462,Ink);
             Box(root,"Rail",0,228,780,5,Mint);
-            Write(root,"D03    /    3D PRINTER", -209,191,316,24,Color.white);
+            Write(root,deck + "    /    3D PRINTER", -209,191,316,24,Color.white);
             lamps = Write(root,"",211,191,300,15,Mint);
             Box(root,"Divider",0,162,720,1,Slate);
             status = Write(root,"",-190,136,325,14,Mint);
@@ -133,7 +133,7 @@ namespace BeyondTheLastStar.Networking
             name.text = recipe.Label;
             cost.text = $"Material cost    /    {recipe.Cost} ore";
             feed.text = s.Complete ? $"Feedstock    /    {s.Cargo} {s.Result} banked" : "No material scanned";
-            string reason = !online ? "Restore machinery power in Engineering" :
+            string reason = !online ? "Restore machinery at the power panel" :
                 !s.Unlocked(selected) ? recipe.Source : s.PrintBlock(selected, crew.OwnerClientId);
             notice.text = reason ?? "Ready to print";
             notice.color = reason == null ? Mint : Amber;
