@@ -107,3 +107,7 @@ Keep FourDeckTest as the playable baseline. The imported prefab spans approximat
 1. Build a separate Command deck test with simplified static collision. In a temporary Play Mode instance the motor settled at local (0, 1.14, -35). A radius 0.45 capsule swept from (-6.3, 0.6, -18) toward -Z for 3 m hit Command_Bow between D01 leaves. Inspect the roof lock geometry before deciding what should open. Verify a traversable interior doorway with the motor.
 2. Bind one interior door, both buttons, a deck HMI and one bank of lights. Verify server reach, automatic and locked states, blackout, flicker, window shadows and panel occlusion on two peers.
 3. Map remaining decks, lift, spawns, seats, service points and EVA anchors. Replace fixed station coordinates and six-slot deck assumptions before switching the baseline. Preserve independent airlock safety.
+
+#### First playable Kestrel route
+
+KestrelTest covers Command spawn through automatic D02 to the bridge with overhead lights and F flashlight. Other doorways, lifts and lower decks are unverified. FourDeckTest remains the full gameplay scene. Next connect D02 buttons, lock authority and the Command electrical panel. Replace the temporary mesh colliders and test door obstruction and latency before extending the route.

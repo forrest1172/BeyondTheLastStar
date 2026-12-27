@@ -25,6 +25,7 @@ namespace BeyondTheLastStar.Networking
         private bool reported;
         private SessionMenu menu;
         private bool aboard;
+        private Simulation.KestrelBridge bridge;
         private SurveyState pending;
         private static string SaveDirectory => System.IO.Path.Combine(Application.persistentDataPath, "FourDeck");
 
@@ -33,13 +34,14 @@ namespace BeyondTheLastStar.Networking
             Application.runInBackground = true;
             var vessel = FindAnyObjectByType<Simulation.VesselFlight>();
             aboard = vessel != null;
+            bridge = FindAnyObjectByType<Simulation.KestrelBridge>();
             var root = new GameObject("Session");
             transport = root.AddComponent<UnityTransport>();
             manager = root.AddComponent<NetworkManager>();
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = (ushort)(aboard ? (vessel.FourDeck ? 30 : 31) : 14),
+                ProtocolVersion = (ushort)(bridge ? 34 : aboard ? (vessel.FourDeck ? 32 : 33) : 15),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true
@@ -59,7 +61,7 @@ namespace BeyondTheLastStar.Networking
                 };
                 manager.OnClientDisconnectCallback += vessel.Release;
             }
-            else
+            else if (!bridge)
             {
                 var chamber = gameObject.AddComponent<Simulation.GravityChamber>();
                 manager.OnServerStarted += chamber.ResetField;
@@ -123,7 +125,7 @@ namespace BeyondTheLastStar.Networking
             }
 
             slots[request.ClientNetworkId] = slot;
-            response.Position = aboard
+            response.Position = bridge ? Simulation.KestrelBridge.Spawn(slot) : aboard
                 ? new Vector3(slot % 2 == 0 ? -0.63f : 0.63f, 1.01f, 1.8f - 1.5f * (slot / 2))
                 : new Vector3((slot % 4 - 1.5f) * 2, 1.01f, -3 * (slot / 4));
             response.CreatePlayerObject = true;

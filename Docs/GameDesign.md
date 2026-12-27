@@ -79,3 +79,7 @@ The navigator can inspect the system map and compare direct travel times. The go
 ### Personal lighting
 
 Press F aboard ship or during EVA to toggle your own flashlight. Aim with mouse look. It works during grid failure. The prototype has no battery cost. Close station menus before toggling.
+
+### Crew appearance
+
+Other players see Crew07 in uniform aboard ship and suited during EVA. The first-person view remains unobstructed. The Kestrel Command walkthrough is a separate prototype. Use FourDeckTest for the full flight and engineering loop.

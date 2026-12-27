@@ -25,6 +25,33 @@ namespace BeyondTheLastStar.Networking
         private Quaternion basis = Quaternion.identity;
         private Quaternion cameraBasis = Quaternion.identity;
         private GravityChamber chamber;
+        private KestrelBridge bridge;
+        private readonly NetworkVariable<bool> bridgeSensor = new();
+        public bool AtBridgeDoor => bridgeSensor.Value;
+        public bool OnKestrel => bridge;
+        [SerializeField] private Animator crewModel;
+        private Animator avatar;
+        private Kestrel.Crew.EvaOutfit outfit;
+        private Vector3 lastPosition;
+        private float visualSpeed;
+        private string pose;
+
+        private void AnimateCrew()
+        {
+            if (!avatar) return;
+            var planar = Vector3.ProjectOnPlane(transform.position - lastPosition, transform.up);
+            lastPosition = transform.position;
+            visualSpeed = Mathf.Lerp(visualSpeed, planar.magnitude / Mathf.Max(.001f, Time.deltaTime),
+                1 - Mathf.Exp(-9 * Time.deltaTime));
+            bool outside = Phase != EvaPhase.Cabin;
+            if (outfit && outfit.Equipped != outside) outfit.SetEquipped(outside);
+            string next = Piloting ? "Pilot" : Surveying ? "Console" :
+                outside || active == Field.Drift || (Vessel && !Vessel.Grid.Gravity) ? "ZeroG" :
+                visualSpeed > 5.6f ? "Run" : visualSpeed > .25f ? "Walk" : "Idle";
+            if (pose == next) return;
+            pose = next;
+            avatar.CrossFadeInFixedTime("Base Layer." + pose, .14f, 0, 0);
+        }
         private MovingDeck deck;
         public VesselFlight Vessel { get; private set; }
         public bool HelmInReach => Vessel && VesselFlight.Near(motor.Position)
@@ -131,7 +158,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ToggleLampRpc(int angle)
         {
-            if (!Vessel || angle < -85 || angle > 85) return;
+            if ((!Vessel && !bridge) || angle < -85 || angle > 85) return;
             lampPitch.Value = lampPitch.Value == LampOff ? angle : LampOff;
         }
 
@@ -180,6 +207,17 @@ namespace BeyondTheLastStar.Networking
         {
             motor.Position = target = spawn = transform.position;
             targetRotation = transform.rotation;
+            bridge = FindAnyObjectByType<KestrelBridge>();
+            if (bridge) bridge.Register(this);
+            if (!IsOwner && !Application.isBatchMode && crewModel)
+            {
+                GetComponent<Renderer>().enabled = false;
+                avatar = Instantiate(crewModel, transform);
+                avatar.transform.localPosition = Vector3.down;
+                avatar.applyRootMotion = false;
+                outfit = avatar.GetComponent<Kestrel.Crew.EvaOutfit>();
+                lastPosition = transform.position;
+            }
             chamber = FindAnyObjectByType<GravityChamber>();
             deck = FindAnyObjectByType<MovingDeck>();
             Vessel = FindAnyObjectByType<VesselFlight>();
@@ -205,9 +243,9 @@ namespace BeyondTheLastStar.Networking
             controls = InputSystem.actions.FindActionMap("Player", true).Clone();
             cycle = controls.AddAction("CycleGravity", binding: "<Keyboard>/g");
             restore = controls.AddAction("RestoreFloor", binding: "<Keyboard>/r");
+            if (Vessel || bridge) flashlight = controls.AddAction("Flashlight", binding: "<Keyboard>/f");
             if (Vessel)
             {
-                flashlight = controls.AddAction("Flashlight", binding: "<Keyboard>/f");
                 inventory = controls.AddAction("Inventory", binding: "<Keyboard>/tab");
                 dropItem = controls.AddAction("DropItem", binding: "<Keyboard>/g");
                 interact = controls["Interact"];
@@ -241,6 +279,8 @@ namespace BeyondTheLastStar.Networking
                 Vessel.Survey.Inventory.Move(Vessel.Survey.Inventory.Held(OwnerClientId), OwnerClientId, SurveyState.Vacant);
                 Vessel.Release(OwnerClientId);
             }
+            if (bridge) bridge.Remove(this);
+            if (avatar) Destroy(avatar.gameObject);
             if (beam) Destroy(beam.gameObject);
             controls?.Disable();
             if (!view) return;
@@ -310,7 +350,7 @@ namespace BeyondTheLastStar.Networking
             if (consoleOpen) return;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
-            if (Vessel && flashlight.WasPressedThisFrame()) ToggleLampRpc(Mathf.RoundToInt(pitch));
+            if (flashlight != null && flashlight.WasPressedThisFrame()) ToggleLampRpc(Mathf.RoundToInt(pitch));
             if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
             if (CanHandle)
             {
@@ -620,6 +660,7 @@ namespace BeyondTheLastStar.Networking
         {
             UpdateView();
             UpdateLamp();
+            AnimateCrew();
         }
 
         private void UpdateView()
@@ -776,6 +817,7 @@ namespace BeyondTheLastStar.Networking
             }
 
             if (!IsServer) return;
+            if (bridge) bridgeSensor.Value = bridge.Near(motor.Position);
             if (Vessel && Vessel.FourDeck) Footfall(previous);
             SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw, Phase);
             if (Vessel && !IsOwner)
@@ -796,7 +838,7 @@ namespace BeyondTheLastStar.Networking
         private void Simulate(Command input)
         {
             if (!IsOwner) yaw = input.Yaw;
-            if (Vessel)
+            if (Vessel || bridge)
             {
                 if (Piloting || Surveying)
                 {
@@ -817,7 +859,7 @@ namespace BeyondTheLastStar.Networking
                 }
                 var facing = Quaternion.Euler(0, input.Yaw, 0);
                 motor.Step(input.Move, input.Sprint, input.Jump, facing,
-                    Vessel.Grid.Gravity ? Vector3.down * 18 : Vector3.zero, Time.fixedDeltaTime);
+                    bridge || Vessel.Grid.Gravity ? Vector3.down * 18 : Vector3.zero, Time.fixedDeltaTime);
                 transform.SetPositionAndRotation(motor.Position, facing);
                 return;
             }

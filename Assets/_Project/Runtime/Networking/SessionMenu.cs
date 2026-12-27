@@ -199,6 +199,7 @@ namespace BeyondTheLastStar.Networking
             if (playing && crew)
             {
                     gravityHint.text = crew.Phase != Simulation.EvaPhase.Cabin ? crew.EvaHint :
+                        crew.OnKestrel ? "KESTREL    /    COMMAND    /    D02 Automatic    /    F Flashlight" :
                         crew.InventoryHint ?? (crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
                         ? "E    /    Open survey console" : "Survey console occupied")
                         : crew.Vessel ? crew.Vessel.ServiceHint(player.transform.position, crew.OwnerClientId) ?? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)

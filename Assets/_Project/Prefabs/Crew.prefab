@@ -156,3 +156,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeyondTheLastStar.Networking.CrewPlayer
   ShowTopMostFoldoutHeaderGroup: 1
+  crewModel: {fileID: 8864447413526317210, guid: e54c99b8fdbeb764f8c9762361d97a76, type: 3}
