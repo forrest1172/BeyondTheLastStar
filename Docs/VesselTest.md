@@ -158,3 +158,7 @@ Switch lights off manually to check an immediate blackout. With lights restored,
 ### Flashlight regression
 
 Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming, shadows and switch-off. Join while lit and compare the beam on both peers. Check independent toggles, vertical aim, disconnect cleanup and EVA. Repeat with eight lights to assess shadow cost.
+
+### KestrelTest bridge
+
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 35.

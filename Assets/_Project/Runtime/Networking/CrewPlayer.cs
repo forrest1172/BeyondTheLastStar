@@ -28,7 +28,6 @@ namespace BeyondTheLastStar.Networking
         private KestrelBridge bridge;
         private readonly NetworkVariable<bool> bridgeSensor = new();
         public bool AtBridgeDoor => bridgeSensor.Value;
-        public bool OnKestrel => bridge;
         [SerializeField] private Animator crewModel;
         private Animator avatar;
         private Kestrel.Crew.EvaOutfit outfit;
@@ -54,10 +53,10 @@ namespace BeyondTheLastStar.Networking
         }
         private MovingDeck deck;
         public VesselFlight Vessel { get; private set; }
-        public bool HelmInReach => Vessel && VesselFlight.Near(motor.Position)
-            && (IsServer || VesselFlight.Near(target));
-        public bool SurveyInReach => Vessel && VesselFlight.AtSurvey(motor.Position)
-            && (IsServer || VesselFlight.AtSurvey(target));
+        public bool HelmInReach => Vessel && Vessel.InHelmRange(motor.Position)
+            && (IsServer || Vessel.InHelmRange(target));
+        public bool SurveyInReach => Vessel && Vessel.AtSurvey(motor.Position)
+            && (IsServer || Vessel.AtSurvey(target));
         public bool Surveying => Vessel && Vessel.Survey.Operator == OwnerClientId;
         private bool consoleOpen;
         public bool PowerOpen { get; private set; }
@@ -158,7 +157,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ToggleLampRpc(int angle)
         {
-            if ((!Vessel && !bridge) || angle < -85 || angle > 85) return;
+            if (!Vessel || angle < -85 || angle > 85) return;
             lampPitch.Value = lampPitch.Value == LampOff ? angle : LampOff;
         }
 
@@ -243,7 +242,7 @@ namespace BeyondTheLastStar.Networking
             controls = InputSystem.actions.FindActionMap("Player", true).Clone();
             cycle = controls.AddAction("CycleGravity", binding: "<Keyboard>/g");
             restore = controls.AddAction("RestoreFloor", binding: "<Keyboard>/r");
-            if (Vessel || bridge) flashlight = controls.AddAction("Flashlight", binding: "<Keyboard>/f");
+            if (Vessel) flashlight = controls.AddAction("Flashlight", binding: "<Keyboard>/f");
             if (Vessel)
             {
                 inventory = controls.AddAction("Inventory", binding: "<Keyboard>/tab");
@@ -556,10 +555,10 @@ namespace BeyondTheLastStar.Networking
         {
             if (Vessel && !Vessel.Grid.Machinery && (command == StationCommand.Cut || command == StationCommand.Scan)) return;
             if (!Vessel || !Vessel.Survey.Request(OwnerClientId, command,
-                VesselFlight.AtSurvey(motor.Position), Piloting)) return;
+                Vessel.AtSurvey(motor.Position), Piloting)) return;
             if (command == StationCommand.Bank && Vessel.FourDeck) Vessel.Survey.CheckPump();
             if (command != StationCommand.Enter && command != StationCommand.Exit) return;
-            motor.Position = Surveying ? VesselFlight.SurveyChair : VesselFlight.SurveyAisle;
+            motor.Position = Surveying ? Vessel.SurveySeat : Vessel.SurveyExit;
             motor.Velocity = Vector3.zero;
             commands.Clear();
             yaw = pitch = 0;
@@ -577,14 +576,14 @@ namespace BeyondTheLastStar.Networking
                     return;
                 }
                 Debug.Log($"Helm taken by {OwnerClientId}");
-                motor.Position = VesselFlight.Chair;
+                motor.Position = Vessel.HelmSeat;
             }
             else
             {
                 if (!Piloting) return;
                 Vessel.Release(OwnerClientId);
                 Debug.Log($"Helm released by {OwnerClientId}");
-                motor.Position = VesselFlight.Aisle;
+                motor.Position = Vessel.HelmExit;
             }
             motor.Velocity = Vector3.zero;
             commands.Clear();
@@ -674,7 +673,7 @@ namespace BeyondTheLastStar.Networking
             if (!view || !IsSpawned) return;
             if (Piloting || Surveying)
             {
-                var seat = Piloting ? VesselFlight.Chair : VesselFlight.SurveyChair;
+                var seat = Piloting ? Vessel.HelmSeat : Vessel.SurveySeat;
                 view.transform.SetPositionAndRotation(seat + new Vector3(0, .69f, .12f), Quaternion.identity);
                 return;
             }
@@ -838,11 +837,11 @@ namespace BeyondTheLastStar.Networking
         private void Simulate(Command input)
         {
             if (!IsOwner) yaw = input.Yaw;
-            if (Vessel || bridge)
+            if (Vessel)
             {
                 if (Piloting || Surveying)
                 {
-                    motor.Position = Piloting ? VesselFlight.Chair : VesselFlight.SurveyChair;
+                    motor.Position = Piloting ? Vessel.HelmSeat : Vessel.SurveySeat;
                     motor.Velocity = Vector3.zero;
                     transform.SetPositionAndRotation(motor.Position, Quaternion.identity);
                     return;
@@ -859,7 +858,7 @@ namespace BeyondTheLastStar.Networking
                 }
                 var facing = Quaternion.Euler(0, input.Yaw, 0);
                 motor.Step(input.Move, input.Sprint, input.Jump, facing,
-                    bridge || Vessel.Grid.Gravity ? Vector3.down * 18 : Vector3.zero, Time.fixedDeltaTime);
+                    Vessel.Grid.Gravity ? Vector3.down * 18 : Vector3.zero, Time.fixedDeltaTime);
                 transform.SetPositionAndRotation(motor.Position, facing);
                 return;
             }

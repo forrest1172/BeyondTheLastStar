@@ -89,7 +89,13 @@ namespace BeyondTheLastStar.Simulation
         private double3 rockPosition;
         public SurveyFix Fix => new(Quaternion.Inverse(Ship.Rotation) *
             GalacticPose.Relative(rockPosition, Ship.Position), Velocity.magnitude);
-        public static bool AtSurvey(Vector3 position) => Vector3.Distance(position, SurveyChair) < 1.85f;
+        private KestrelBridge bridge;
+        public Vector3 HelmSeat => bridge ? new Vector3(-2.5f, 1.12f, 54.25f) : Chair;
+        public Vector3 SurveySeat => bridge ? new Vector3(2.5f, 1.12f, 54.25f) : SurveyChair;
+        public Vector3 HelmExit => bridge ? new Vector3(-2.5f, 1.15f, 52) : Aisle;
+        public Vector3 SurveyExit => bridge ? new Vector3(2.5f, 1.15f, 52) : SurveyAisle;
+        public bool InHelmRange(Vector3 position) => bridge ? Vector3.Distance(position, HelmSeat) < 2.65f : Near(position);
+        public bool AtSurvey(Vector3 position) => Vector3.Distance(position, SurveySeat) < (bridge ? 2.65f : 1.85f);
         public ulong Pilot { get; private set; } = Empty;
         public bool Automatic { get; private set; } = true;
         // A nonzero system anchor exercises astronomical precision in every session.
@@ -113,6 +119,7 @@ namespace BeyondTheLastStar.Simulation
 
         private void Awake()
         {
+            bridge = FindAnyObjectByType<KestrelBridge>();
             if (fourDeck)
             {
                 Audio = FindAnyObjectByType<ShipAudio>();
@@ -189,7 +196,7 @@ namespace BeyondTheLastStar.Simulation
 
         public bool Claim(ulong owner, Vector3 position)
         {
-            if (Pilot != Empty || Survey.Operator == owner || !Near(position)) return false;
+            if (Pilot != Empty || Survey.Operator == owner || !InHelmRange(position)) return false;
             Pilot = owner;
             Automatic = false;
             Braking = false;
@@ -323,6 +330,8 @@ namespace BeyondTheLastStar.Simulation
             }
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "E    /    Take helm" : "Helm occupied    /    " + state;
+            if (bridge) return position.z < 30 ? "COMMAND    /    D02 automatic    /    F Flashlight" :
+                "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
             if (position.z > 5) return "COCKPIT    /    E    Left: helm     Right: survey console";
             if (fourDeck && EvaMotion.Near(position)) return "E    /    Cycle airlock and attach tether";
             if (fourDeck)

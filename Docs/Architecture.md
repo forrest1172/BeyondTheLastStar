@@ -166,8 +166,8 @@ Course subtracts astronomical positions in doubles before projecting a normalize
 
 The player owner requests a toggle over a reliable RPC. The server stores pitch in degrees (-85 to 85) or -128 for off. Late joiners receive that NetworkVariable. While lit, clients sample pitch at 10 Hz and retry lost changes until echoed. Remote beams use replicated body orientation. The owner follows the camera each frame. Batch servers create no lights. Rebuild all peers together.
 
-### KestrelTest (protocol 34)
+### KestrelTest (protocol 35)
 
-An isolated Command deck walk test uses the existing network session, player motor and flashlight. Rotate the prefab 180 degrees around Y to face the bridge along +Z. A narrow box smooths the centre path over floor trim. Imported Command meshes provide temporary collision. D02 starts closed. Each authoritative player publishes a proximity bit. Each peer animates the two leaves while any bit is set. Door motion can lag under latency. Replace this prototype with the ship door system before adding lock modes.
+KestrelTest uses the existing network session, player motor, flight authority, exterior sky and survey system. VesselFlight selects seat and exit coordinates for the imported bridge. Both prompts and server validation use the same station ranges. Forward floor and window boxes supplement mesh collision. Rotate the prefab 180 degrees around Y to face the bridge along +Z. A narrow box smooths the centre path over floor trim. Imported Command meshes provide temporary collision. D02 starts closed. Each authoritative player publishes a proximity bit. Each peer animates the two leaves while any bit is set. Door motion can lag under latency. Replace this prototype with the ship door system before adding lock modes.
 
 Crew07 is a visual child of remote players on graphical peers. Root motion stays disabled. Planar displacement drives idle, walk and run. Pilot, survey and weightlessness select the corresponding clips. EVA phase selects the suit. Local first-person players and headless servers skip the visual child.

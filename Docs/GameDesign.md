@@ -82,4 +82,4 @@ Press F aboard ship or during EVA to toggle your own flashlight. Aim with mouse 
 
 ### Crew appearance
 
-Other players see Crew07 in uniform aboard ship and suited during EVA. The first-person view remains unobstructed. The Kestrel Command walkthrough is a separate prototype. Use FourDeckTest for the full flight and engineering loop.
+Other players see Crew07 in uniform aboard ship and suited during EVA. The first-person view remains unobstructed. The Kestrel Command prototype supports flight and survey. Approach the forward left seat and press E to pilot or the right seat to operate survey. Use FourDeckTest for the full flight and engineering loop.
