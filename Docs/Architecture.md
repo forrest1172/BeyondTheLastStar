@@ -222,3 +222,11 @@ The server rejects the star, current body, unknown IDs and stale targets. LocalB
 Reserve the mining and field reference frames for planets 2 and 3. Other destinations use the astronomical ship pose for exterior culling. The distant sky uses a narrower blue-gray stellar band with a dark dust lane and subdued rare effects. The navigation chart palette is independent.
 
 Kestrel streams Atmos 4 Loop as cabin tone and Atmos 1 Loop as hull rumble on each graphical client. Rumble increases with deck depth and transit. Machinery shutdown leaves a quiet cabin tone and any ongoing transit rumble. Both layers fade away outside the cabin. Opening a station plays button_click01 locally. Existing spatial fans, alarms and footsteps remain separate.
+
+### Kestrel interior pass
+
+BusLighting keeps the dark ambient baseline fixed. Powered fixtures on every deck fade with distance from 20 to 26 metres. Paired strips and continuous rails share pools of light. The stairwell can reveal a powered landing while the observer's deck is dark. Profile large views on target hardware before increasing density.
+
+ShipAudio scales the two cabin loops by 0.75 and uses 0.27 for a footstep. The drive loop follows the nearest point along the engine pair with an extra reduction away from the Systems deck.
+
+KestrelFurniture temporarily adjusts merged furniture at FBX import. The source artwork is unchanged. Mesh selection checks palette, ship-space bounds, vertex counts and triangle boundaries before moving the kitchen island, galley table, Forum seating and cabinet backing. Replace these corrections when separate furniture objects are available in the Blender source. The open Security rack is a physical placeholder with no inventory.

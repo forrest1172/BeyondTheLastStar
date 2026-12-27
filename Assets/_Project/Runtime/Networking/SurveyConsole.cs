@@ -114,7 +114,7 @@ namespace BeyondTheLastStar.Networking
             screen.gameObject.SetActive(open);
             var survey = vessel.Survey;
             bool pilot = player && vessel.Pilot == player.OwnerClientId;
-            bool showTarget = playing && vessel.AtHome && !open && (pilot || (player && (vessel.Decks?.Kestrel == true ? player.transform.position.y > -1 && player.transform.position.z > 31 : player.transform.position.z > 5)));
+            bool showTarget = playing && vessel.AtHome && !open && (pilot || (player && (vessel.Decks?.Kestrel == true ? player.transform.position.y > -1 && player.transform.position.z > 31 && Mathf.Abs(player.transform.position.x) < 8 : player.transform.position.z > 5)));
             marker.gameObject.SetActive(showTarget && vessel.Rock.gameObject.activeSelf);
             cross.gameObject.SetActive(playing && pilot);
             hud.gameObject.SetActive(playing && !open && (showTarget));

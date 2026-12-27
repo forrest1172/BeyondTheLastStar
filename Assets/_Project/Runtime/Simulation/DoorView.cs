@@ -18,7 +18,7 @@ namespace BeyondTheLastStar.Simulation
         private static readonly Color Ink = new(.025f,.055f,.085f);
         private static readonly Color Cyan = new(.08f,.88f,.86f);
 
-        private static Transform Box(Transform parent, Material material, string name, Vector3 point,
+        internal static Transform Box(Transform parent, Material material, string name, Vector3 point,
             Vector3 size, Color color, bool solid = false)
         {
             var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);

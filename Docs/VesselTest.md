@@ -214,3 +214,9 @@ Run the Kestrel `-Transit` test and compare CATALOG lines across host, client an
 ### Phase 3J extended routes
 
 Use seed 7307. Plot catalog ID 21 (moon 6c), take the helm and press J. Verify the countdown, braking, moon view and steady range after arrival. Inspect another moon of planet 6 and repeat for a local transfer. Confirm the survey station reports no mining signal. Verify the star cannot be plotted. Return to planet 2 for A-01.
+
+### Kestrel cross-deck lighting and clearances
+
+Leave D02 lit. Turn off D01 lights and look down each stairwell from Command. Verify the landing stays lit while descending. Reverse the breakers and confirm the upper landing remains visible from below. Check the engine bay from D23 to the aft end and listen for the drive along both sides. Turn machinery off and confirm the motor stops.
+
+Check D09 from both directions and D33 into the galley with doors open. Walk into Security through D03 and turn left toward the open rack. Verify the front is clear of the desks and the bridge HUD is absent.

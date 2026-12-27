@@ -54,7 +54,8 @@ namespace BeyondTheLastStar.Presentation
         private void Start()
         {
             if (Application.isBatchMode) { enabled = false; return; }
-            motor = Source(transform, kestrel ? new Vector3(10,-8,-20) : new Vector3(7,-10,-14), drive, .22f, 9);
+            motor = Source(transform, kestrel ? new Vector3(10,-8,-20) : new Vector3(7,-10,-14), drive, kestrel ? .31f : .22f, kestrel ? 13 : 9);
+            if (kestrel) motor.minDistance = 5;
             for (int i = 0; i < fans.Length; i++)
                 fans[i] = Source(transform, kestrel ? new Vector3(-14, 2 - i * 5, 5) : new Vector3(-1, 2 - i * 4, -6), vent, .16f, 7);
             if (kestrel)
@@ -82,7 +83,7 @@ namespace BeyondTheLastStar.Presentation
         {
             if (!source)
             {
-                source = Source(player, player.position + Vector3.down * .85f, deckStep, .32f, 8);
+                source = Source(player, player.position + Vector3.down * .85f, deckStep, .27f, 8);
                 source.loop = false;
             }
             source.pitch = .90f + .12f * (float)stepVariation.NextDouble();
@@ -110,8 +111,15 @@ namespace BeyondTheLastStar.Presentation
             float cabinLevel = powered ? .075f : .015f;
             float hullLevel = powered ? .025f + .065f * depth : 0;
             if (vessel.InTransit) hullLevel += .07f;
-            Fade(cabin, inside ? cabinLevel : 0);
-            Fade(hull, inside ? hullLevel : 0);
+            Fade(cabin, inside ? cabinLevel * .75f : 0);
+            Fade(hull, inside ? hullLevel * .75f : 0);
+            if (avatar)
+            {
+                // Treat the engine pair as one long source. Keep its reach local to Systems.
+                var p = avatar.transform.position;
+                motor.transform.position = new Vector3(10, -8, Mathf.Clamp(p.z, -41, -20));
+                motor.volume = .31f * Mathf.Lerp(1, .12f, Mathf.InverseLerp(2, 5, Mathf.Abs(p.y + 8.85f)));
+            }
         }
 
         private void Update()

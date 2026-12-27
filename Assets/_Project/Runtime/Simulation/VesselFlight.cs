@@ -483,7 +483,9 @@ namespace BeyondTheLastStar.Simulation
             if (bridge)
             {
                 int level = Mathf.Clamp(Mathf.RoundToInt((1.13f - position.y) / 5), 0, 3);
-                if (level == 0) return position.z < 30 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
+                if (level == 0 && position.z > 31.5f && position.z < 45.5f && position.x < -9)
+                    return "SECURITY    /    CCTV and equipment rack";
+                if (level == 0) return position.z < 30 || Mathf.Abs(position.x) > 8 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
                     "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
                 return $"D0{level+1}    /    {KestrelBridge.Groups[level]}    /    {state}";
             }

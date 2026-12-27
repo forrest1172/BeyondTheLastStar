@@ -22,7 +22,7 @@ namespace BeyondTheLastStar.Presentation
         private Color ambient;
         private float reflections;
         private AmbientMode ambientMode;
-        private int visibleDeck = -1;
+        private bool kestrel;
         private int lastState = -1;
         private bool fault;
 
@@ -45,7 +45,8 @@ namespace BeyondTheLastStar.Presentation
             RenderSettings.sun = sun;
             if (bridge)
             {
-                RenderSettings.ambientLight = new Color(.018f,.022f,.035f);
+                kestrel = true;
+                RenderSettings.ambientLight = new Color(.025f,.032f,.046f);
                 RenderSettings.reflectionIntensity = .008f;
                 foreach (var lamp in bridge.Lighting.GetComponentsInChildren<Light>())
                 {
@@ -79,6 +80,7 @@ namespace BeyondTheLastStar.Presentation
                         }
                     }
                 }
+                AddFixtureLights();
                 // Follow the command dome seating arc between the existing corridor rows.
                 for (int i = 0; i < 10; i++)
                 {
@@ -128,15 +130,69 @@ namespace BeyondTheLastStar.Presentation
             }
         }
 
-        private void Fill(Vector3 point, int deck)
+        private void AddFixtureLights()
+        {
+            // Group paired strips and continuous runs so each pool covers several modules.
+            foreach (int side in new[] { -1, 1 })
+            {
+                for (int z = 32; z <= 52; z += 5)
+                    Ceiling(new Vector3(4.9f * side, 3.45f, z), 0, 8);
+                for (int x = 4; x <= 16; x += 3)
+                    Ceiling(new Vector3(x * side, 2.47f, -37.65f), 0, 4);
+                for (int z = 15; z <= 41; z += 5)
+                {
+                    Ceiling(new Vector3(16.5f * side, -11.55f, z), 3, 9);
+                    Ceiling(new Vector3(3.5f * side, -11.55f, z), 3, 7);
+                }
+                for (int deck = 0; deck <= 2; deck++)
+                {
+                    float y = 3.45f - 5 * deck;
+                    for (int z = -9; z <= 11; z += 5)
+                        Ceiling(new Vector3(17.7f * side, y, z), deck, 7);
+                    for (int z = 38; z <= 43; z += 5)
+                        Ceiling(new Vector3(13 * side, y, z), deck, 10);
+                }
+            }
+            for (int deck = 1; deck <= 2; deck++)
+            {
+                for (int x = -16; x <= 16; x += 4)
+                    Ceiling(new Vector3(x, 3.45f - 5 * deck, 14.4f), deck, 6);
+                for (int z = 17; z <= 43; z += 5)
+                    Ceiling(new Vector3(0, 3.45f - 5 * deck, z), deck, 6);
+            }
+            foreach (float x in new[] { -9.9f, -2.1f, 1.9f, 12.1f })
+                for (int z = -2; z <= 8; z += 5)
+                    Ceiling(new Vector3(x, -1.55f, z), 1, 7);
+            for (int z = -40; z <= -20; z += 5)
+            {
+                Ceiling(new Vector3(4.2f, -1.55f, z), 1, 9);
+                Ceiling(new Vector3(13.8f, -1.55f, z), 1, 9);
+                Ceiling(new Vector3(10, -6.55f, z), 2, 14);
+                Fill(new Vector3(10, -7.45f, z), 2, 5.5f, 3.85f);
+            }
+            for (int i = 0; i < 14; i++)
+            {
+                float angle = i * Mathf.PI / 7;
+                Ceiling(new Vector3(10.25f * Mathf.Cos(angle), 3.35f, 10.25f * Mathf.Sin(angle)), 0, 7);
+            }
+            Ceiling(new Vector3(-16, 3.2f, 34.4f), 0, 10);
+            Fill(new Vector3(-16.5f, 2.3f, 33.15f), 0, 4, 3.6f);
+            Fill(new Vector3(-16.5f, 2.3f, 35.55f), 0, 4, 3.6f);
+            // Desk height bounce at the watch stations, workshop and reactor controls.
+            Fill(new Vector3(-13, 2.2f, 37.7f), 0, 4, 3.4f);
+            Fill(new Vector3(12.6f, -2.8f, 18.2f), 1);
+            Fill(new Vector3(-9.3f, -7.8f, -6.9f), 2);
+        }
+
+        private void Fill(Vector3 point, int deck, float strength = 3.5f, float range = 2.6f)
         {
             var light = new GameObject("Panel light").AddComponent<Light>();
             light.transform.SetParent(transform, false);
             light.transform.position = point;
             light.type = LightType.Point;
-            light.range = 2.6f;
+            light.range = range;
             light.color = new Color(.75f,.89f,1);
-            lights.Add((light,deck,3.5f));
+            lights.Add((light,deck,strength));
         }
 
         private void Ceiling(Vector3 point, int deck, float strength)
@@ -150,7 +206,7 @@ namespace BeyondTheLastStar.Presentation
             light.innerSpotAngle = 80;
             light.color = new Color(.74f,.88f,1);
             light.shadows = LightShadows.None;
-            lights.Add((light,deck,strength));
+            lights.Add((light,deck,kestrel ? strength * 1.25f : strength));
         }
 
         public void AimStar(double3 delta, Quaternion attitude, int temperature)
@@ -166,30 +222,14 @@ namespace BeyondTheLastStar.Presentation
         private void LateUpdate()
         {
             var grid = ship.Grid;
-            if (surfaces.Count > 0 && Camera.main)
-            {
-                int deck = Mathf.Clamp(Mathf.RoundToInt((1.7f - Camera.main.transform.position.y) / 5), 0, 3);
-                if (visibleDeck != deck)
-                {
-                    if (visibleDeck >= 0) levels[visibleDeck] = -1;
-                    levels[deck] = -1;
-                    visibleDeck = deck;
-                }
-            }
+            // Distance culling preserves sightlines through stairs and lift openings.
+            var camera = kestrel ? Camera.main : null;
+            var eye = camera ? camera.transform.position : Vector3.zero;
             for (int i = 0; i < levels.Length; i++)
             {
                 float level = ship.Decks.Lights(i) ? grid.LampLevel(i) : 0;
                 if (levels[i] == level) continue;
                 levels[i] = level;
-                if (visibleDeck == i)
-                    RenderSettings.ambientLight = Color.Lerp(new Color(.018f,.022f,.035f),
-                        new Color(.22f,.26f,.32f), level);
-                foreach (var item in lights)
-                {
-                    if (item.deck != i) continue;
-                    item.light.enabled = level > 0 && (visibleDeck < 0 || visibleDeck == i);
-                    item.light.intensity = item.intensity * level;
-                }
                 block.SetColor("_EmissionColor", Color.white * (.55f * level));
                 foreach (var item in surfaces)
                     if (item.deck == i) item.surface.SetPropertyBlock(block);
@@ -200,6 +240,19 @@ namespace BeyondTheLastStar.Presentation
                     item.fixture.enabled = level > 0;
                     item.fixture.SetPropertyBlock(block);
                 }
+            }
+            foreach (var item in lights)
+            {
+                float level = levels[item.deck];
+                if (camera && level > 0)
+                {
+                    float distanceSquared = (eye - item.light.transform.position).sqrMagnitude;
+                    level *= 1 - Mathf.InverseLerp(20 * 20, 26 * 26, distanceSquared);
+                }
+                bool on = level > 0;
+                if (item.light.enabled != on) item.light.enabled = on;
+                float intensity = item.intensity * level;
+                if (on && !Mathf.Approximately(item.light.intensity, intensity)) item.light.intensity = intensity;
             }
             if (!status || (lastState == grid.State && fault == ship.Fault)) return;
             fault = ship.Fault;

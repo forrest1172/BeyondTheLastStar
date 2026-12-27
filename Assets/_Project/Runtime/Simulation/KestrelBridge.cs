@@ -56,9 +56,31 @@ namespace BeyondTheLastStar.Simulation
             !Physics.Linecast(p, panel.position + panel.right * .23f, Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore);
 
+        private void SecurityRack()
+        {
+            // Facing the open aisle, along the port wall inside D03 Security.
+            var rack = new GameObject("Security / equipment rack").transform;
+            rack.SetParent(transform, false);
+            rack.position = new Vector3(-18.36f, 0, 34.35f);
+            var steel = new Color(.17f,.23f,.3f);
+            var ochre = new Color(.9f,.43f,.08f);
+            foreach (float y in new[] { .25f, 2.25f, 2.94f })
+                DoorView.Box(rack, alloy, "Shelf", new(.39f,y,0), new(.86f,.12f,4.65f), steel, true);
+            for (int i = -2; i <= 2; i++)
+                DoorView.Box(rack, alloy, "Divider", new(.35f,1.58f,i*1.14f), new(.8f,2.65f,.07f), steel, true);
+            for (int i = 0; i < 8; i++)
+            {
+                float z = (i - 3.5f) * .57f;
+                DoorView.Box(rack, alloy, "Cradle", new(.24f,.47f,z), new(.46f,.3f,.39f), steel);
+                DoorView.Box(rack, alloy, "Retention clip", new(.17f,1.64f,z), new(.29f,.12f,.27f), ochre);
+            }
+            DoorView.Box(rack, alloy, "Safety stripe", new(.83f,2.25f,0), new(.025f,.07f,4.6f), ochre);
+        }
+
         public void Initialize()
         {
             Hull = GameObject.Find("Kestrel").transform;
+            SecurityRack();
             Navigation = Station("NAVIGATION", 0, -4.5f, 42.25f);
             // Inside D17 Workshop and D21 Reactor, facing forward from the entrance walls.
             Printer = Station("3D PRINTER", 1, 12.6f, 16.81f);
