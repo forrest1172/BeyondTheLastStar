@@ -8,6 +8,62 @@ namespace BeyondTheLastStar.Networking
         private int step, wait;
         private bool passed;
 
+        private bool outbound, arrived, returning, walked;
+
+        public Vector2 RoundTrip(CrewPlayer player, Vector3 position, out bool claim)
+        {
+            claim = false;
+            var ship = player.Vessel;
+            var owner = player.OwnerClientId;
+            if (passed) return Vector2.zero;
+            if (++wait % 300 == 0) Debug.Log($"Trip {owner} at {position} pilot={ship.Pilot} target={ship.Destination} local={ship.LocalPlanet} eta={ship.Arrival}");
+            if (ship.InTransit)
+            {
+                if (ship.Destination == 3)
+                {
+                    if (!outbound) Debug.Log($"TRANSIT OUT owner={owner}");
+                    outbound = true;
+                    if (owner == 1 && !walked)
+                    {
+                        if (position.x < -3) return Vector2.right;
+                        walked = true;
+                    }
+                }
+                else returning = true;
+            }
+            else if (outbound && ship.SystemData.Seed == 81421 &&
+                System.Math.Abs(ship.ReadCourse(ship.LocalPlanet).Km * 1000 / ship.SystemData[ship.LocalPlanet].Radius - 3.6) < .01)
+            {
+                if (ship.LocalPlanet == 3) arrived = true;
+                else if (arrived && returning && ship.Destination == 2 && (owner != 1 || walked))
+                {
+                    passed = true;
+                    Debug.Log($"TRANSIT PASS owner={owner} seed=81421 trip=2-3-2");
+                }
+            }
+            if (owner == 0)
+            {
+                if (ship.Pilot == owner)
+                {
+                    if (!ship.InTransit && ship.Destination != ship.LocalPlanet && wait % 15 == 0)
+                        player.TravelRpc(ship.Destination);
+                    return Vector2.zero;
+                }
+                if (position.z < 51.9f) return Vector2.up;
+                var offset = ship.HelmExit - position;
+                claim = offset.magnitude < .3f;
+                return Vector2.ClampMagnitude(new Vector2(offset.x, offset.z) * 4, 1);
+            }
+            if (owner != 1 || returning) return Vector2.zero;
+            if (step == 0 && position.z < 40.9f) return Vector2.up;
+            step = 1;
+            var delta = new Vector2(-4.5f - position.x, 41 - position.z);
+            if (delta.magnitude > .15f) return Vector2.ClampMagnitude(delta * 4, 1);
+            if (wait % 15 == 0 && !ship.InTransit && ship.Destination == ship.LocalPlanet)
+                player.PlotRpc(arrived ? 2 : 3, ship.Destination);
+            return Vector2.zero;
+        }
+
         public Vector2 Drive(CrewPlayer player, Vector3 position)
         {
             var vessel = player.Vessel;

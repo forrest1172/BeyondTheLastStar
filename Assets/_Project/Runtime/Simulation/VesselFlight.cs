@@ -26,9 +26,44 @@ namespace BeyondTheLastStar.Simulation
 
         public bool Plot(int id, int expected, Vector3 position)
         {
-            if (!Course.CanPlot(id, expected, Destination, NearChart(position))) return false;
+            if (InTransit || !Course.CanPlot(id, expected, Destination, NearChart(position))) return false;
             Destination = selected = id;
             return true;
+        }
+
+        public int LocalPlanet { get; private set; } = StarSystem.Home;
+        public double Arrival { get; private set; }
+        public bool InTransit => Arrival > 0;
+        private GalacticPose departure;
+        private double launch, trackedTime;
+        public string DriveStatus => InTransit ? $"{(Arrival - orbitTime > 6 ? "TRANSIT" : "BRAKING")}   {Math.Max(0, Arrival - orbitTime):F1}s" :
+            !PlanetTransfer.Supported(Destination) || Destination == LocalPlanet ? $"Plot planet {(LocalPlanet == 2 ? 3 : 2)} at NAV" :
+            !Grid.Machinery ? "Restore machinery" : Survey.Operator != Empty ? "Release survey seat" :
+            Crossings != 0 || RoofLock.Busy ? "Recall EVA crew" : "J   Engage drive";
+
+        public bool Launch(ulong owner, int expected, double now)
+        {
+            if (!bridge || Pilot == Empty || Pilot != owner || InTransit || Destination != expected ||
+                !PlanetTransfer.Supported(expected) || LocalPlanet == expected || !Grid.Machinery ||
+                Survey.Operator != Empty || Crossings != 0 || RoofLock.Busy) return false;
+            departure = Ship;
+            launch = now;
+            Arrival = now + PlanetTransfer.Duration(math.distance(Ship.Position, SystemData.Position(expected, now)) / 1000);
+            Velocity = thrust = turn = Vector3.zero;
+            Braking = true;
+            return true;
+        }
+
+        private void AdvanceDrive(double now)
+        {
+            var center = SystemData.Position(Destination, now);
+            var point = PlanetTransfer.Sample(SystemData, Destination, departure.Position, launch, Arrival, now);
+            var facing = Quaternion.LookRotation((Vector3)(float3)math.normalize(center - point));
+            Ship = new GalacticPose(point, Quaternion.Slerp(departure.Rotation, facing, (float)((now - launch) / 3)));
+            if (now < Arrival) return;
+            LocalPlanet = Destination;
+            trackedTime = now;
+            Arrival = 0;
         }
 
         public Transform Switchboard { get; private set; }
@@ -66,7 +101,7 @@ namespace BeyondTheLastStar.Simulation
                     return Lift.Open && Lift.Docked == landing ? "LIFT   /   Walk inside and press E" :
                         Grid.Machinery ? "E   /   Call lift    /    " + Lift.Status : "Lift offline    /    Restore machinery";
             }
-            if (Airlock.Near(position)) return RoofLock?.Busy == true ? "AIRLOCK    /    Cycle in progress" :
+            if (Airlock.Near(position)) return InTransit ? "Airlock secured during transit" : RoofLock?.Busy == true ? "AIRLOCK    /    Cycle in progress" :
                 "E    /    Cycle airlock and attach tether";
             if (NearChart(position)) return "E   /   Navigation   /   System map";
             if (NearPower(position)) return "E    /    Engineering power console";
@@ -188,6 +223,7 @@ namespace BeyondTheLastStar.Simulation
 
         public string Navigation(Transform camera)
         {
+            if (InTransit) return $"{SystemData[Destination].Name}   /   {DriveStatus}";
             var vector = SystemData.Position(selected, orbitTime) - displayed.Position;
             var local = Quaternion.Inverse(camera.rotation) * Quaternion.Inverse(displayed.Rotation)
                 * (Vector3)(float3)math.normalizesafe(vector);
@@ -207,6 +243,8 @@ namespace BeyondTheLastStar.Simulation
         public void ResetFlight()
         {
             Destination = selected = StarSystem.Home;
+            Arrival = trackedTime = 0;
+            LocalPlanet = StarSystem.Home;
             Fault = false;
             BeaconOnline = false;
             Grid.Restart();
@@ -248,7 +286,7 @@ namespace BeyondTheLastStar.Simulation
 
         public void Steer(ulong owner, Vector3 translation, Vector3 rotation, bool brake)
         {
-            if (Pilot != owner || Pilot == Empty || !float.IsFinite(translation.sqrMagnitude)
+            if (InTransit || Pilot != owner || Pilot == Empty || !float.IsFinite(translation.sqrMagnitude)
                 || !float.IsFinite(rotation.sqrMagnitude)) return;
             lastInput = Time.fixedTimeAsDouble;
             thrust = Vector3.ClampMagnitude(translation, 1);
@@ -277,6 +315,18 @@ namespace BeyondTheLastStar.Simulation
                 drillTime -= Time.fixedDeltaTime;
                 if (drillTime <= 0) Fault = true;
             }
+            double now = manager.ServerTime.Time;
+            if (InTransit)
+            {
+                AdvanceDrive(now);
+                return;
+            }
+            if (trackedTime > 0)
+            {
+                var drift = SystemData.Position(LocalPlanet, now) - SystemData.Position(LocalPlanet, trackedTime);
+                Ship = new GalacticPose(Ship.Position + drift, Ship.Rotation);
+                trackedTime = now;
+            }
             if (Automatic)
             {
                 // Network time may repeat during catch-up ticks. EVA needs one pose per physics step.
@@ -302,10 +352,12 @@ namespace BeyondTheLastStar.Simulation
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
             int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
-            ulong decks, ulong upper, ulong lower, ulong extra, byte destination)
+            ulong decks, ulong upper, ulong lower, ulong extra, byte destination, byte localPlanet, double arrival)
         {
             if (tick <= latest) return;
             SetSeed(seed);
+            LocalPlanet = localPlanet;
+            Arrival = arrival;
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;
             if (destination != Destination) selected = Destination = destination;
@@ -349,6 +401,7 @@ namespace BeyondTheLastStar.Simulation
             if (snapPending) return;
             float blend = 1 - Mathf.Exp(-22 * Time.deltaTime);
             displayed = displayed.Blend(Ship, blend);
+            Exterior.Rebase(displayed);
             Exterior.Present(displayed);
             orbitTime = manager && manager.IsListening ? manager.ServerTime.Time : 0;
             sky?.Draw(SystemData, orbitTime, displayed.Position);
@@ -362,6 +415,8 @@ namespace BeyondTheLastStar.Simulation
                 position.x < -1.8f ? "ENGINEERING" : position.x > 1.8f ? "AIRLOCK   /   SEALED" : "CENTRAL CORRIDOR";
             if (Pilot == NetworkManager.Singleton.LocalClientId)
             {
+                if (bridge && InTransit) return "Automatic flight    /    E  Leave helm";
+                if (bridge) return $"{DriveStatus}   /   {Velocity.magnitude:F1} m/s   /   X Brake   /   E Leave helm\nWASD Thrust    Space/Ctrl Rise/Fall    Mouse Steer    Q/R Roll";
                 string mode = Braking ? "BRAKE" : "MANUAL";
                 double range = math.distance(Ship.Position, StartPoint);
                 return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   E  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/R  Roll";

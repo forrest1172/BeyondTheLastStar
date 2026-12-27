@@ -45,7 +45,7 @@ namespace BeyondTheLastStar.Networking
             range = Write(root,"",268,42,310,18,Color.white);
             bearing = Write(root,"",268,3,309,15,Mint);
             estimate = Write(root,"",268,-44,310,19,Color.white);
-            Write(root,"Estimate at 100,000 km/s   /   Direct",268,-90,308,14,Amber);
+            Write(root,"Flight planning",268,-90,308,14,Amber);
             var set = Box(root,"Set destination",268,-151,314,43,new Color(.055f,.34f,.33f));
             Click(set,() => Publish());
             action = Write(set,"",0,0,305,16,Color.white);
@@ -64,6 +64,7 @@ namespace BeyondTheLastStar.Networking
         private string Publish()
         {
             if (selected == 0) return "Star is reference only.";
+            if (crew.Vessel.InTransit) return "Course locked during transit.";
             if (shown == selected) return "Already the crew destination.";
             crew.PlotRpc(selected,shown);
             return "Course requested. Confirm the crew destination above.";
@@ -113,7 +114,10 @@ namespace BeyondTheLastStar.Networking
             bearing.text = $"SHIP   AZ {course.Bearing:+0.0;-0.0;0}   EL {course.Elevation:+0.0;-0.0;0}";
             var eta = TimeSpan.FromSeconds(course.Estimate);
             estimate.text = selected == 0 ? "Reference only" : $"ETA   {(int)eta.TotalHours:00}h {eta.Minutes:00}m {eta.Seconds:00}s";
-            action.text = selected == 0 ? "STAR   /   VIEW ONLY" : selected == shown ? "CREW DESTINATION" : "SET CREW DESTINATION";
+            if (ship.Lift != null)
+                estimate.text = ship.InTransit ? ship.DriveStatus : !PlanetTransfer.Supported(selected) ? "Drive routes 2 and 3 only" :
+                    selected == ship.LocalPlanet ? "Local planet" : $"Drive   {PlanetTransfer.Duration(course.Km):F0}s   /   J at helm";
+            action.text = ship.InTransit ? "COURSE LOCKED" : selected == 0 ? "STAR   /   VIEW ONLY" : selected == shown ? "CREW DESTINATION" : "SET CREW DESTINATION";
         }
     }
 }

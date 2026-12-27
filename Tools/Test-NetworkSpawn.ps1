@@ -1,4 +1,5 @@
-param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power, [switch]$Navigation, [switch]$Lift)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power, [switch]$Navigation, [switch]$Lift, [switch]$Transit)
+if ($Transit) { $Navigation = $true }
 $ErrorActionPreference = 'Stop'
 if ($Lift -and ($Navigation -or $Power -or $Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Lift alone' }
 if ($Navigation -and ($Power -or $Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Navigation alone' }
@@ -8,7 +9,7 @@ if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
 if ($Survey) { $Vessel = $true }
 if ($Drill -and ($Survey -or $Solo -or $Vessel)) { throw 'Use -Drill alone' }
 if ($Eva -and ($Survey -or $Solo -or $Vessel -or $Drill)) { throw 'Use -Eva alone' }
-$scene = if ($Lift) { 'KestrelTest' } elseif ($Navigation -or $Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+$scene = if ($Lift -or $Transit) { 'KestrelTest' } elseif ($Navigation -or $Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
 $scenario = if ($Lift) { '-testLift' } elseif ($Navigation) { '-testNavigation' } elseif ($Power) { '-testPower' } elseif ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 if ($Seal) { $scenario += ' -testSeal' }
@@ -23,7 +24,7 @@ try {
         $seed = if ($role -eq 'Host') { 81421 } else { 17 }
         if ($role -eq 'Late') {
             $limit = (Get-Date).AddSeconds(60)
-            $ready = if ($Navigation) { 'NAV PASS owner=0' } else { 'EVA OUTSIDE' }
+            $ready = if ($Transit) { 'TRANSIT OUT owner=0' } elseif ($Navigation) { 'NAV PASS owner=0' } else { 'EVA OUTSIDE' }
             while (!(Test-Path -LiteralPath $peers[0].Log) -or
                 !(Select-String -LiteralPath $peers[0].Log -Pattern $ready)) {
                 if ((Get-Date) -gt $limit) { throw "Late join timed out waiting for $ready" }
@@ -38,7 +39,7 @@ try {
         Write-Output "$role log $log"
         if ($role -eq 'Host') { Start-Sleep -Seconds 4 }
     }
-    $deadline = (Get-Date).AddSeconds(75)
+    $deadline = (Get-Date).AddSeconds(120)
     do {
         Start-Sleep -Milliseconds 500
         $matchesFound = @()
@@ -50,6 +51,11 @@ try {
                     if ($lines -match 'Lift rider lost floor') { throw 'Lift floor separation' }
                     $id = $matchesFound.Count
                     $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "LIFT PASS owner=$id " | Select-Object -First 1)
+                    continue
+                }
+                if ($Transit) {
+                    $id = $matchesFound.Count
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "TRANSIT PASS owner=$id seed=81421 trip=2-3-2" | Select-Object -First 1)
                     continue
                 }
                 if ($Navigation) {

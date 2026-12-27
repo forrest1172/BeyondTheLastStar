@@ -160,7 +160,13 @@ Keep generator version 1 and its stable nine body IDs. The map projects current 
 
 The crew destination starts at planet 2 for each session. The owning player submits an ID and last displayed target. The server requires a free crew member on the bridge side of Navigation within 1.8 m, a matching current target and a planet or moon ID. The flight snapshot publishes the accepted ID, including to late arrivals. Browsing never changes the ship pose or crew course.
 
-Course subtracts astronomical positions in doubles before projecting a normalized direction into ship coordinates. Angles are degrees relative to the bow. The ETA divides instantaneous centre distance by an illustrative 100,000 km/s. It omits acceleration, interception and arrival clearance. Phase 3F will need its own propulsion and arrival rules.
+Course subtracts astronomical positions in doubles before projecting a normalized direction into ship coordinates. Angles are degrees relative to the bow. FourDeck retains an illustrative 100,000 km/s planning estimate.
+
+### Phase 3F Kestrel drive
+
+The pilot submits the expected published target. The server validates seat ownership, route, crew EVA state, airlock, survey vacancy and machinery power. It commits the full trip on launch. PlanetTransfer samples the network clock in doubles. Six-second departure and braking legs bracket an eased crossing below the orbital plane, timed at one second per 20 million km of initial range with an eight-second minimum. This is a prototype FTL timing rule. Approach tracks the planet at 3.6 radii from its centre toward the illuminated hemisphere. After arrival the server adds planetary displacement separately from manual velocity.
+
+Flight snapshots include departure or current planet, destination, arrival time and authoritative pose. The hull stays in its local physics frame. The original survey asteroid remains at its original astronomical coordinates. Returning to planet 2 does not restore access to that mining site. A local rendezvous route remains open work. Sampled clearance tests cover selected seeds and departure times only.
 
 ### Crew flashlight
 

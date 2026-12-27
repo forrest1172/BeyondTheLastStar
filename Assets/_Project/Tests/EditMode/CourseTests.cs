@@ -7,6 +7,32 @@ namespace BeyondTheLastStar.Tests
     public class CourseTests
     {
         [Test]
+        public void TransferTracksMovingTargetsAndClearsBodies()
+        {
+            foreach (int seed in new[] { 81421, 17, StarSystem.DefaultSeed })
+            {
+                var start = new double3(1e11, 0, 0);
+                var system = new StarSystem(seed, start);
+                double begin = 60;
+                foreach (int id in new[] { 3, 2 })
+                {
+                    double end = begin + PlanetTransfer.Duration(math.distance(start, system.Position(id, begin)) / 1000);
+                    Assert.AreEqual(start, PlanetTransfer.Sample(system, id, start, begin, end, begin));
+                    for (int i = 0; i <= 600; i++)
+                    {
+                        double t = math.lerp(begin, end, i / 600.0);
+                        var p = PlanetTransfer.Sample(system, id, start, begin, end, t);
+                        for (int b = 0; b < StarSystem.Count; b++)
+                            Assert.Greater(math.distance(p, system.Position(b, t)), system[b].Radius);
+                    }
+                    start = PlanetTransfer.Sample(system, id, start, begin, end, end);
+                    Assert.AreEqual(3.6, math.distance(start, system.Position(id, end)) / system[id].Radius, 1e-6);
+                    begin = end;
+                }
+            }
+        }
+
+        [Test]
         public void BearingUsesShipAxesAndDoubleRange()
         {
             var offset = new double3(120000000000.125, 0, 0);

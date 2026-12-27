@@ -188,3 +188,9 @@ Use a current KestrelTest Windows build. Supply `-Player ./Builds/KestrelTest/Ke
 - `-Seal` starts with flight and survey, banks two ore, takes both players to Ore and exercises printing, locker storage and handoff. The host takes the seal to Systems and installs it. Both peers must see zero cargo and ten ore remaining.
 
 In Play Mode check that the alarm and HMI warnings start after 25 seconds, normal gravity remains on and the D22 reset quiets the alarm. Check the fan at each lift landing with vent off/on. The drive is spatialized by the engine room.
+
+## Phase 3F Kestrel round trip
+
+Build KestrelTest and run `Tools/Test-NetworkSpawn.ps1 -Transit` in PowerShell. The host takes the helm, a remote navigator plots planet 3 and walks away from the console during transit, and a third peer joins en route. All three must see both legs and arrival ranges within 0.01 planet radii of the expected 3.6.
+
+For a manual check, use E at the navigation table, select planet 3 and set the crew destination. Take the left pilot seat with E and press J. Check window motion, countdown, braking and the final view toward the planet. Try leaving the helm during flight. Confirm EVA and course changes are blocked. Repeat with planet 2. Check with a Relay client before wider playtesting.
