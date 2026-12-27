@@ -154,3 +154,7 @@ Switch lights off manually to check an immediate blackout. With lights restored,
 2. Click a body on the schematic or select it in the catalog. Try inspect 7 to see the moon of planet 3. Check radius, orbital period, orbital speed, distance, azimuth, elevation and the direct travel estimate. Inspecting leaves the crew target unchanged.
 3. Select planet 3 and click Set crew destination or type plot. Verify the crew target on both players. Use status, next, help and exit. N still cycles a personal inspection target. Selecting the star should only show reference data.
 4. Run ./Tools/Test-NetworkSpawn.ps1 -Navigation with the FourDeckTest Windows build. Confirm the host, remote navigator and late joiner all see seed 81421 and target 3.
+
+### Flashlight regression
+
+Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming, shadows and switch-off. Join while lit and compare the beam on both peers. Check independent toggles, vertical aim, disconnect cleanup and EVA. Repeat with eight lights to assess shadow cost.

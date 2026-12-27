@@ -121,6 +121,59 @@ namespace BeyondTheLastStar.Networking
         private float lobbyFov;
         private static int captureFrame;
         private InputActionMap controls;
+        private InputAction flashlight;
+        private Light beam;
+        private const int LampOff = -128;
+        private readonly NetworkVariable<int> lampPitch = new(LampOff);
+        private float nextAim;
+        private int lastAim;
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void ToggleLampRpc(int angle)
+        {
+            if (!Vessel || angle < -85 || angle > 85) return;
+            lampPitch.Value = lampPitch.Value == LampOff ? angle : LampOff;
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
+        private void AimLampRpc(int angle)
+        {
+            if (lampPitch.Value != LampOff && angle >= -85 && angle <= 85)
+                lampPitch.Value = angle;
+        }
+
+        private void UpdateLamp()
+        {
+            if (!IsSpawned || Application.isBatchMode) return;
+            if (lampPitch.Value == LampOff)
+            {
+                if (beam) beam.enabled = false;
+                return;
+            }
+            if (!beam)
+            {
+                beam = new GameObject("Crew flashlight").AddComponent<Light>();
+                beam.transform.SetParent(transform, false);
+                beam.type = LightType.Spot;
+                beam.range = 20;
+                beam.spotAngle = 48;
+                beam.innerSpotAngle = 19;
+                beam.intensity = 38;
+                beam.color = new Color(.91f, .96f, 1);
+                beam.shadows = LightShadows.Soft;
+                beam.shadowNearPlane = .08f;
+            }
+            beam.enabled = true;
+            var head = view ? view.transform : transform;
+            var origin = view ? head.position : head.position + head.up * .65f;
+            var rotation = view ? head.rotation : head.rotation * Quaternion.Euler(lampPitch.Value, 0, 0);
+            beam.transform.SetPositionAndRotation(origin + rotation * new Vector3(.09f, -.08f, .08f), rotation);
+            if (!view || Time.unscaledTime < nextAim) return;
+            nextAim = Time.unscaledTime + .1f;
+            int angle = Piloting || Surveying ? 0 : Mathf.RoundToInt(pitch);
+            if (lastAim != angle || lampPitch.Value != angle) AimLampRpc(angle);
+            lastAim = angle;
+        }
         private InputAction move, look, sprint, leap;
 
         public override void OnNetworkSpawn()
@@ -154,6 +207,7 @@ namespace BeyondTheLastStar.Networking
             restore = controls.AddAction("RestoreFloor", binding: "<Keyboard>/r");
             if (Vessel)
             {
+                flashlight = controls.AddAction("Flashlight", binding: "<Keyboard>/f");
                 inventory = controls.AddAction("Inventory", binding: "<Keyboard>/tab");
                 dropItem = controls.AddAction("DropItem", binding: "<Keyboard>/g");
                 interact = controls["Interact"];
@@ -187,6 +241,7 @@ namespace BeyondTheLastStar.Networking
                 Vessel.Survey.Inventory.Move(Vessel.Survey.Inventory.Held(OwnerClientId), OwnerClientId, SurveyState.Vacant);
                 Vessel.Release(OwnerClientId);
             }
+            if (beam) Destroy(beam.gameObject);
             controls?.Disable();
             if (!view) return;
             view.transform.SetPositionAndRotation(lobbyView.position, lobbyView.rotation);
@@ -255,6 +310,7 @@ namespace BeyondTheLastStar.Networking
             if (consoleOpen) return;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Capture(false);
             if (Cursor.lockState != CursorLockMode.Locked || Time.frameCount <= captureFrame + 1) return;
+            if (Vessel && flashlight.WasPressedThisFrame()) ToggleLampRpc(Mathf.RoundToInt(pitch));
             if (Vessel && navigate.WasPressedThisFrame()) Vessel.NextTarget();
             if (CanHandle)
             {
@@ -561,6 +617,12 @@ namespace BeyondTheLastStar.Networking
         }
 
         private void LateUpdate()
+        {
+            UpdateView();
+            UpdateLamp();
+        }
+
+        private void UpdateView()
         {
             if (tether && tether.enabled)
             {

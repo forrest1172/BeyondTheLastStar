@@ -99,3 +99,11 @@ Verify the [D03 printer checks](VesselTest.md). Three authored STL designs cover
 ### Phase 3D follow-up | Station CLI and lighting
 
 Check [terminal input, blackout and window illumination](VesselTest.md) in FourDeckTest. Profile the additional downlights on target hardware when replacing the blockout. Recheck main shadow coverage and station sightlines with the new hull.
+
+### Kestrel integration assessment
+
+Keep FourDeckTest as the playable baseline. The imported prefab spans approximately 60 by 28 by 120 metres with the bow toward local -Z. Command, Ore, Systems and Flight have separate mesh groups. Door leaves and paired button names provide useful anchors. There are no authored Unity colliders or Light components.
+
+1. Build a separate Command deck test with simplified static collision. In a temporary Play Mode instance the motor settled at local (0, 1.14, -35). A radius 0.45 capsule swept from (-6.3, 0.6, -18) toward -Z for 3 m hit Command_Bow between D01 leaves. Inspect the roof lock geometry before deciding what should open. Verify a traversable interior doorway with the motor.
+2. Bind one interior door, both buttons, a deck HMI and one bank of lights. Verify server reach, automatic and locked states, blackout, flicker, window shadows and panel occlusion on two peers.
+3. Map remaining decks, lift, spawns, seats, service points and EVA anchors. Replace fixed station coordinates and six-slot deck assumptions before switching the baseline. Preserve independent airlock safety.

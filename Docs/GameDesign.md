@@ -75,3 +75,7 @@ Every interactive HMI accepts typed commands. E opens a station, Enter executes,
 ## Bridge navigation
 
 The navigator can inspect the system map and compare direct travel times. The gold ring marks local focus and the green route leads to the crew destination. The star provides a reference. Planets and moons are valid destinations. Plotting gives the pilot a shared bearing while leaving manual flight under their control.
+
+### Personal lighting
+
+Press F aboard ship or during EVA to toggle your own flashlight. Aim with mouse look. It works during grid failure. The prototype has no battery cost. Close station menus before toggling.

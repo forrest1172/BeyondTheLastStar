@@ -66,7 +66,7 @@ On first sync or corrections over 256 m the receiving peer resets its presentati
 
 ## Phase 1H seeded system
 
-Vessel protocol 29 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
+Vessel protocol 31 includes the host's seed in each flight snapshot so a joining client can regenerate the system. Generator version 1 mixes the seed, version, stable body slot and property ID independently. Slot 0 is the star, 1 through 4 are planets and 5 through 8 are their moons. A generator change requires versioning and compatible peers.
 
 The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
 
@@ -80,11 +80,11 @@ Subtract a local origin in double precision before conversion to Unity floats. R
 
 ## Four-deck walkthrough
 
-FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 28 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
+FourDeckTest uses the same local crew motor, flight and survey state as VesselTest. The serialized FourDeck flag selects protocol 30 to prevent mixing peers with different colliders. Deck surfaces are at 0, -4, -8 and -12 metres. The main corridor serves rooms from z = 5 to -18 m. The aft access group offsets the stair assembly by another 5 m relative to the original blockout. Visible treads use continuous ramp colliders. Keep the landings clear and verify walking up and down after stair changes.
 
 ## Tethered inspection
 
-FourDeckTest, VesselTest and NetworkTest use protocols 18, 19 and 13 respectively because player snapshots now include the EVA phase. Only FourDeckTest accepts EVA. A permanent pressure barrier keeps the cabin motor inside. A server-controlled transfer moves attached players through the sliding hatch. The handhold and return winch constrain motion relative to the hull. The server checks ownership, proximity, phase and a finite unit aim before launch. A ship-local X component below -0.2 is rejected. For shallow angles X is raised to at least 0.12 before normalization so a parallel launch clears the hull.
+FourDeckTest, VesselTest and NetworkTest use protocols 30, 31 and 14 respectively because player snapshots now include the EVA phase. Only FourDeckTest accepts EVA. A permanent pressure barrier keeps the cabin motor inside. A server-controlled transfer moves attached players through the sliding hatch. The handhold and return winch constrain motion relative to the hull. The server checks ownership, proximity, phase and a finite unit aim before launch. A ship-local X component below -0.2 is rejected. For shallow angles X is raised to at least 0.12 before normalization so a parallel launch clears the hull.
 
 Free drift starts with the velocity of the rotating attachment point plus 2.5 m/s along the player's view. Each step subtracts successive double-precision ship positions before resolving the inertial trajectory into local coordinates. A starboard plane blocks hull penetration and a 5.5 m tether removes outward radial speed at full extension. The loaded line also brakes residual swing at 2.2 m/s squared. Slack flight stays inertial. Hull contact automatically grips the plating. Approaching within 1.35 m of the service rail starts a controlled grab. The owner can reset the light only while latched within 15 cm of the service point. Flight snapshots carry the shared light state until session reset. The return winch captures and brakes the suit at the handhold. Clients render the authoritative phase and position without replaying cabin movement outside.
 
@@ -92,13 +92,13 @@ The view stays aligned to the ship's up axis. The tether is a straight visual li
 
 ## Ship audio and repair drill
 
-FourDeckTest uses protocol 28 and VesselTest uses 29. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
+FourDeckTest uses protocol 30 and VesselTest uses 31. Both flight snapshots carry the regulator state. Only FourDeckTest starts the drill. The server starts one fault 25 seconds after hosting and validates the requesting player's authoritative position against a 1.85 m radius around the regulator. The fault clears once per session. A new session resets the timer.
 
 Only server movement accumulates footstep distance. After 1.55 m of grounded horizontal travel a server RPC tells each client which impact to play at the crew avatar. Prediction and replay do not emit steps. Stair slopes use colliders named Ramp. Keep that name when editing the stairs. Emitters use local ship coordinates and distance attenuation without wall occlusion. Batch mode skips playback.
 
 ## Survey authority and console
 
-Vessel protocol 29 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
+Vessel protocol 31 also carries the survey operator, armed flag, progress and ore result. CrewPlayer routes station requests to the server. SurveyState checks proximity, occupancy and helm exclusion. Leaving or disconnecting releases the chair. Only the server advances the scan using ship orientation, speed and the double-precision offset to A-01 after manual takeover. Floating origin shifts leave the target's astronomical position unchanged.
 
 Deposit stream v1 uses the host seed and a fixed A-01 identifier. Only the mineral varies in this prototype. The report lives for one session. SurveyConsole keeps typed input, buttons and lock tones local. Clients send predefined station commands. The console accepts no arbitrary code or administrative commands.
 
@@ -161,3 +161,7 @@ Keep generator version 1 and its stable nine body IDs. The map projects current 
 The crew destination starts at planet 2 for each session. The owning player submits an ID and last displayed target. The server requires a free crew member on the bridge side of Navigation within 1.8 m, a matching current target and a planet or moon ID. The flight snapshot publishes the accepted ID, including to late arrivals. Browsing never changes the ship pose or crew course.
 
 Course subtracts astronomical positions in doubles before projecting a normalized direction into ship coordinates. Angles are degrees relative to the bow. The ETA divides instantaneous centre distance by an illustrative 100,000 km/s. It omits acceleration, interception and arrival clearance. Phase 3F will need its own propulsion and arrival rules.
+
+### Crew flashlight
+
+The player owner requests a toggle over a reliable RPC. The server stores pitch in degrees (-85 to 85) or -128 for off. Late joiners receive that NetworkVariable. While lit, clients sample pitch at 10 Hz and retry lost changes until echoed. Remote beams use replicated body orientation. The owner follows the camera each frame. Batch servers create no lights. Rebuild all peers together.
