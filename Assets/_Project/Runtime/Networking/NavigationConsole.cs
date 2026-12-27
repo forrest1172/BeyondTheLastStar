@@ -16,6 +16,8 @@ namespace BeyondTheLastStar.Networking
         private CrewPlayer crew;
         private int selected, shown;
         private float refresh;
+        private bool wide;
+        private readonly UnityEngine.UI.Text toggle, legend;
 
         public NavigationConsole(Transform canvas, Font font) : base(font)
         {
@@ -36,8 +38,10 @@ namespace BeyondTheLastStar.Networking
             plot.rectTransform.anchoredPosition = new Vector2(-74,4);
             plot.rectTransform.sizeDelta = new Vector2(356,356);
             plot.Select = Select;
-            Write(root,"ORBITAL PHASE    /    NOT TO SCALE",-74,177,350,13,Mint);
-            Write(root,"White marker   /   Ship      Gold ring   /   Focus",-74,-197,361,13,Color.white);
+            var switchView = Box(root,"Chart view",-74,177,320,28,Slate);
+            Click(switchView, () => { wide = !wide; refresh = 0; });
+            toggle = Write(switchView,"",0,0,310,14,Mint);
+            legend = Write(root,"",-74,-197,361,13,Color.white);
             Box(root,"Data",268,30,315,300,Slate);
             profile = Write(root,"",268,156,326,20,Amber);
             orbit = Write(root,"",268,104,307,14,Color.white);
@@ -57,6 +61,7 @@ namespace BeyondTheLastStar.Networking
 
         private void Select(int id)
         {
+            wide = false;
             selected = id;
             refresh = 0;
         }
@@ -73,7 +78,13 @@ namespace BeyondTheLastStar.Networking
         protected override string Execute(string key)
         {
             if (key == "exit") { crew.CloseChart(); return ""; }
-            if (key == "help") return "inspect 0-8    next    plot    scan    status    exit     /     0 star, 1-4 planets, 5-8 moons";
+            if (key == "help") return "inspect 0-8    next    plot    scan    galaxy    system    status    exit";
+            if (key == "galaxy" || key == "system")
+            {
+                wide = key == "galaxy";
+                refresh = 0;
+                return wide ? "Green ring marks our system." : "Local orbits.";
+            }
             if (key == "scan")
             {
                 var ship = crew.Vessel;
@@ -114,10 +125,15 @@ namespace BeyondTheLastStar.Networking
             }
             var body = system[selected];
             var course = ship.ReadCourse(selected);
-            plot.Plot(ship,selected);
-            profile.text = body.Name;
+            plot.Plot(ship,selected,wide);
+            toggle.text = wide ? "GALAXY    /    Show local orbits" : "LOCAL ORBITS    /    Show galaxy";
+            legend.text = wide ? $"Green ring   /   K-{system.Seed}   /   Schematic" : "White marker   /   Ship      Gold ring   /   Focus";
+            profile.text = body.Name + "   /   " + body.Description;
+            profile.fontSize = 16;
+            orbit.fontSize = 12;
+            string feature = body.Kind == StarSystem.World.Mixed ? $"Water index   {body.Water:P0}" : $"Axis   {body.TiltDegrees:F0} degrees";
             orbit.text = $"Radius   {body.Radius/1000:N0} km" + (selected == 0 ? "\nSystem star" :
-                $"\nOrbit   {body.Orbit/1000:N0} km\nPeriod   {body.Period/86400:N2} days\nSpeed   {body.OrbitalKmPerSecond:N2} km/s");
+                $"\nOrbit   {body.Orbit/1000:N0} km\nPeriod   {body.Period/86400:N2} days\nSpeed   {body.OrbitalKmPerSecond:N2} km/s   /   {feature}");
             range.text = $"{course.Km:N0} km   /   centre";
             bearing.text = $"SHIP   AZ {course.Bearing:+0.0;-0.0;0}   EL {course.Elevation:+0.0;-0.0;0}";
             var eta = TimeSpan.FromSeconds(course.Estimate);

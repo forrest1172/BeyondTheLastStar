@@ -12,6 +12,7 @@ namespace BeyondTheLastStar.Presentation
         private readonly Vector4[] discs = new Vector4[StarSystem.Count];
         private readonly Vector4[] colours = new Vector4[StarSystem.Count];
         private readonly Vector4[] illumination = new Vector4[StarSystem.Count];
+        private readonly Vector4[] worlds = new Vector4[StarSystem.Count];
         private readonly double[] distances = new double[StarSystem.Count];
 
         public OrbitalSky(Transform exterior) => sky = exterior.Find("Sky").GetComponent<Renderer>();
@@ -35,11 +36,14 @@ namespace BeyondTheLastStar.Presentation
                     distances[index] = distances[index - 1];
                     discs[index] = discs[index - 1];
                     colours[index] = colours[index - 1];
+                    worlds[index] = worlds[index - 1];
                     illumination[index] = illumination[index - 1];
                     index--;
                 }
                 distances[index] = range;
                 Vector3 direction = (float3)(delta / range);
+                worlds[index] = new Vector4((int)body.Kind, body.Rings ? 1 : 0,
+                    (float)body.TiltDegrees * Mathf.Deg2Rad, (float)body.Water);
                 discs[index] = new Vector4(direction.x, direction.y, direction.z, (float)(body.Radius / range));
                 bool moon = id > StarSystem.Planets;
                 Color colour = id == 0 ? StarColor(body.Tint)
@@ -48,6 +52,7 @@ namespace BeyondTheLastStar.Presentation
                 Vector3 sun = (float3)math.normalizesafe(star - point);
                 illumination[index] = new Vector4(sun.x, sun.y, sun.z, (float)body.Tint);
             }
+            block.SetVectorArray("_Worlds", worlds);
             block.SetVectorArray("_Discs", discs);
             block.SetVectorArray("_Colours", colours);
             block.SetVectorArray("_LightDir", illumination);

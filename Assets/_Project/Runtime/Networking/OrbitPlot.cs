@@ -23,20 +23,28 @@ namespace BeyondTheLastStar.Networking
         private static readonly Color Track = new(.12f,.25f,.32f);
         private int selected, target;
         private Vector2 ship;
+        private int chartSeed;
+        private bool galaxy;
+        private readonly bool[] rings = new bool[StarSystem.Count];
         internal Action<int> Select;
 
         private static Vector2 Direction(double3 v) => new Vector2((float)v.x,(float)v.z).normalized;
         private static float Radius(int slot) => 8 + 35 * slot;
 
-        internal void Plot(VesselFlight vessel, int focus)
+        internal void Plot(VesselFlight vessel, int focus, bool wide)
         {
             var system = vessel.SystemData;
+            if (wide && galaxy && chartSeed == system.Seed) return;
+            galaxy = wide;
+            chartSeed = system.Seed;
+            if (wide) { SetVerticesDirty(); return; }
             double time = vessel.OrbitTime;
             selected = focus;
             target = vessel.Destination;
             for (int i = 1; i < points.Length; i++)
             {
                 var body = system[i];
+                rings[i] = body.Rings;
                 points[i] = points[body.Parent] + Direction(body.Offset(time)) *
                     (body.Parent == 0 ? Radius(i) : 14);
             }
@@ -57,6 +65,7 @@ namespace BeyondTheLastStar.Networking
         public void OnPointerClick(PointerEventData e)
         {
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform,e.position,e.pressEventCamera,out var p)) return;
+            if (galaxy) return;
             float closest = 14;
             for (int i = 0; i < points.Length; i++)
             {
@@ -104,9 +113,58 @@ namespace BeyondTheLastStar.Networking
             }
         }
 
+        private static void Glow(VertexHelper vh, Vector2 p, float size, Color color)
+        {
+            int first = vh.currentVertCount;
+            vh.AddVert(p, color, Vector2.zero);
+            color.a = 0;
+            for (int i = 0; i <= 6; i++)
+            {
+                float a = i * Mathf.PI / 3;
+                vh.AddVert(p + size * new Vector2(Mathf.Cos(a), Mathf.Sin(a)), color, Vector2.zero);
+                if (i != 0) vh.AddTriangle(first, first + i + 1, first + i);
+            }
+        }
+
+        private static Vector2 Arm(int arm, float r)
+        {
+            float theta = arm * Mathf.PI * .5f + 5.4f * Mathf.Sqrt(r / 160);
+            return new Vector2(Mathf.Cos(theta), Mathf.Sin(theta)) * r;
+        }
+
+        private void Galaxy(VertexHelper vh)
+        {
+            // Fixed spiral reference chart. Each seed selects a location along an arm.
+            var random = new Unity.Mathematics.Random(0x47584131u);
+            for (int i = 0; i < 5800; i++)
+            {
+                float r = random.NextFloat(4, 151);
+                float spread = random.NextFloat(2, 20);
+                Vector2 offset = random.NextFloat2(-1f, 1f);
+                var point = Arm(i % 4, r) + offset * spread;
+                var hue = .48f + .46f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.24f, .78f, Mathf.PerlinNoise(point.x*.027f,point.y*.027f)));
+                var color = Color.HSVToRGB(hue, .76f, 1);
+                if (i % 3 == 0)
+                {
+                    color.a = .16f;
+                    Glow(vh, point, random.NextFloat(8, 23), color);
+                }
+                else Glow(vh, point, random.NextFloat(.65f, 2.4f), Color.Lerp(color,Color.white,random.NextFloat()));
+            }
+            for (int i = 0; i < 18; i++)
+                Glow(vh, Vector2.zero, 60 - i*3, new Color(1,.56f,.24f,.18f));
+            Glow(vh,Vector2.zero,22,Color.white);
+            var key = math.hash(new uint2(unchecked((uint)chartSeed), 0x47584131u));
+            var here = Arm((int)(key % 4), 66 + (key >> 2) % 68);
+            Ring(vh,here,9,2,Mint);
+            Disc(vh,here,3,Color.white);
+            Line(vh,here + Vector2.up*10,here + Vector2.up*22,2,Mint);
+        }
+
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
+            if (galaxy) { Galaxy(vh); return; }
             for (int i = 1; i <= StarSystem.Planets; i++)
             {
                 Ring(vh,Vector2.zero,Radius(i),1,Track);
@@ -116,6 +174,7 @@ namespace BeyondTheLastStar.Networking
             for (int i = 0; i < points.Length; i++)
             {
                 float radius = i == 0 ? 10 : i <= StarSystem.Planets ? 6 : 3;
+                if (rings[i]) Ring(vh, points[i], 9, 1, Amber);
                 Disc(vh,points[i],radius,i == 0 ? Amber : i == target ? Mint : new Color(.65f,.8f,.94f));
             }
             Ring(vh,points[selected],11,1.6f,Amber);

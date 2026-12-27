@@ -200,3 +200,9 @@ AsteroidField v1 derives the planet 3 site, fragment positions and scales from i
 After transfer, each flight snapshot includes the exact approach sample time. Subtract the matching moving approach point from the ship in doubles, then rotate the difference into the site's fixed epoch-zero axes. This keeps the site stable during network delay and preserves manual thrust. Sky orientation continues to use the astronomical attitude. Returning home places the original A-01 and debris in this local frame with the existing survey inventory intact.
 
 The server records identification within 150 m of the field centre. The session flag travels in flight snapshots, including late joins. No discovery save format yet.
+
+### World appearance and galaxy chart
+
+StarSystem.AppearanceVersion 1 uses separate keyed samples for surface classes, water threshold, axial angle and rings. Keep existing body IDs, orbital generator and mining save version stable. OrbitalSky sorts world attributes with the matching disc and lighting entries. TransitSky shades the bodies and equatorial ring plane analytically. No ring physics or additional network objects.
+
+OrbitPlot draws a fixed spiral schematic. A hash of the shared seed places a marker on an arm. This location is illustrative and has no role in astronomical physics or persistence. Changing the view is local to the navigator.

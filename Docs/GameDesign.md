@@ -87,3 +87,9 @@ Other players see Crew07 in uniform aboard ship and suited during EVA. The first
 ## Orbital exploration
 
 Inspect planet 3 on the bridge and use `scan` in the navigation terminal. After the automatic transfer, select planet 3 with N if needed. Follow the cluster bearing with manual thrust. Inside 150 m the crew learns its designation and fragment count for the session. X brakes. This first field is for reconnaissance. A-01 at planet 2 remains the mining target.
+
+## World variety and galactic chart
+
+Use Show galaxy on the navigation display or type `galaxy`. The green ring marks the crew's system. Use `system` or select a catalog entry to return to local orbits. This chart provides orientation only.
+
+The four planets comprise one rocky world, one global ocean, one mixed land and water world and one gas giant. Home is the giant and may have rings. Moon surfaces range from exposed rock to fractured ice. The drive still connects planets 2 and 3. Planetfall, mining ring particles and interstellar routes remain outside this milestone.

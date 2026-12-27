@@ -22,6 +22,28 @@ namespace BeyondTheLastStar.Tests
         }
 
         [Test]
+        public void WorldsAreDiverseAndRingsBelongOnlyToGiants()
+        {
+            bool rings = false, bare = false;
+            for (int seed = 0; seed < 64; seed++)
+            {
+                var system = new StarSystem(seed, Anchor);
+                var kinds = new System.Collections.Generic.HashSet<StarSystem.World>();
+                for (int i = 1; i < StarSystem.Count; i++)
+                {
+                    var body = system[i];
+                    kinds.Add(body.Kind);
+                    if (body.Rings) Assert.AreEqual(StarSystem.World.Giant, body.Kind);
+                    if (body.Kind == StarSystem.World.Mixed) Assert.That(body.Water, Is.InRange(.35, .7));
+                }
+                Assert.AreEqual(6, kinds.Count);
+                rings |= system[StarSystem.Home].Rings;
+                bare |= !system[StarSystem.Home].Rings;
+            }
+            Assert.IsTrue(rings && bare);
+        }
+
+        [Test]
         public void DifferentSeedChangesOrbit()
         {
             Assert.AreNotEqual(StarSystem.Generate(1, 2).Orbit, StarSystem.Generate(2, 2).Orbit);
