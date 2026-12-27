@@ -59,9 +59,9 @@ namespace BeyondTheLastStar.Presentation
                         lamp.enabled = false;
                         continue;
                     }
-                    lamp.range = 4.7f;
+                    lamp.range = 5.8f;
                     lamp.spotAngle = 158;
-                    lights.Add((lamp, 0, 8));
+                    lights.Add((lamp, 0, 10));
                 }
                 foreach (var surface in bridge.Hull.GetComponentsInChildren<Renderer>())
                 {
@@ -99,7 +99,8 @@ namespace BeyondTheLastStar.Presentation
                     Ceiling(new Vector3(5.6f * Mathf.Sin(angle), 3.25f, 7.2f * Mathf.Cos(angle)), 0, 11);
                 }
                 foreach (int side in new[] { -1, 1 })
-                    Fill(new Vector3(side * 2.8f, 2.1f, 0), 0);
+                    for (int end = -1; end <= 1; end += 2)
+                        Fill(new Vector3(side * 2.8f, 2.45f, end * 2.8f), 0, 4, 4.6f);
                 Fill(new Vector3(0,2.35f,28),0);
                 Fill(new Vector3(0,2.35f,31.4f),0);
                 return;
@@ -144,6 +145,20 @@ namespace BeyondTheLastStar.Presentation
         // Panel centres measured in the imported hull. A single strip lights both lanes.
         private void Passageways()
         {
+            // Soft reflected light above the Forum approaches reaches lintels and rails
+            // outside the downward cones. Keep the radius within the deck spacing.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int i = -3; i <= 3; i++)
+                {
+                    Fill(new Vector3(i * 4.5f, 2.8f, side * 13.5f), 0, 3, 4.5f);
+                    if (Mathf.Abs(i) < 3)
+                        Fill(new Vector3(side * 13.5f, 2.8f, i * 4.5f), 0, 3, 4.5f);
+                }
+                for (int z = -11; z <= 9; z += 4)
+                    Fill(new Vector3(side * 18, 2.8f, z), 0, 2, 4);
+            }
+
             foreach (float z in new[] { 14.29f, 17.58f, 20.9f, 24.22f })
                 Strip(0, 0, z);
             Strip(0, 0, 27.55f, ceiling: 4.29f);
@@ -248,12 +263,14 @@ namespace BeyondTheLastStar.Presentation
             light.transform.SetParent(transform.root, false);
             light.transform.SetPositionAndRotation(point, Quaternion.Euler(90,0,0));
             light.type = LightType.Spot;
-            light.range = 4.2f;
+            // At 3.3 m high the centre of a 7 x 6 m room grid cell is 5.67 m away.
+            // Keep short pools at low landings to limit spill through the stairs.
+            light.range = kestrel && point.y + 5 * deck >= 3 ? 6.2f : 4.2f;
             light.spotAngle = 142;
             light.innerSpotAngle = 80;
             light.color = new Color(.74f,.88f,1);
             light.shadows = LightShadows.None;
-            lights.Add((light,deck,kestrel ? strength * 1.25f : strength));
+            lights.Add((light,deck,kestrel ? strength * 1.4f : strength));
             return light;
         }
 

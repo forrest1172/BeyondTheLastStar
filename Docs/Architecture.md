@@ -234,3 +234,5 @@ KestrelFurniture temporarily adjusts merged furniture at FBX import. The source 
 ### Kestrel passageway lighting
 
 BusLighting centres emissive strips under measured ceiling panels and mounts the associated spotlights 0.19 m below the ceiling. Their range includes the floor between fixtures. They use the existing deck circuits and distance fade. See [Blender handoff](BlenderHandoff.md) before replacing authored positions or merging new fixtures into the hull.
+
+Kestrel room downlights reach across the 7 by 6 m grid. Low landing lights retain a shorter range. Local point lights approximate reflected light around the Forum entrances, stairs and outer passages on the Command circuit. Check these positions against the revised Blender hull and profile the additional lights on target hardware.
