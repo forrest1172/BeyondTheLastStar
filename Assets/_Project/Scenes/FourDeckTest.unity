@@ -35384,7 +35384,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 613649163}
-  m_Text: STL   /   E
+  m_Text: STL   /   F
   m_OffsetZ: 0
   m_CharacterSize: 0.017760001
   m_LineSpacing: 1
@@ -76032,7 +76032,7 @@ TextMesh:
   m_GameObject: {fileID: 1402281292}
   m_Text: 'NAVIGATION
 
-    E   /   SYSTEM MAP'
+    F   /   SYSTEM MAP'
   m_OffsetZ: 0
   m_CharacterSize: 0.017
   m_LineSpacing: 1

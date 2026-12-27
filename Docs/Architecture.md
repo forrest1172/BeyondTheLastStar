@@ -116,7 +116,7 @@ The server accepts stable Design IDs. It checks the caller's cabin position, mac
 
 Blueprint.Library maps IDs to filenames, costs and acquisition hints. Add a unique ID, catalog entry, unlock rule, mesh and tests for each new file. The editor imports the project's binary STL files from Assets/_Project/Art/Resources/Prints as Y-up meshes in millimetres. Clients load those meshes for dropped parts and remote packs. Players do not send files or paths. Keep prototype mesh footprints within the 42 cm drop clearance and height below 26 cm.
 
-PrinterSnapshot carries the recovered beacon flag and individual part records. One item fits in a personal pack. Multiple copies can be stored. Pickup requires an empty slot and a clear path within two metres. Despawning a carrier returns their part to the locker. The current deposit of twelve ore and minimum one ore per print bound the snapshot to twelve records. Revisit that bound before expanding deposits. Changes to costs require a save migration because remaining ore is checked against the catalog.
+PrinterSnapshot carries the recovered beacon flag and individual part records. The server owns one slot per item type and replicates selection per player. Pickup requires a free matching slot and a clear path within two metres. Despawning returns all carried prints to the locker. Flashlights are session equipment excluded from mining saves and recipes. Each new player receives one. At the eight-lamp limit, a joining player reclaims a loose lamp. Twelve ore plus eight lamps bound the snapshot to twenty records. Revisit that bound before expanding deposits. Changes to costs require a save migration because remaining ore is checked against the catalog.
 
 ## Mining checkpoints
 
@@ -180,7 +180,7 @@ Kestrel door slots follow D02-D13, D33-D36, D14-D18, D19-D25 and D26-D31 in that
 
 The Kestrel lift accepts calls for the current landing and destination requests from inside the car. The server queues distinct stops, holds for an occupied threshold and completes an underway trip on emergency power. Power loss cancels waiting requests. Player snapshots include car height, docked deck, target and gate aperture. All builds using CrewPlayer must match the updated snapshot protocol.
 
-The car moves in ship space. Before the motor casts, synchronize the floor collider after each vertical displacement. Apply that displacement once to each rider on the server. Keep the landing barrier solid until its gate is fully open at that deck. Car controls use E and the lift terminal. Loose part drops are disabled in the car because loose parts currently store ship-space locations.
+The car moves in ship space. Before the motor casts, synchronize the floor collider after each vertical displacement. Apply that displacement once to each rider on the server. Keep the landing barrier solid until its gate is fully open at that deck. Car controls use F and the lift terminal. Loose part drops are disabled in the car because loose parts currently store ship-space locations.
  Ventilation remains a switch state. Kestrel uses the stellar light and shadows, per-deck emission and camera-deck local lighting. The ambient setting follows the current deck since the prototype has sealed floors.
 
 Crew07 is a visual child of remote players on graphical peers. Root motion stays disabled. Planar displacement drives idle, walk and run. Pilot, survey and weightlessness select the corresponding clips. EVA phase selects the suit. Local first-person players and headless servers skip the visual child.

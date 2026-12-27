@@ -131,22 +131,22 @@ namespace BeyondTheLastStar.Simulation
             if (Decks == null) return null;
             if (Lift != null)
             {
-                if (Lift.Inside(position)) return "E   /   Lift controls    /    " + Lift.Status;
+                if (Lift.Inside(position)) return "F   /   Lift controls    /    " + Lift.Status;
                 int landing = KestrelLift.LandingAt(position);
                 if (landing >= 0)
-                    return Lift.Open && Lift.Docked == landing ? "LIFT   /   Walk inside and press E" :
-                        Grid.Machinery ? "E   /   Call lift    /    " + Lift.Status : "Lift offline    /    Restore machinery";
+                    return Lift.Open && Lift.Docked == landing ? "LIFT   /   Walk inside and press F" :
+                        Grid.Machinery ? "F   /   Call lift    /    " + Lift.Status : "Lift offline    /    Restore machinery";
             }
             if (Airlock.Near(position)) return InTransit ? "Airlock secured during transit" : RoofLock?.Busy == true ? "AIRLOCK    /    Cycle in progress" :
-                "E    /    Cycle airlock and attach tether";
-            if (NearChart(position)) return "E   /   Navigation   /   System map";
-            if (NearPower(position)) return "E    /    Engineering power console";
-            if (NearPrinter(position)) return "E   /   3D printer and locker";
+                "F    /    Cycle airlock and attach tether";
+            if (NearChart(position)) return "F   /   Navigation   /   System map";
+            if (NearPower(position)) return "F    /    Engineering power console";
+            if (NearPrinter(position)) return "F   /   3D printer and locker";
             if (!NearPump(position)) return Decks.Hint(position);
             return Survey.Pump switch
             {
                 Cooling.Leaking => bridge ? "Seal needed   /   D02 Workshop printer" : "Seal needed   /   D03 Processing",
-                Cooling.SealReady => Survey.Carries(viewer) ? "E   /   Install coolant seal" :
+                Cooling.SealReady => Survey.Carries(viewer) ? "F   /   Install coolant seal" :
                     Survey.Seal.Dropped ? "Seal on deck   /   Tab to locate" : Survey.Stored ? (bridge ? "Seal in D02 Workshop locker" : "Seal in D03 Processing locker") : $"Seal carried by crew {Survey.Seal.Carrier}",
                 _ => "Cutter cooling normal"
             };
@@ -471,25 +471,25 @@ namespace BeyondTheLastStar.Simulation
                 position.x < -1.8f ? "ENGINEERING" : position.x > 1.8f ? "AIRLOCK   /   SEALED" : "CENTRAL CORRIDOR";
             if (Pilot == NetworkManager.Singleton.LocalClientId)
             {
-                if (bridge && InTransit) return "Automatic flight    /    E  Leave helm";
-                if (bridge) return $"{DriveStatus}   /   {Velocity.magnitude:F1} m/s   /   X Brake   /   E Leave helm\nWASD Thrust    Space/Ctrl Rise/Fall    Mouse Steer    Q/R Roll";
+                if (bridge && InTransit) return "Automatic flight    /    F  Leave helm";
+                if (bridge) return $"{DriveStatus}   /   {Velocity.magnitude:F1} m/s   /   X Brake   /   F Leave helm\nWASD Thrust    Space/Ctrl Rise/Fall    Mouse Steer    Q/E Roll";
                 string mode = Braking ? "BRAKE" : "MANUAL";
                 double range = math.distance(Ship.Position, StartPoint);
-                return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   E  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/R  Roll";
+                return $"{mode}   {Velocity.magnitude:F1} m/s   /   HOME {range:F0} m   /   F  Leave helm   /   X  Brake\nWASD  Thrust    Space/Ctrl  Rise/Fall    Mouse  Steer    Q/E  Roll";
             }
             if (!Grid.Gravity) return "ZERO G   /   Near surfaces   /   WASD Pull   /   Space Push toward aim   /   X Grip";
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
-            if (inReach) return Pilot == Empty ? "E    /    Take helm" : "Helm occupied    /    " + state;
+            if (inReach) return Pilot == Empty ? "F    /    Take helm" : "Helm occupied    /    " + state;
             if (bridge)
             {
                 int level = Mathf.Clamp(Mathf.RoundToInt((1.13f - position.y) / 5), 0, 3);
                 if (level == 0 && position.z > 31.5f && position.z < 45.5f && position.x < -9)
                     return "SECURITY    /    CCTV and equipment rack";
-                if (level == 0) return position.z < 30 || Mathf.Abs(position.x) > 8 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
+                if (level == 0) return position.z < 30 || Mathf.Abs(position.x) > 8 ? "COMMAND    /    D02 bridge    /    Tab Inventory" :
                     "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
                 return $"D0{level+1}    /    {KestrelBridge.Groups[level]}    /    {state}";
             }
-            if (position.z > 5) return "COCKPIT    /    E    Left: helm     Right: survey console";
+            if (position.z > 5) return "COCKPIT    /    F    Left: helm     Right: survey console";
             if (fourDeck)
             {
                 int deck = Mathf.Clamp(Mathf.RoundToInt((1 - position.y) / 4), 0, 3);

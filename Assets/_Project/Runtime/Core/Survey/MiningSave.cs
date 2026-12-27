@@ -76,13 +76,14 @@ namespace BeyondTheLastStar.Core.Survey
             Directory.CreateDirectory(directory);
             string path = FileName(directory, seed);
             if (File.Exists(path)) Read(directory, seed, generator);
-            var prints = new Design[state.Inventory.Parts.Count];
-            for (int i = 0; i < prints.Length; i++) prints[i] = state.Inventory.Parts[i].Id;
+            var prints = new System.Collections.Generic.List<Design>();
+            foreach (var part in state.Inventory.Parts)
+                if (part.Id != Design.Flashlight) prints.Add(part.Id);
             var record = new Record
             {
                 schema = Schema, generator = generator, deposit = DepositVersion, seed = seed,
                 ore = state.Result, cargo = state.Cargo, remaining = state.Remaining,
-                prints = prints, beaconFile = state.Inventory.BeaconFile,
+                prints = prints.ToArray(), beaconFile = state.Inventory.BeaconFile,
                 pump = state.Pump, heat = state.Heat, tripped = state.Tripped
             };
             Validate(record, seed, generator);

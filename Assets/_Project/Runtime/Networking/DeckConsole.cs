@@ -36,7 +36,7 @@ namespace BeyondTheLastStar.Networking
                     commands[row,col] = Control($"Door {row} {(DeckCommand)col}", col == 3 ? 273 : -75 + col*109,
                         y, col == 3 ? 140 : 103, row, (DeckCommand)col);
             }
-            guidance = Write(root,"Active senses crew. Soft requires E. Hard requires console override.",0,-157,700,16,Mint);
+            guidance = Write(root,"Active senses crew. Soft requires F. Hard requires console override.",0,-157,700,16,Mint);
             pages = Box(root,"Page",260,-157,170,32,Slate);
             pageLabel = Write(pages,"",0,0,165,14,Mint);
             Click(pages, () => page = (page + 1) % PageCount());

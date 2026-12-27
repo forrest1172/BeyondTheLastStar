@@ -58,7 +58,7 @@ namespace BeyondTheLastStar.Core.Survey
 
         public PrintInventory Inventory { get; } = new();
         public bool Stored => Inventory.Stored(Design.Seal) > 0;
-        public bool Carries(ulong id) => Inventory.Held(id) == Design.Seal;
+        public bool Carries(ulong id) => Inventory.Has(Design.Seal, id);
         public PrintedPart Seal
         {
             get
@@ -80,7 +80,7 @@ namespace BeyondTheLastStar.Core.Survey
         public string PrintBlock(Design id, ulong owner)
         {
             if (!Unlocked(id)) return "File unavailable";
-            if (owner == Vacant || Inventory.Held(owner) != Design.None) return "Store or drop your carried part";
+            if (owner == Vacant || Inventory.Has(id, owner)) return "Store or drop the matching part first";
             if (id == Design.Seal && Pump != Cooling.Leaking)
                 return Pump == Cooling.Normal ? "Bank two ore at Survey" :
                     Pump == Cooling.Repaired ? "Pump already repaired" : "Replacement seal already printed";

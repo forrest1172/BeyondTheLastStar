@@ -4,10 +4,10 @@ using Unity.Netcode;
 
 namespace BeyondTheLastStar.Simulation
 {
-    // The 12-unit deposit bounds the inventory to 12 one-unit parts.
+    // At most twelve prints and eight crew flashlights. Only occupied entries go over the wire.
     public struct PrinterSnapshot : INetworkSerializable
     {
-        private FixedList512Bytes<PrintedPart> parts;
+        private FixedList4096Bytes<PrintedPart> parts;
         private bool beaconFile;
 
         public PrinterSnapshot(PrintInventory inventory)
@@ -28,7 +28,7 @@ namespace BeyondTheLastStar.Simulation
             serializer.SerializeValue(ref beaconFile);
             byte count = (byte)parts.Length;
             serializer.SerializeValue(ref count);
-            if (count > SurveyState.Deposit) throw new System.IO.InvalidDataException("Too many prints");
+            if (count > PrintInventory.MaxItems) throw new System.IO.InvalidDataException("Too many prints");
             if (serializer.IsReader) parts.Clear();
             for (int i = 0; i < count; i++)
             {

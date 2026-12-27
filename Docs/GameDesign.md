@@ -30,7 +30,7 @@ Build dread through isolation and inconsistencies the crew can investigate. For 
 
 From Phase 3C onward, the responsible console shows equipment errors, warnings and corrective actions. For example, Engineering shows which loads lost power and what can be restored. Reserve the personal HUD for suit status and immediate actions. Use equipment lights alongside audible alarms so crew can locate a problem with sound muted.
 
-E is the primary interaction key. Nearby pickups take priority over stations. At the helm, E returns to the aisle and Q/R control roll. Each crew member has one slot for a printed part. Use the D03 printer to choose a crew file, print into the pack or access the locker. Tab toggles the pack readout. G places the part on deck for anyone nearby to collect with E. The bridge navigation station lets the crew compare planets and moons and publish one destination. On Kestrel the pilot engages the plotted route with J at the helm. The drive can reach any other planet or moon in the current system. Bring everyone aboard, release the survey station and power machinery before launch. No fuel is spent in the prototype. Crew can leave their seats and walk during transit. Automatic braking continues even if the pilot leaves or power trips. The airlock and course stay locked until arrival.
+F is the primary interaction key. Nearby pickups take priority over stations. At the helm, F returns to the aisle and Q/E control roll. Each crew member has four fixed slots. Use 1 for the flashlight, 2 for a coolant seal, 3 for a sample capsule and 4 for a beacon mount. The wheel cycles occupied slots. Selecting another slot switches off the lamp. Use the printer (Kestrel D02 or FourDeckTest D03) to choose a crew file, print into the pack or access the locker. Tab toggles the pack readout. G places the selected item on deck for anyone nearby to collect with F. The bridge navigation station lets the crew compare planets and moons and publish one destination. On Kestrel the pilot engages the plotted route with J at the helm. The drive can reach any other planet or moon in the current system. Bring everyone aboard, release the survey station and power machinery before launch. No fuel is spent in the prototype. Crew can leave their seats and walk during transit. Automatic braking continues even if the pilot leaves or power trips. The airlock and course stay locked until arrival.
 
 ## Power loss aboard the ship
 
@@ -60,7 +60,7 @@ Banking the first two units of ore in FourDeckTest reveals a leaking cutter cool
 
 ## Hydraulic doors
 
-Room entrances default to active proximity operation. Cyan buttons indicate automatic mode, amber indicates a soft lock requiring E and red indicates hard lock. Both sides have a button. A door stays clear while a crew member crosses. A hard lock blocks both local buttons. A crewmate at the aft console can pulse the door open for six seconds or change its mode. A solo player can become isolated by entering a hard-locked room during a temporary override. Switch the room back to Active before entering alone. Main power loss opens all interior doors except the airlock. Once power returns, the previous access modes resume.
+Room entrances default to active proximity operation. Cyan buttons indicate automatic mode, amber indicates a soft lock requiring F and red indicates hard lock. Both sides have a button. A door stays clear while a crew member crosses. A hard lock blocks both local buttons. A crewmate at the aft console can pulse the door open for six seconds or change its mode. A solo player can become isolated by entering a hard-locked room during a temporary override. Switch the room back to Active before entering alone. Main power loss opens all interior doors except the airlock. Once power returns, the previous access modes resume.
 
 Each deck has independent lighting and ventilation fan controls near the aft stairs. Main power still comes from Engineering. Ventilation currently affects sound only. Atmosphere and pressure simulation are deferred.
 
@@ -70,7 +70,7 @@ The Processing machine prints one design at a time using banked raw ore. The ope
 
 ## Console and lighting feedback
 
-Every interactive HMI accepts typed commands. E opens a station, Enter executes, help lists local actions and Escape leaves. Deck lighting and ventilation and the main lighting switch are command-only controls. Emergency restart and door override remain visible. During a main breaker trip the ceiling strips briefly flicker out. Dark corridors retain door indicators and signage. Sunlit windows can illuminate the bridge independently of ship power.
+Every interactive HMI accepts typed commands. F opens a station, Enter executes, help lists local actions and Escape leaves. Deck lighting and ventilation and the main lighting switch are command-only controls. Emergency restart and door override remain visible. During a main breaker trip the ceiling strips briefly flicker out. Dark corridors retain door indicators and signage. Sunlit windows can illuminate the bridge independently of ship power.
 
 ## Bridge navigation
 
@@ -78,11 +78,11 @@ The navigator can inspect the system map and compare direct travel times. The go
 
 ### Personal lighting
 
-Press F aboard ship or during EVA to toggle your own flashlight. Aim with mouse look. It works during grid failure. The prototype has no battery cost. Close station menus before toggling.
+Select slot 1 and left-click aboard ship or during EVA to toggle your flashlight. Aim with mouse look. It works during grid failure. The prototype has no battery cost. Close station menus before toggling.
 
 ### Crew appearance
 
-Other players see Crew07 in uniform aboard ship and suited during EVA. The first-person view remains unobstructed. The Kestrel Command prototype supports flight and survey. Approach the forward left seat and press E to pilot or the right seat to operate survey. D02 opens automatically by default. In soft lock use E at either jamb button. In hard lock use Override from either D01 deck console. The corridor console is on the wall immediately left of D02. Turn away from the bridge, pass through the Forum and take the port exit to the lift. Press E facing the lift landing to call the car. Walk fully inside and press E again to select Command, Ore, Systems or Flight. Keep the doorway clear. Door numbers in the CLI are the row numbers across all pages of the selected deck. Use the port bridge table to plot a course. On D02 Ore, follow the forward cross passage to D17 Workshop for the printer and locker. D03 Systems has power inside D21 Reactor and a coolant panel on the right wall behind the landing controls. From Command spawn, approach the bridge door, turn right before entering and follow the passage back to D01. Press E to cycle to the roof. Aim along the blue rail and press Space to push toward the red beacon. E restores it and unlocks beacon_mount.stl. R reels you to the rail. E away from the damaged beacon returns you inside. For a regulator warning, take the lift to D03 Systems. Walk aft past the coolant panel to the cross passage, then head starboard to D22 Gravity. Use E at the reset panel beside the door.
+Other players see Crew07 in uniform aboard ship and suited during EVA. The first-person view remains unobstructed. The Kestrel Command prototype supports flight and survey. Approach the forward left seat and press F to pilot or the right seat to operate survey. D02 opens automatically by default. In soft lock use F at either jamb button. In hard lock use Override from either D01 deck console. The corridor console is on the wall immediately left of D02. Turn away from the bridge, pass through the Forum and take the port exit to the lift. Press F facing the lift landing to call the car. Walk fully inside and press F again to select Command, Ore, Systems or Flight. Keep the doorway clear. Door numbers in the CLI are the row numbers across all pages of the selected deck. Use the port bridge table to plot a course. On D02 Ore, follow the forward cross passage to D17 Workshop for the printer and locker. D03 Systems has power inside D21 Reactor and a coolant panel on the right wall behind the landing controls. From Command spawn, approach the bridge door, turn right before entering and follow the passage back to D01. Press F to cycle to the roof. Aim along the blue rail and press Space to push toward the red beacon. F restores it and unlocks beacon_mount.stl. R reels you to the rail. F away from the damaged beacon returns you inside. For a regulator warning, take the lift to D03 Systems. Walk aft past the coolant panel to the cross passage, then head starboard to D22 Gravity. Use F at the reset panel beside the door.
 
 ## Orbital exploration
 
@@ -96,7 +96,7 @@ The first four planets comprise one rocky world, one global ocean, one mixed lan
 
 ### Kestrel cabin controls
 
-D03 Systems houses the power console inside D21 Reactor. The printer and locker are inside D17 Workshop on D02 Ore. Press E in front of either screen. During gravity loss use nearby surfaces to pull with WASD, push in the direction of view with Space or grip with X. Release to drift. The suit tether controls remain specific to EVA.
+D03 Systems houses the power console inside D21 Reactor. The printer and locker are inside D17 Workshop on D02 Ore. Press F in front of either screen. During gravity loss use nearby surfaces to pull with WASD, push in the direction of view with Space or grip with X. Release to drift. The suit tether controls remain specific to EVA.
 
 ### Crew assignments
 

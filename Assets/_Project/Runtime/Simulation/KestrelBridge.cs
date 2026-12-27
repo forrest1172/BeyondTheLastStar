@@ -37,9 +37,9 @@ namespace BeyondTheLastStar.Simulation
             warning = active;
             var color = active ? new Color(1,.58f,.1f) : new Color(.08f,.88f,.86f);
             regulatorLabel.color = navigationLabel.color = powerLabel.color = color;
-            regulatorLabel.text = active ? "D22   /   E\nRESET REG" : "D22   /   REG\nONLINE";
-            navigationLabel.text = active ? "NAV   /   E\nD22 FAULT" : "D01   /   E\nNAVIGATION";
-            powerLabel.text = active ? "POWER   /   E\nD22 FAULT" : "D03   /   E\nPOWER";
+            regulatorLabel.text = active ? "D22   /   F\nRESET REG" : "D22   /   REG\nONLINE";
+            navigationLabel.text = active ? "NAV   /   F\nD22 FAULT" : "D01   /   F\nNAVIGATION";
+            powerLabel.text = active ? "POWER   /   F\nD22 FAULT" : "D03   /   F\nPOWER";
         }
 
         private Transform Station(string name, int deck, float x, float z)

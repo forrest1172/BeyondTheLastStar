@@ -130,13 +130,13 @@ namespace BeyondTheLastStar.Simulation
         public string Hint(Vector3 p)
         {
             int deck = PanelAt(p);
-            if (bridge && KestrelBridge.LiftAt(p) >= 0) return $"E   /   Lift and D0{deck+1} controls";
-            if (deck >= 0) return $"E   /   D0{deck+1} deck controls";
+            if (bridge && KestrelBridge.LiftAt(p) >= 0) return $"F   /   Lift and D0{deck+1} controls";
+            if (deck >= 0) return $"F   /   D0{deck+1} deck controls";
             int id = ButtonAt(p);
             if (id < 0) return null;
             if (Mode(id) == DoorMode.HardLock)
                 return Rooms[id] + (IsOpen(id) ? "   /   Override" : "   /   Hard lock   /   Use deck console");
-            return Rooms[id] + (Mode(id) == DoorMode.Active ? "   /   Auto" : "   /   Soft lock") + "   /   E   Open";
+            return Rooms[id] + (Mode(id) == DoorMode.Active ? "   /   Auto" : "   /   Soft lock") + "   /   F   Open";
         }
 
         public void Press(Vector3 p, int id)

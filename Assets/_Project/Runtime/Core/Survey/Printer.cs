@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BeyondTheLastStar.Core.Survey
 {
     // Stable IDs in mining saves and network messages. Asset paths never come from peers.
-    public enum Design : byte { None, Seal, Capsule, Mount }
+    public enum Design : byte { None, Seal, Capsule, Mount, Flashlight }
 
     public readonly struct Blueprint
     {
@@ -30,6 +30,7 @@ namespace BeyondTheLastStar.Core.Survey
 
         public static Blueprint Get(Design id)
         {
+            if (id == Design.Flashlight) return new Blueprint(id, "", "Flashlight", 0, "Crew equipment");
             for (int i = 0; i < Library.Count; i++)
                 if (Library[i].Id == id) return Library[i];
             return default;
@@ -88,10 +89,36 @@ namespace BeyondTheLastStar.Core.Survey
             return -1;
         }
 
-        public Design Held(ulong owner)
+        public const int MaxItems = SurveyState.Deposit + 8;
+
+        public bool Has(Design id, ulong owner) =>
+            owner != SurveyState.Vacant && id != Design.None && Find(id, owner) >= 0;
+
+        // Reissue a loose lamp after disconnects so repeated joins cannot grow the snapshot.
+        public void IssueLamp(ulong owner)
         {
-            int index = Find(Design.None, owner);
-            return owner == SurveyState.Vacant || index < 0 ? Design.None : parts[index].Id;
+            if (owner == SurveyState.Vacant || Has(Design.Flashlight, owner)) return;
+            int lamps = 0, loose = -1;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (parts[i].Id != Design.Flashlight) continue;
+                lamps++;
+                if (parts[i].Dropped) loose = i;
+            }
+            var lamp = new PrintedPart(Design.Flashlight, owner);
+            if (lamps < 8) parts.Add(lamp);
+            else if (loose >= 0) parts[loose] = lamp;
+        }
+
+        public void Release(ulong owner)
+        {
+            if (owner == SurveyState.Vacant) return;
+            for (int i = parts.Count - 1; i >= 0; i--)
+            {
+                if (parts[i].Carrier != owner) continue;
+                if (parts[i].Id == Design.Flashlight) parts.RemoveAt(i);
+                else parts[i] = new PrintedPart(parts[i].Id, SurveyState.Vacant);
+            }
         }
 
         public int Stored(Design id)
@@ -105,23 +132,23 @@ namespace BeyondTheLastStar.Core.Survey
         public bool Move(Design id, ulong from, ulong to)
         {
             int index = Find(id, from);
-            if (id == Design.None || index < 0 || from == to || Held(to) != Design.None) return false;
+            if (id == Design.None || index < 0 || id == Design.Flashlight || from == to || Has(id, to)) return false;
             parts[index] = new PrintedPart(id, to);
             return true;
         }
 
-        public bool Drop(ulong owner, Vector3 point)
+        public bool Drop(ulong owner, Vector3 point, Design id)
         {
-            int index = Find(Design.None, owner);
-            if (owner == SurveyState.Vacant || index < 0) return false;
+            int index = Find(id, owner);
+            if (id == Design.None || owner == SurveyState.Vacant || index < 0) return false;
             parts[index] = new PrintedPart(parts[index].Id, SurveyState.Vacant) { Dropped = true, Point = point };
             return true;
         }
 
         public bool Pickup(ulong owner, int index)
         {
-            if (owner == SurveyState.Vacant || Held(owner) != Design.None ||
-                (uint)index >= parts.Count || !parts[index].Dropped) return false;
+            if (owner == SurveyState.Vacant || (uint)index >= parts.Count ||
+                !parts[index].Dropped || Has(parts[index].Id, owner)) return false;
             parts[index] = new PrintedPart(parts[index].Id, owner);
             return true;
         }

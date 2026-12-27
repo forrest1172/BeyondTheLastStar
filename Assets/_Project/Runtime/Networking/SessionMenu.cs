@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace BeyondTheLastStar.Networking
 {
-    public sealed class SessionMenu : MonoBehaviour
+    public sealed partial class SessionMenu : MonoBehaviour
     {
         private RectTransform panel, roster;
         private Text rosterHint;
@@ -172,6 +172,7 @@ namespace BeyondTheLastStar.Networking
             vessel = flight;
             if (vessel)
             {
+                BuildPack(canvas.transform);
                 seedText = vessel.SystemData.Seed.ToString();
                 seedBox = Box(panel, "Host seed", -222, 312, 38).gameObject;
                 seedBox.AddComponent<Selectable>().targetGraphic = seedBox.GetComponent<Image>();
@@ -247,6 +248,7 @@ namespace BeyondTheLastStar.Networking
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             if (roster) ShowRoster(crew);
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
+            if (vessel) ShowPack(playing ? crew : null);
             gravityHint.gameObject.SetActive(playing);
             bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
             bool alert = outside || (playing && crew && vessel && vessel.Fault && vessel.AtRegulator(player.transform.position));
@@ -255,16 +257,16 @@ namespace BeyondTheLastStar.Networking
             {
                 var p = player.transform.position;
                 faultHint.text = outside ?
-                    (vessel.BeaconOnline ? "NAV LIGHT ONLINE   /   beacon_mount.stl recovered" : crew.AtBeacon ? "E    /    Reset navigation light" :
+                    (vessel.BeaconOnline ? "NAV LIGHT ONLINE   /   beacon_mount.stl recovered" : crew.AtBeacon ? "F    /    Reset navigation light" :
                     $"NAV LIGHT   /   Follow blue guides toward bow   /   {Vector3.Distance(p, vessel.Airlock.Service):F1} m") :
-                    "E    /    Reset gravity regulator";
+                    "F    /    Reset gravity regulator";
             }
             if (survey) survey.Show(crew, playing);
             if (playing && crew)
             {
                     gravityHint.text = crew.Phase != Simulation.EvaPhase.Cabin ? crew.EvaHint :
                         crew.InventoryHint ?? (crew.SurveyInReach ? (crew.Vessel.Survey.Operator == Simulation.VesselFlight.Empty
-                        ? "E    /    Open survey console" : "Survey console occupied")
+                        ? "F    /    Open survey console" : "Survey console occupied")
                         : crew.Vessel ? crew.Vessel.ServiceHint(player.transform.position, crew.OwnerClientId) ?? crew.Vessel.Readout(player.transform.position, crew.HelmInReach)
                         : crew.Riding ? "MOVING DECK    /    Space   Jump off with deck velocity"
                         : Simulation.GravityChamber.Contains(player.transform.position)

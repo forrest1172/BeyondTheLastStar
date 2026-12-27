@@ -60,7 +60,7 @@ namespace BeyondTheLastStar.Simulation
             label.color = Cyan;
             // Default TextMesh lettering ignores depth. Use the same one-sided atlas as the hull.
             label.GetComponent<MeshRenderer>().sharedMaterial = lettering;
-            label.text = $"D0{deck+1}   /   E\n" + (station ?? (lift ? "LIFT + DECK" : "DECK CONTROL"));
+            label.text = $"D0{deck+1}   /   F\n" + (station ?? (lift ? "LIFT + DECK" : "DECK CONTROL"));
             return root;
         }
 
@@ -82,7 +82,7 @@ namespace BeyondTheLastStar.Simulation
                 Box(leaf, material, "Safety stripe", new(0,.235f,0), new(1.09f,.04f,.78f), new(.96f,.54f,.12f));
                 Box(leaf, material, "Seal", new(0,0,-sign*.475f), new(1.08f,1,.05f), Ink);
                 Box(frame, material, "Switch housing", new(sign*.16f,.13f,span+.28f), new(.14f,.44f,.30f), Ink);
-                buttons[i] = Box(frame, indicator, "E switch", new(sign*.24f,.13f,span+.28f),
+                buttons[i] = Box(frame, indicator, "F switch", new(sign*.24f,.13f,span+.28f),
                     new(.04f,.29f,.19f), Cyan).GetComponent<Renderer>();
             }
             if (!Application.isBatchMode)

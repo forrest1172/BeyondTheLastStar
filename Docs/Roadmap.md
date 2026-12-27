@@ -50,7 +50,7 @@ Defer planetfall while we deepen onboard operations. These are proposed drills, 
 | Stage | Playable exit check |
 | --- | --- |
 | 3K | **Life support outage.** Trip power, watch the shared breathable air reserve fall on the battery-backed Engineering HMI, restore power and see production recover. A late joiner sees the same reserve and fault. |
-| 3L | **Generator repair.** A damaged oxygen generator stays offline after a restart. Print a replacement part, carry it to the generator and install it with E. Check solo recovery with the printer offline and prevent duplicate repairs. |
+| 3L | **Generator repair.** A damaged oxygen generator stays offline after a restart. Print a replacement part, carry it to the generator and install it with F. Check solo recovery with the printer offline and prevent duplicate repairs. |
 | 3M | **Suit survival.** Switch to finite personal air during EVA or cabin depletion. Refill aboard from available ship supply. Verify warnings, crew rescue and solo recovery before enabling lethal consequences. |
 | 3N | **EVA thrusters.** Use short aimed burns, coast and counterthrust with limited propellant. Keep the tether and winch usable when empty. Verify remote motion and recovery on a moving ship. |
 | 3O | **One crew robot.** The captain orders a placeholder robot to a station, holds it and recalls it. Verify one deck under way, a blocked route, a non-captain request and a late joiner. No GreenText dependency. |
@@ -78,7 +78,7 @@ The [brainstorming list](ToDo.md) keeps the full vision. The immediate question 
 
 ### Phase 3D | Carried coolant seal
 
-Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. The D03 printer now handles multiple designs and duplicate utility parts in the locker. Personal packs still hold one part each.
+Use the [FourDeckTest repair route](VesselTest.md). In solo play, store and retrieve the seal before installation. In co-op, the remote operator fabricates and retrieves the part, then drops it for the host to finish the repair. Check duplicate requests, carrier despawn and schema 1 reload. The D03 printer now handles multiple designs and duplicate utility parts in the locker. Each pack holds one flashlight and one of each print.
 
 ### Phase 3C | Ship power
 
@@ -94,7 +94,7 @@ Save a banked haul in FourDeckTest, then load it as host and have another player
 
 ### Phase 2D walkthrough
 
-Use the [airlock drill](VesselTest.md) to check handoff, winch return and crew visibility during flight. Repeat over Relay with a turning pilot. Check whether the inspection distance and push direction are easy to judge on the way to the navigation light. Verify that R permits another push and E repairs the offline light at the service rail and otherwise reels the player inside during EVA.
+Use the [airlock drill](VesselTest.md) to check handoff, winch return and crew visibility during flight. Repeat over Relay with a turning pilot. Check whether the inspection distance and push direction are easy to judge on the way to the navigation light. Verify that R permits another push and F repairs the offline light at the service rail and otherwise reels the player inside during EVA.
 
 ### Four-deck blockout
 
@@ -134,6 +134,6 @@ Keep FourDeckTest as the playable baseline. The imported prefab spans approximat
 
 #### First playable Kestrel route
 
-KestrelTest covers Command spawn through automatic D02 to piloting and survey with overhead lights and F flashlight. All 34 interior doors are bound. The moving lift serves four decks with synchronized gates and passenger movement. Deck switches control lights and surface emission. FourDeckTest remains the gameplay baseline.
+KestrelTest covers Command spawn through automatic D02 to piloting and survey with overhead lights and a selectable flashlight. All 34 interior doors are bound. The moving lift serves four decks with synchronized gates and passenger movement. Deck switches control lights and surface emission. FourDeckTest remains the gameplay baseline.
 
 Next verify remote door and lift behavior under latency, check mid-trip joins and refine collision around individual machines. Navigation, power, printing, locker access and pump repair are connected. Two local players verified the mined-ore seal repair, D22 regulator drill, overload recovery and lift travel. Check these scenarios over Relay with a crew. D01 now supports roof EVA and beacon repair. Keep D32 sealed for docking. Check simultaneous crew returns and visual clearance around rooftop equipment.

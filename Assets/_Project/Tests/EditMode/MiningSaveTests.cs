@@ -54,9 +54,9 @@ namespace BeyondTheLastStar.Tests
             s.Inventory.RecoverBeaconFile();
             Assert.IsTrue(s.Print(Design.Mount, 7));
             Assert.IsTrue(s.Print(Design.Capsule, 8));
-            Assert.IsFalse(s.Print(Design.Seal, 7));
-            Assert.IsTrue(s.Inventory.Drop(7, UnityEngine.Vector3.one));
+            s.Inventory.IssueLamp(7);
             Assert.IsTrue(s.Print(Design.Seal, 7));
+            Assert.IsTrue(s.Inventory.Drop(7, UnityEngine.Vector3.one, Design.Mount));
             Assert.IsTrue(s.Install(7));
             Assert.AreEqual(4, s.Remaining);
             MiningSave.Write(directory, Seed, 1, s);

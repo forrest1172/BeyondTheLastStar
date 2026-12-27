@@ -129,7 +129,7 @@ namespace BeyondTheLastStar.Networking
                 origins[i].color = known ? Mint : Amber;
             }
             var recipe = Blueprint.Get(selected);
-            var held = s.Inventory.Held(crew.OwnerClientId);
+            bool held = s.Inventory.Has(selected, crew.OwnerClientId);
             name.text = recipe.Label;
             cost.text = $"Material cost    /    {recipe.Cost} ore";
             feed.text = s.Complete ? $"Feedstock    /    {s.Cargo} {s.Result} banked" : "No material scanned";
@@ -138,12 +138,12 @@ namespace BeyondTheLastStar.Networking
             notice.text = reason ?? "Ready to print";
             notice.color = reason == null ? Mint : Amber;
             print.interactable = reason == null;
-            take = held == Design.None;
+            take = !held;
             int stored = s.Inventory.Stored(selected);
-            locker.interactable = held == selected || (take && stored > 0);
-            lockerText.text = held == selected ? "STORE IN LOCKER" : stored == 0 ? "LOCKER EMPTY" :
-                take ? "TAKE FROM LOCKER" : "PACK FULL";
-            pack.text = held == Design.None ? "PACK    0/1    /    Empty" : "PACK    1/1    /    " + Blueprint.Get(held).Label;
+            locker.interactable = held || stored > 0;
+            lockerText.text = held ? "STORE IN LOCKER" : stored == 0 ? "LOCKER EMPTY" :
+                "TAKE FROM LOCKER";
+            pack.text = held ? "PACK    /    " + recipe.Label : "PACK    /    Slot available";
         }
     }
 }

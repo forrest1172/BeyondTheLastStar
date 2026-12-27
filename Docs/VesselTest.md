@@ -15,16 +15,16 @@ Choose Host locally for a solo walk. Use WASD, mouse, Shift and Space. Escape op
 
 ## Manual flight
 
-Approach the left cockpit chair from the centre aisle. Press E when the helm prompt appears. One pilot can control the ship while the rest of the crew walks freely.
+Approach the left cockpit chair from the centre aisle. Press F when the helm prompt appears. One pilot can control the ship while the rest of the crew walks freely.
 
 | Input | Effect at the helm |
 | --- | --- |
-| E | Take the seat or return to the aisle |
+| F | Take the seat or return to the aisle |
 | W / S | Forward / reverse thrust |
 | A / D | Strafe left / right |
 | Space / Left Ctrl | Rise / descend |
 | Mouse | Pitch and yaw |
-| Q / R | Roll left / right |
+| Q / E | Roll left / right |
 | X | Hold to brake |
 | Escape | Open menu and brake while seated |
 
@@ -34,9 +34,9 @@ For a visual origin check, accelerate to 12 m/s, then coast past 150 m. Watch a 
 
 ## Survey A-01
 
-1. Take the left seat with E to end automatic flight. Steer toward the orange A-01 marker. Use the ship's azimuth and elevation readings to line up on the rock. The N key still cycles celestial navigation targets separately.
-2. Aim for 65 m and brake with X. Keep the target 35–95 m away, within 10° of straight ahead and ship speed at or below 2 m/s. Solo pilots can now press E to leave the helm.
-3. Approach the right chair from the aisle and press E. Click **Scan** or type `scan` and press Enter. You can arm the scanner before the pilot has a lock. Accumulate five seconds of lock to share the ore report.
+1. Take the left seat with F to end automatic flight. Steer toward the orange A-01 marker. Use the ship's azimuth and elevation readings to line up on the rock. The N key still cycles celestial navigation targets separately.
+2. Aim for 65 m and brake with X. Keep the target 35–95 m away, within 10° of straight ahead and ship speed at or below 2 m/s. Solo pilots can now press F to leave the helm.
+3. Approach the right chair from the aisle and press F. Click **Scan** or type `scan` and press Enter. You can arm the scanner before the pilot has a lock. Accumulate five seconds of lock to share the ore report.
 4. In co-op, turn away mid-scan and realign. Check the falling and rising tones, paused progress and automatic recovery. Repeat with sound muted to check the visual cues.
 
 Use `help` for commands, `status` for telemetry and `report` for the result. Both `abort` and leaving the station with `exit` or Escape discard unfinished progress. A completed report lasts until the session ends.
@@ -74,26 +74,26 @@ The main passage now runs 23 m before the aft crossway. Use matching protocol 28
 
 ## Phase 2C repair drill
 
-Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or check the Monitoring console on D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press E. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
+Host FourDeckTest. After 25 seconds, follow the paired alarm pulses or check the Monitoring console on D04. Take the aft stairs down three flights. Walk forward on Engineering and enter the second room on the right, GRAVITY. Approach the amber panel and press F. The indicator turns blue and the alarm clears for everyone. Restart to repeat muted.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Drill` with a current FourDeckTest build. The host attempts a remote reset and a client walks to the panel. Both must see the fault persist before it clears. This headless test skips playback. In a listening test, walk together on flat metal and stairs, check remote footfalls for duplicates, and compare the vent near medbay with the drive in Engineering.
 
 ## Phase 2D airlock drill
 
-Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press E to transfer to the outside handhold. Wait for GRIPPED. Look outward and tap Space once. DRIFT shows ship-relative speed and line length. LINE TAUT means the tether is at its limit. Space needs a fresh grip. Press R to rewind to the launch rail while staying outside.
+Use matching FourDeckTest builds. On Operations walk forward from the stairs. Enter the second room on the right and follow the blue strips to the EVA door. Press F to transfer to the outside handhold. Wait for GRIPPED. Look outward and tap Space once. DRIFT shows ship-relative speed and line length. LINE TAUT means the tether is at its limit. Space needs a fresh grip. Press R to rewind to the launch rail while staying outside.
 
-For the navigation light, face outward from the airlock and turn left toward the bow along the blue guides. Keep the view level. Tap Space when the HUD says Push toward NAV. The ship can move during the approach. The service rail grabs you automatically within reach. Press E when prompted to restore the light for everyone. Check that the light turns blue. If you miss, press R to retry. Turning your head changes your view while you coast. WASD provides no thrust. At the offline light, press E to repair first. Press E to reel back in, including from the handhold without launching.
+For the navigation light, face outward from the airlock and turn left toward the bow along the blue guides. Keep the view level. Tap Space when the HUD says Push toward NAV. The ship can move during the approach. The service rail grabs you automatically within reach. Press F when prompted to restore the light for everyone. Check that the light turns blue. If you miss, press R to retry. Turning your head changes your view while you coast. WASD provides no thrust. At the offline light, press F to repair first. Press F to reel back in, including from the handhold without launching.
 
 Try this with a pilot coasting, then during a slow turn. Have a third player join during drift. Check that the tether stays attached and everyone sees the same return. Run `./Tools/Test-NetworkSpawn.ps1 -Eva` for a Windows loopback check with a moving pilot, an EVA client and a late observer. The test requires a second launch and shared light repair before return.
 
 ## Phase 3A coolant seal
 
 1. Host FourDeckTest. Scan A-01, cut two units and bank them. The cutter now cools five percentage points per second instead of ten. The D04 gravity alarm is a separate drill.
-2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press E at the 3D printer. Select **coolant_seal.stl** and confirm no ore was spent. Click **Print to pack** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
+2. Exit the survey chair. Walk down to D03 Operations. From the stairs head toward the bow and take the second room on the left, Processing. Press F at the 3D printer. Select **coolant_seal.stl** and confirm no ore was spent. Click **Print to pack** to spend two banked ore. Verify the recipe disables and the display shows the seal in your pack.
    - Click **Store in locker** and **Take from locker**. Close with Escape, the Close button or the exit command. Tab toggles the pack readout.
-   - Press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press E to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
+   - Select slot 2 and press G on a clear section of deck. Verify the orange case appears. Anyone on foot with a clear path within two metres can press F to collect it. Check that a wall blocks pickup. In co-op, have the other player collect it.
    - Try disconnecting the carrier or loading a ready checkpoint. Collect the part at the D03 press.
-3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press E at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
+3. On D04 Engineering enter the first room on the right from the stairs, Engine Room. Press F at the coolant pump. Try first with an empty pack, then as the carrier. Only the carrier can install it. Verify cooling returns to normal and the rock still has ten units if you mined exactly two.
 
 Run `./Tools/Test-NetworkSpawn.ps1 -Seal` and then `./Tools/Test-NetworkSpawn.ps1 -Seal -Solo` with a current FourDeckTest Windows build. Each run expects zero cargo and ten units left after the repair.
 
@@ -107,7 +107,7 @@ For a network readback, run the Windows build with `-batchmode -nographics -test
 
 ## Phase 3C power drill
 
-In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press E. Click controls on the local console. Escape or the exit command closes it.
+In FourDeckTest go to D04 Engineering. From the aft stairs follow the main passage toward the bow. Enter the last room on the left, Monitoring. Face the desk and press F. Click controls on the local console. Escape or the exit command closes it.
 
 1. Switch Machinery off to reduce demand from 90 to 55 kW. Select 60 kW output. The lighting and gravity should stay on. Check that machinery audio stops and the survey station reports isolation.
 2. Switch Machinery on while still at 60 kW. The requested 90 kW trips the breaker. Check the battery display and emergency strips. With a crew, have someone jump just before the trip to check that they keep drifting.
@@ -118,10 +118,10 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 
 ## Deck controls and hydraulic doors
 
-1. From the aft crossway walk toward the bow. Find the cyan DECK CONTROL screen on the left before the first room. Press E to use it and Escape to leave.
+1. From the aft crossway walk toward the bow. Find the cyan DECK CONTROL screen on the left before the first room. Press F to use it and Escape to leave.
 2. Approach a cyan door from either side. Check the opening sound, walk into the threshold, pause and then move clear. Check that both leaves retract and close with a separate sound. Repeat at the extra-wide D03 bays.
-3. Choose Soft lock. Verify that approach alone leaves the door closed. Press E beside the amber switch on either side. Allow three seconds and clear the threshold to see it shut.
-4. Choose Hard lock and verify that neither approach nor E opens it. Have a second player select Override. Confirm a six-second opening followed by automatic closure and a red switch. Return to Active before entering alone.
+3. Choose Soft lock. Verify that approach alone leaves the door closed. Press F beside the amber switch on either side. Allow three seconds and clear the threshold to see it shut.
+4. Choose Hard lock and verify that neither approach nor F opens it. Have a second player select Override. Confirm a six-second opening followed by automatic closure and a red switch. Return to Active before entering alone.
 5. Type lights off and vent off independently. Use lights on and vent on to restore them. Check the fixtures on the adjacent deck and listen near the mid-deck fan. Turn off the main lighting or machinery bus in Engineering and verify the local panel cannot bypass it. Reconnect and verify the current door modes and local switch states.
 6. Hard-lock a room and the airlock, then trip the main breaker. Verify all interior doors open except the airlock. Restart with someone in a doorway and verify the lock resumes after they clear it.
 7. The Windows -Seal run routes the operator to the D03 panel to soft-lock Processing. Both peers must observe the mode before the crew enter with the button, exchange the seal and complete the repair.
@@ -130,12 +130,12 @@ Run `./Tools/Test-NetworkSpawn.ps1 -Power` to check remote switching, load shedd
 
 1. Before surveying, inspect the printer on D03. Only coolant_seal.stl should be available. The two other entries show how to recover them.
 2. Scan A-01 and bank at least three ore. Select sample_capsule.stl and print one for one ore. Verify the remaining two ore are reserved for the leaking pump. Store the capsule and print the seal. Install it on D04.
-3. Restore the EVA beacon. Have another player select beacon_mount.stl and print it for three banked ore. Check G drop, E pickup and locker retrieval. A full pack or disabled machinery should prevent printing.
+3. Restore the EVA beacon. Have another player select beacon_mount.stl and print it for three banked ore. Select slot 4 and check G drop, F pickup and locker retrieval. An occupied matching slot or disabled machinery should prevent printing.
 4. Save mining progress with the cutter stopped and buffer empty. Reload as host and join from another player. Check the crew files, locker counts and remaining ore. Confirm the mount file stays available even though the EVA drill resets.
 
 ## Station terminals and cabin lighting
 
-Open a console with E. Type directly into its terminal and press Enter. Run help or status at each station. Verify that typing e, spaces and Enter does not close the panel or repeat a previous button click. Press Esc or type exit to leave.
+Open a console with F. Type directly into its terminal and press Enter. Run help or status at each station. Verify that typing e, spaces and Enter does not close the panel or repeat a previous button click. Press Esc or type exit to leave.
 
 | Station | Sample commands |
 | --- | --- |
@@ -150,26 +150,26 @@ Switch lights off manually to check an immediate blackout. With lights restored,
 
 ## Phase 3E bridge navigation
 
-1. Start FourDeckTest. Enter the bridge, turn left and look back at the port wall behind the pilot. Press E at Navigation.
+1. Start FourDeckTest. Enter the bridge, turn left and look back at the port wall behind the pilot. Press F at Navigation.
 2. Click a body on the schematic or select it in the catalog. Try inspect 7 to see the moon of planet 3. Check radius, orbital period, orbital speed, distance, azimuth, elevation and the direct travel estimate. Inspecting leaves the crew target unchanged.
 3. Select planet 3 and click Set crew destination or type plot. Verify the crew target on both players. Use status, next, help and exit. N still cycles a personal inspection target. Selecting the star should only show reference data.
 4. Run ./Tools/Test-NetworkSpawn.ps1 -Navigation with the FourDeckTest Windows build. Confirm the host, remote navigator and late joiner all see seed 81421 and target 3.
 
 ### Flashlight regression
 
-Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming, shadows and switch-off. Join while lit and compare the beam on both peers. Check independent toggles, vertical aim, disconnect cleanup and EVA. Repeat with eight lights to assess shadow cost.
+Host FourDeckTest, cut the lighting bus and select slot 1 and left-click in a corridor. Check aiming, shadows and switch-off. Join while lit and compare the beam on both peers. Check independent toggles, vertical aim, disconnect cleanup and EVA. Repeat with eight lights to assess shadow cost.
 
 ### KestrelTest bridge
 
-Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 46.
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use F to take the helm, W to accelerate, X to brake and F to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use F to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Use matching Kestrel builds (protocol 73).
 
-On KestrelTest use E at the panel beside D02 or the bridge-side panel. Set door 1 to soft, press E at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.
+On KestrelTest use F at the panel beside D02 or the bridge-side panel. Set door 1 to soft, press F at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.
 
-Walk aft through D35, around the central Forum console and out D34. Turn toward the bow for the port lift. Press E in front of the gates or use CALL LIFT on the landing panel. Board, then press E and select a destination or use the CLI command lift 1 through lift 4. Check deck-specific lights, panel pagination and button reach from each side. Verify a second peer sees the same lock state across all pages and arrives at the same landing. Compare the corridor in normal light, with lights off and with F enabled.
+Walk aft through D35, around the central Forum console and out D34. Turn toward the bow for the port lift. Press F in front of the gates or use CALL LIFT on the landing panel. Board, then press F and select a destination or use the CLI command lift 1 through lift 4. Check deck-specific lights, panel pagination and button reach from each side. Verify a second peer sees the same lock state across all pages and arrives at the same landing. Compare the corridor in normal light, with lights off and with the flashlight enabled.
 
 ### Kestrel station checks
 
-Use E at the port bridge table. Inspect a different body, plot and confirm the destination on another crew member's display. Bank two mined units at survey. Inside D17 Workshop on D02, turn right after entering and face back toward the wall. At the printer select coolant_seal.stl and print. Store and retrieve it, then use G to drop and E to collect. On D03 install it with E at the coolant panel. Confirm the seal is consumed and cooling restored. Check that disabling machinery at the power panel inside D21 Reactor on D03 stops the printer and lift. Restore machinery before leaving. Try the same commands from behind the panels and from another deck to confirm rejection.
+Use F at the port bridge table. Inspect a different body, plot and confirm the destination on another crew member's display. Bank two mined units at survey. Inside D17 Workshop on D02, turn right after entering and face back toward the wall. At the printer select coolant_seal.stl and print. Store and retrieve it, then use G to drop and F to collect. On D03 install it with F at the coolant panel. Confirm the seal is consumed and cooling restored. Check that disabling machinery at the power panel inside D21 Reactor on D03 stops the printer and lift. Restore machinery before leaving. Try the same commands from behind the panels and from another deck to confirm rejection.
 
 ### Kestrel roof EVA regression
 
@@ -193,7 +193,7 @@ In Play Mode check that the alarm and HMI warnings start after 25 seconds, norma
 
 Build KestrelTest and run `Tools/Test-NetworkSpawn.ps1 -Transit` in PowerShell. The host takes the helm, a remote navigator plots planet 3 and walks away from the console during transit, and a third peer joins en route. The current test adds a stop at moon 3a (catalog ID 7) before returning to planet 2. All three peers must see the moon with A-01 hidden and arrival ranges within 0.01 body radii of the expected 3.6.
 
-For a manual check, use E at the navigation table, select planet 3 and set the crew destination. Take the left pilot seat with E and press J. Check window motion, countdown, braking and the final view toward the planet. Try leaving the helm during flight. Confirm EVA and course changes are blocked. Repeat with planet 2. Check with a Relay client before wider playtesting.
+For a manual check, use F at the navigation table, select planet 3 and set the crew destination. Take the left pilot seat with F and press J. Check window motion, countdown, braking and the final view toward the planet. Try leaving the helm during flight. Confirm EVA and course changes are blocked. Repeat with planet 2. Check with a Relay client before wider playtesting.
 
 ### Phase 3G field discovery
 
@@ -201,7 +201,7 @@ The same `-Transit` run now flies forward after arrival at planet 3. Check each 
 
 ### Kestrel cabin gravity outage
 
-Use E on the power panel inside D21 Reactor, left of the entrance as you enter. Type `gravity off`, exit the panel and pull with WASD. Release to coast, hold X near a wall or floor to stop and tap Space to push along the view direction. Verify an unpowered midair drift cannot be steered without a surface. Check the return to walking after automatic recovery.
+Use F on the power panel inside D21 Reactor, left of the entrance as you enter. Type `gravity off`, exit the panel and pull with WASD. Release to coast, hold X near a wall or floor to stop and tap Space to push along the view direction. Verify an unpowered midair drift cannot be steered without a surface. Check the return to walking after automatic recovery.
 
 Run `Tools/Test-NetworkSpawn.ps1 -Power -Player ./Builds/KestrelTest/KestrelTest.exe` with matching builds. The remote operator walks into Reactor, trips the bus, moves from rest and checks server-confirmed displacement before requesting restart.
 
@@ -226,3 +226,7 @@ Check D09 from both directions and D33 into the galley with doors open. Walk int
 Host KestrelTest and join with a matching client. Open Esc on both. Check that only the host has Captain and only their rows are clickable. Assign the remote Engineer, then assign the captain Engineer too. Verify both displays, continued helm access and a third late joiner seeing both assignments. Cycle back to Unassigned. Disconnect a crew member, confirm their row disappears and rejoin with a fresh duty. Repeat with eight crew and confirm Resume restores mouse look.
 
 On Kestrel approach a door from both sides, ride the lift and cycle the roof airlock. Listen for one positional hydraulic cue per opening or closing, including the inner door and outer hatch. Verify EVA access as an unassigned crew member.
+
+### Hotbar and item transfer
+
+Join a host on matching builds. Confirm the four slots, Tab inventory and wheel selection. Select 1 and left-click, switch to 2 and verify both peers see the beam shut off. Both players drop their lamps with G. Swap them with F. Try taking a second lamp, dropping in the lift and dropping during EVA. No extra items should appear. Verify that all three prints fit together, G drops only the selected item and F installs a carried seal at the pump. At the helm confirm Q/E roll and F exits. Check a late join and disconnect with prints carried.
