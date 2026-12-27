@@ -76,7 +76,7 @@ namespace BeyondTheLastStar.Presentation
                 source = Source(player, player.position + Vector3.down * .85f, deckStep, .32f, 8);
                 source.loop = false;
             }
-            source.pitch = .94f + .04f * (float)stepVariation.NextDouble();
+            source.pitch = .90f + .12f * (float)stepVariation.NextDouble();
             source.PlayOneShot(stairs ? stairStep : deckStep);
         }
 

@@ -213,7 +213,7 @@ CatalogVersion 2 keeps orbital v1, appearance v1 and the existing mining save ke
 
 Spectral classes M, K, G, F, A and B select a prototype temperature range and tint both the stellar disc and window lighting. Existing orbital periods remain unchanged. A separate seeded draw selects an ion veil (6%), supernova remnant (4%) or quiet sky (90%). These are distant visual features with no ship effects.
 
-Deck and stair steps sample pitch locally between 0.94 and 0.98. Audio variation uses a private random stream independent of world generation.
+Deck and stair steps sample pitch locally between 0.90 and 1.02. Audio variation uses a private random stream independent of world generation.
 
 ### Phase 3J planetary and lunar routes
 
