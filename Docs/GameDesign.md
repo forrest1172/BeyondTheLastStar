@@ -92,7 +92,7 @@ Inspect planet 3 on the bridge and use `scan` in the navigation terminal. After 
 
 Use Show galaxy on the navigation display or type `galaxy`. The green ring marks the crew's system. Use `system` or select a catalog entry to return to local orbits. This chart provides orientation only.
 
-The four planets comprise one rocky world, one global ocean, one mixed land and water world and one gas giant. Home is the giant and may have rings. Moon surfaces range from exposed rock to fractured ice. The drive still connects planets 2 and 3. Planetfall, mining ring particles and interstellar routes remain outside this milestone.
+The first four planets comprise one rocky world, one global ocean, one mixed land and water world and one gas giant. Home is the giant and may have rings. Up to three outer planets can join them. Each planet has one to three moons and home has at least two. Inspect the star with `inspect 0` to see its spectral class, temperature, planet and moon counts and any rare sky phenomena. Use the page button below the catalog to cycle through all entries. Moon surfaces range from exposed rock to fractured ice. The drive still connects planets 2 and 3. Planetfall, mining ring particles and interstellar routes remain outside this milestone.
 
 ### Kestrel cabin controls
 

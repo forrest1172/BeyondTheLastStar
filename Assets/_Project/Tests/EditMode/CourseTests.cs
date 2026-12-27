@@ -42,7 +42,7 @@ namespace BeyondTheLastStar.Tests
                     {
                         double t = math.lerp(begin, end, i / 600.0);
                         var p = PlanetTransfer.Sample(system, id, start, begin, end, t);
-                        for (int b = 0; b < StarSystem.Count; b++)
+                        for (int b = 0; b < system.Count; b++)
                             Assert.Greater(math.distance(p, system.Position(b, t)), system[b].Radius);
                     }
                     start = PlanetTransfer.Sample(system, id, start, begin, end, end);
@@ -68,8 +68,9 @@ namespace BeyondTheLastStar.Tests
         [Test]
         public void CatalogSpeedsReferToParentOrbits()
         {
+            var system = new StarSystem(7307, double3.zero);
             Assert.AreEqual(0, StarSystem.Generate(7307,0).OrbitalKmPerSecond);
-            for (int i = 1; i < StarSystem.Count; i++)
+            for (int i = 1; i < system.Count; i++)
             {
                 var body = StarSystem.Generate(7307,i);
                 double km = math.distance(body.Offset(0),body.Offset(1)) / 1000;
@@ -80,13 +81,14 @@ namespace BeyondTheLastStar.Tests
         [Test]
         public void OnlyCurrentBridgeSelectionCanChangeTheCrewTarget()
         {
-            Assert.IsFalse(Course.CanPlot(3,2,2,false));
-            Assert.IsFalse(Course.CanPlot(3,2,4,true));
-            Assert.IsFalse(Course.CanPlot(0,2,2,true));
-            Assert.IsFalse(Course.CanPlot(-1,2,2,true));
-            Assert.IsFalse(Course.CanPlot(StarSystem.Count,2,2,true));
-            Assert.IsTrue(Course.CanPlot(1,2,2,true));
-            Assert.IsTrue(Course.CanPlot(8,2,2,true));
+            var system = new StarSystem(7307, double3.zero);
+            Assert.IsFalse(Course.CanPlot(3,2,2,false,system.Count));
+            Assert.IsFalse(Course.CanPlot(3,2,4,true,system.Count));
+            Assert.IsFalse(Course.CanPlot(0,2,2,true,system.Count));
+            Assert.IsFalse(Course.CanPlot(-1,2,2,true,system.Count));
+            Assert.IsFalse(Course.CanPlot(system.Count,2,2,true,system.Count));
+            Assert.IsTrue(Course.CanPlot(1,2,2,true,system.Count));
+            Assert.IsTrue(Course.CanPlot(8,2,2,true,system.Count));
         }
     }
 }

@@ -17,7 +17,7 @@ namespace BeyondTheLastStar.Networking
             useLegacyMeshGeneration = false;
         }
 
-        private readonly Vector2[] points = new Vector2[StarSystem.Count];
+        private readonly Vector2[] points = new Vector2[StarSystem.Capacity];
         private static readonly Color Mint = new(.26f,1,.83f);
         private static readonly Color Amber = new(1,.65f,.25f);
         private static readonly Color Track = new(.12f,.25f,.32f);
@@ -25,15 +25,17 @@ namespace BeyondTheLastStar.Networking
         private Vector2 ship;
         private int chartSeed;
         private bool galaxy;
-        private readonly bool[] rings = new bool[StarSystem.Count];
+        private readonly bool[] rings = new bool[StarSystem.Capacity];
         internal Action<int> Select;
 
         private static Vector2 Direction(double3 v) => new Vector2((float)v.x,(float)v.z).normalized;
-        private static float Radius(int slot) => 8 + 35 * slot;
+        private StarSystem catalog;
+        private float Radius(int slot) => 16 + 130f * slot / catalog.PlanetCount;
 
         internal void Plot(VesselFlight vessel, int focus, bool wide)
         {
             var system = vessel.SystemData;
+            catalog = system;
             if (wide && galaxy && chartSeed == system.Seed) return;
             galaxy = wide;
             chartSeed = system.Seed;
@@ -41,20 +43,22 @@ namespace BeyondTheLastStar.Networking
             double time = vessel.OrbitTime;
             selected = focus;
             target = vessel.Destination;
-            for (int i = 1; i < points.Length; i++)
+            for (int i = 1; i < catalog.Count; i++)
             {
                 var body = system[i];
                 rings[i] = body.Rings;
                 points[i] = points[body.Parent] + Direction(body.Offset(time)) *
-                    (body.Parent == 0 ? Radius(i) : 14);
+                    (body.Parent == 0 ? Radius(body.Slot) : 6 + 4 * body.Satellite);
             }
             var offset = vessel.Observer - system.Position(0,time);
             double distance = math.length(offset);
-            float radius = Radius(StarSystem.Planets);
-            for (int i = 1; i <= StarSystem.Planets; i++)
+            float radius = Radius(catalog.PlanetCount);
+            for (int i = 1; i <= catalog.PlanetCount; i++)
             {
-                if (distance > system[i].Orbit) continue;
-                float fraction = (float)((distance-system[i-1].Orbit)/(system[i].Orbit-system[i-1].Orbit));
+                double orbit = system[system.PlanetId(i)].Orbit;
+                if (distance > orbit) continue;
+                double previous = system[system.PlanetId(i-1)].Orbit;
+                float fraction = (float)((distance-previous)/(orbit-previous));
                 radius = Mathf.Lerp(i == 1 ? 0 : Radius(i-1), Radius(i), fraction);
                 break;
             }
@@ -66,8 +70,9 @@ namespace BeyondTheLastStar.Networking
         {
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform,e.position,e.pressEventCamera,out var p)) return;
             if (galaxy) return;
+            if (catalog == null) return;
             float closest = 14;
-            for (int i = 0; i < points.Length; i++)
+            for (int i = 0; i < catalog.Count; i++)
             {
                 float range = (points[i]-p).magnitude;
                 if (range >= closest) continue;
@@ -164,16 +169,17 @@ namespace BeyondTheLastStar.Networking
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
+            if (catalog == null) return;
             if (galaxy) { Galaxy(vh); return; }
-            for (int i = 1; i <= StarSystem.Planets; i++)
+            for (int i = 1; i <= catalog.PlanetCount; i++)
             {
                 Ring(vh,Vector2.zero,Radius(i),1,Track);
-                Ring(vh,points[i],14,1,Track);
+                Ring(vh,points[catalog.PlanetId(i)],14,1,Track);
             }
             Line(vh,ship,points[target],1.5f,Mint);
-            for (int i = 0; i < points.Length; i++)
+            for (int i = 0; i < catalog.Count; i++)
             {
-                float radius = i == 0 ? 10 : i <= StarSystem.Planets ? 6 : 3;
+                float radius = i == 0 ? 10 : catalog[i].Parent == 0 ? 6 : 3;
                 if (rings[i]) Ring(vh, points[i], 9, 1, Amber);
                 Disc(vh,points[i],radius,i == 0 ? Amber : i == target ? Mint : new Color(.65f,.8f,.94f));
             }

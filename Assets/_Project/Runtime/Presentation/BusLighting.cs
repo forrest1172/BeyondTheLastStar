@@ -153,13 +153,13 @@ namespace BeyondTheLastStar.Presentation
             lights.Add((light,deck,strength));
         }
 
-        public void AimStar(double3 delta, Quaternion attitude, double tint)
+        public void AimStar(double3 delta, Quaternion attitude, int temperature)
         {
             // The sky is in astronomical axes. Light rays point away from its stellar disc.
             Vector3 direction = Quaternion.Inverse(attitude) * (Vector3)(float3)math.normalizesafe(delta);
             if (direction.sqrMagnitude < .5f) return;
             sun.transform.rotation = Quaternion.LookRotation(-direction);
-            sun.color = OrbitalSky.StarColor(tint);
+            sun.color = OrbitalSky.StarColor(temperature);
             sun.intensity = (float)math.clamp(2.4 * 1.44e22 / math.lengthsq(delta), .04, 5);
         }
 

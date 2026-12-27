@@ -26,7 +26,7 @@ namespace BeyondTheLastStar.Simulation
 
         public bool Plot(int id, int expected, Vector3 position)
         {
-            if (InTransit || !Course.CanPlot(id, expected, Destination, NearChart(position))) return false;
+            if (InTransit || !Course.CanPlot(id, expected, Destination, NearChart(position), SystemData.Count)) return false;
             Destination = selected = id;
             return true;
         }
@@ -260,7 +260,7 @@ namespace BeyondTheLastStar.Simulation
             Destination = selected = StarSystem.Home;
         }
 
-        public void NextTarget() => selected = (selected + 1) % StarSystem.Count;
+        public void NextTarget() => selected = (selected + 1) % SystemData.Count;
 
         public string Navigation(Transform camera)
         {
@@ -271,7 +271,7 @@ namespace BeyondTheLastStar.Simulation
                 * (Vector3)(float3)math.normalizesafe(vector);
             float bearing = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
             float elevation = Mathf.Asin(Mathf.Clamp(local.y, -1, 1)) * Mathf.Rad2Deg;
-            string kind = selected == 0 ? "STAR" : selected <= StarSystem.Planets ? "PLANET" : "MOON";
+            string kind = selected == 0 ? "STAR" : SystemData[selected].Parent == 0 ? "PLANET" : "MOON";
             if (Decks != null && selected == Destination)
             {
                 var course = ReadCourse(Destination);
@@ -459,7 +459,7 @@ namespace BeyondTheLastStar.Simulation
             orbitTime = manager && manager.IsListening ? manager.ServerTime.Time : 0;
             sky?.Draw(SystemData, orbitTime, displayed.Position);
             if (lighting) lighting.AimStar(SystemData.Position(0, orbitTime) - displayed.Position,
-                displayed.Rotation, SystemData[0].Tint);
+                displayed.Rotation, SystemData.Temperature);
         }
 
         public string Readout(Vector3 position, bool inReach)

@@ -70,7 +70,7 @@ Vessel protocol 44 includes the host's seed in each flight snapshot so a joining
 
 The ship starts near planet 2 at epoch zero. Circular orbits are evaluated from Netcode server time in seconds using double-precision metres. Moons add their parent offset at the same epoch. Restarting a host restarts the clock. Persistence is future work. Periods and sizes are prototype values.
 
-OrbitalSky projects these records onto the sky using relative directions, angular size and stellar lighting. It sorts distant bodies first and uses a minimum visible disc size. Keep the shader array capacity aligned with StarSystem.Count. The ship's local debris remains separate. Local inspection measures centre distance and camera angles. Shared courses use ship axes. There are no planetary colliders, terrain or landing mechanics.
+OrbitalSky projects these records onto the sky using relative directions, angular size and stellar lighting. It sorts distant bodies first and uses a minimum visible disc size. Keep the shader array capacity aligned with StarSystem.Capacity and upload the active Count. The ship's local debris remains separate. Local inspection measures centre distance and camera angles. Shared courses use ship axes. There are no planetary colliders, terrain or landing mechanics.
 
 ## Spatial frames
 
@@ -206,3 +206,11 @@ The server records identification within 150 m of the field centre. The session 
 StarSystem.AppearanceVersion 1 uses separate keyed samples for surface classes, water threshold, axial angle and rings. Keep existing body IDs, orbital generator and mining save version stable. OrbitalSky sorts world attributes with the matching disc and lighting entries. TransitSky shades the bodies and equatorial ring plane analytically. No ring physics or additional network objects.
 
 OrbitPlot draws a fixed spiral schematic. A hash of the shared seed places a marker on an arm. This location is illustrative and has no role in astronomical physics or persistence. Changing the view is local to the navigator.
+
+### Phase 3I catalog expansion
+
+CatalogVersion 2 keeps orbital v1, appearance v1 and the existing mining save key. IDs 0 through 8 retain their identities. Additional planets precede any extra moons in the appended entries. Use PlanetId for orbital order and Body.Parent for hierarchy. The server validates targets against the active count. The maximum is 29 records including the star. Match game builds across peers.
+
+Spectral classes M, K, G, F, A and B select a prototype temperature range and tint both the stellar disc and window lighting. Existing orbital periods remain unchanged. A separate seeded draw selects an ion veil (6%), supernova remnant (4%) or quiet sky (90%). These are distant visual features with no ship effects.
+
+Deck and stair steps sample pitch locally between 0.94 and 0.98. Audio variation uses a private random stream independent of world generation.

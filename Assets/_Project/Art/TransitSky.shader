@@ -68,14 +68,34 @@ Shader "BeyondTheLastStar/TransitSky"
             }
 
             #pragma target 3.5
-            float4 _Worlds[9];
-            float4 _Discs[9], _Colours[9], _LightDir[9];
+            float _BodyCount, _Phenomenon;
+            float4 _Worlds[29];
+            float4 _Discs[29], _Colours[29], _LightDir[29];
 
             half4 frag(Varyings input) : SV_Target
             {
                 float3 ray = normalize(input.ray);
                 float3 sky = galaxy(ray);
-                [loop] for (int i=0; i<9; i++)
+                if (_Phenomenon > 1.5)
+                {
+                    float radius = length(ray-normalize(float3(-.43,.18,1)));
+                    if (radius < .42)
+                    {
+                        float dust = clouds(ray*18);
+                        float shell = abs(radius-.18-.12*dust);
+                        float gas = clouds(ray*60+dust);
+                        sky += lerp(float3(.15,.72,1),float3(1,.13,.24),gas)*gas*
+                            (exp(-95*shell)+.34*exp(-23*shell));
+                    }
+                }
+                else if (_Phenomenon > .5)
+                {
+                    float wave = ray.y-.18+.13*sin(ray.x*8+ray.z*3);
+                    float veil = exp(-8*abs(wave)) * smoothstep(-.1,.06,wave);
+                    sky += veil*lerp(float3(.02,.9,.56),float3(.46,.08,.98),saturate(wave*4))*
+                        clouds(float3(ray.x*76,ray.y*3,ray.z*76));
+                }
+                [loop] for (int i=0; i<(int)_BodyCount; i++)
                 {
                     float3 dir = _Discs[i].xyz;
                     float along = dot(dir,ray);

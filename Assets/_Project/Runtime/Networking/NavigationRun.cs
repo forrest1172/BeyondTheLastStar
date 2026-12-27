@@ -21,7 +21,13 @@ namespace BeyondTheLastStar.Networking
             {
                 if (ship.Destination == 3)
                 {
-                    if (!outbound) Debug.Log($"TRANSIT OUT owner={owner}");
+                    if (!outbound)
+                    {
+                        var system = ship.SystemData;
+                        var last = system.Position(system.Count - 1, 120.25);
+                        Debug.Log(System.FormattableString.Invariant($"CATALOG owner={owner} {system.SpectralClass} {system.Temperature}K {system.Event} bodies={system.Count} last={last.x:F3},{last.y:F3},{last.z:F3}"));
+                        Debug.Log($"TRANSIT OUT owner={owner}");
+                    }
                     outbound = true;
                     if (owner == 1 && !walked)
                     {

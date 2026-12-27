@@ -14,6 +14,7 @@ namespace BeyondTheLastStar.Presentation
         private readonly AudioSource[] fans = new AudioSource[4];
         private AudioClip pulse;
         private bool running;
+        private readonly System.Random stepVariation = new();
 
         private static AudioSource Source(Transform parent, Vector3 point, AudioClip clip, float volume, float range)
         {
@@ -75,6 +76,7 @@ namespace BeyondTheLastStar.Presentation
                 source = Source(player, player.position + Vector3.down * .85f, deckStep, .32f, 8);
                 source.loop = false;
             }
+            source.pitch = .94f + .04f * (float)stepVariation.NextDouble();
             source.PlayOneShot(stairs ? stairStep : deckStep);
         }
 

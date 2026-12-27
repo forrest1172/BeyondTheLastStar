@@ -23,7 +23,7 @@ Before expanding content, measure frame time, network traffic and save size on t
 
 ## Current milestone list
 
-The playable prototype runs through 3H. Kestrel completed the planet 2 to 3 round trip with a host, remote navigator and late joiner on seed 81421. The numbered stages above remain the long-term plan.
+The playable prototype runs through 3I. Kestrel completed the planet 2 to 3 round trip with a host, remote navigator and late joiner on seed 81421. The numbered stages above remain the long-term plan.
 
 | Phase | Scope | Exit check |
 | --- | --- | --- |
@@ -36,10 +36,11 @@ The playable prototype runs through 3H. Kestrel completed the planet 2 to 3 roun
 | 3F - Complete | Interplanetary travel | Fly from the starting planet to a second moving planet, brake into a safe approach and return. Both peers and a late joiner agree on destination and location. Crew can walk during transit. |
 | 3G - Complete | First orbital discovery | Identify the seeded planet 3 asteroid field at close range, share its designation with the crew and return to A-01. |
 | 3H - Complete | Seeded worlds and galactic chart | Inspect world types, see the galaxy and locate the current system. Rings and the galaxy are visual only. |
+| 3I - Complete | Variable systems | Browse a seed-specific catalog, inspect star classes and multiple moons, and see rare ion veils and supernova remnants. |
 
 Starting in 3C, show equipment warnings and rejected commands at the relevant station HMI. Migrate existing HUD warnings as each station is revised. Pair sound cues with visible indicators so faults can be located with audio muted. Emergency controls must remain discoverable during a blackout.
 
-The [bridge navigation test](VesselTest.md) confirmed matching seed and destination for the host, navigator and late joiner. The system contains one star, four planets and four moons. N cycles local targets. Kestrel supports powered, fuel-free prototype travel between planets 2 and 3 with automatic braking to 2.6 radii above the surface. Other destinations remain for inspection and plotting. Surface descent and landing remain in Stage 4.
+The [bridge navigation test](VesselTest.md) confirmed matching seed and destination for the host, navigator and late joiner. Each system has one star, four to seven planets and one to three moons per planet. N cycles local targets. Kestrel supports powered, fuel-free prototype travel between planets 2 and 3 with automatic braking to 2.6 radii above the surface. Other destinations remain for inspection and plotting. Surface descent and landing remain in Stage 4.
 
 ## First ore run
 

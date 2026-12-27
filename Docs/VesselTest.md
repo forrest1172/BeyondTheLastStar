@@ -204,3 +204,9 @@ The same `-Transit` run now flies forward after arrival at planet 3. Check each 
 Use E on the power panel inside D21 Reactor, left of the entrance as you enter. Type `gravity off`, exit the panel and pull with WASD. Release to coast, hold X near a wall or floor to stop and tap Space to push along the view direction. Verify an unpowered midair drift cannot be steered without a surface. Check the return to walking after automatic recovery.
 
 Run `Tools/Test-NetworkSpawn.ps1 -Power -Player ./Builds/KestrelTest/KestrelTest.exe` with matching builds. The remote operator walks into Reactor, trips the bus, moves from rest and checks server-confirmed displacement before requesting restart.
+
+### Phase 3I catalog checks
+
+On seed 7307 use `inspect 0` to verify an M star, six planets and fifteen moons. Use `inspect 21` for moon 6c on page three. Seed 1 shows a supernova remnant and seed 5 an ion veil. Check the cockpit and compare the star report. Listen for small pitch changes on the deck and stairs.
+
+Run the Kestrel `-Transit` test and compare CATALOG lines across host, client and late joiner. The last body at the fixed epoch should have matching coordinates alongside the same stellar classification, temperature, sky event and body count.

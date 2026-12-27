@@ -18,7 +18,7 @@ namespace BeyondTheLastStar.Core.Astronomy
             Elevation = Math.Asin(math.clamp(direction.y, -1, 1)) * 180 / Math.PI;
         }
 
-        public static bool CanPlot(int target, int expected, int current, bool atStation) =>
-            atStation && expected == current && target > 0 && target < StarSystem.Count;
+        public static bool CanPlot(int target, int expected, int current, bool atStation, int count) =>
+            atStation && expected == current && target > 0 && target < count;
     }
 }
