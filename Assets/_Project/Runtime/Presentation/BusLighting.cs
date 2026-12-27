@@ -61,6 +61,12 @@ namespace BeyondTheLastStar.Presentation
                 }
                 for (int deck = 0; deck < 4; deck++)
                 {
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        float y = 2.65f - 5 * deck;
+                        if (deck < 3) Ceiling(new Vector3(15.2f * side, y, 4.4f), deck, 8);
+                        if (deck > 0) Ceiling(new Vector3(15.2f * side, y, -4.6f), deck, 8);
+                    }
                     // Small local fills illuminate vertical surfaces without reaching the next deck.
                     Fill(KestrelBridge.Landing(deck) + new Vector3(.4f,1.1f,-.45f),deck);
                     for (int z = -34; z <= 36; z += 6)
@@ -73,6 +79,14 @@ namespace BeyondTheLastStar.Presentation
                         }
                     }
                 }
+                // Follow the command dome seating arc between the existing corridor rows.
+                for (int i = 0; i < 10; i++)
+                {
+                    float angle = i * Mathf.PI / 5;
+                    Ceiling(new Vector3(5.6f * Mathf.Sin(angle), 3.25f, 7.2f * Mathf.Cos(angle)), 0, 11);
+                }
+                foreach (int side in new[] { -1, 1 })
+                    Fill(new Vector3(side * 2.8f, 2.1f, 0), 0);
                 Fill(new Vector3(0,2.35f,28),0);
                 Fill(new Vector3(0,2.35f,31.4f),0);
                 return;
