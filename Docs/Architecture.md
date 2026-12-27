@@ -164,7 +164,7 @@ Course subtracts astronomical positions in doubles before projecting a normalize
 
 ### Phase 3F Kestrel drive
 
-The pilot submits the expected published target. The server validates seat ownership, route, crew EVA state, airlock, survey vacancy and machinery power. It commits the full trip on launch. PlanetTransfer samples the network clock in doubles. Six-second departure and braking legs bracket an eased crossing below the orbital plane, timed at one second per 20 million km of initial range with an eight-second minimum. This is a prototype FTL timing rule. Approach tracks the planet at 3.6 radii from its centre toward the illuminated hemisphere. After arrival the server adds planetary displacement separately from manual velocity.
+The pilot submits the expected published target. The server validates seat ownership, route, crew EVA state, airlock, survey vacancy and machinery power. It commits the full trip on launch. PlanetTransfer samples the network clock in doubles. Six-second departure and braking legs bracket an eased crossing below the orbital plane, timed at one second per 20 million km of initial range with an eight-second minimum and a 48-second maximum for the crossing. This is a prototype FTL timing rule. Approach tracks the selected planet or moon at 3.6 radii from its centre toward the illuminated hemisphere. After arrival the server adds the change in the approach point separately from manual velocity.
 
 Flight snapshots include departure or current planet, destination, arrival time and authoritative pose. The hull stays in its local physics frame. Sampled clearance tests cover selected seeds and departure times only.
 
@@ -214,3 +214,9 @@ CatalogVersion 2 keeps orbital v1, appearance v1 and the existing mining save ke
 Spectral classes M, K, G, F, A and B select a prototype temperature range and tint both the stellar disc and window lighting. Existing orbital periods remain unchanged. A separate seeded draw selects an ion veil (6%), supernova remnant (4%) or quiet sky (90%). These are distant visual features with no ship effects.
 
 Deck and stair steps sample pitch locally between 0.94 and 0.98. Audio variation uses a private random stream independent of world generation.
+
+### Phase 3J planetary and lunar routes
+
+The server rejects the star, current body, unknown IDs and stale targets. LocalBody uses the catalog ID, including for moons. The transfer uses a lower crossing plane for interplanetary trips based on the outermost orbital radius. For bodies sharing a planet slot, cross 12 parent radii below the moving parent instead. Tests sample clearance on representative seeds and epochs. They do not guarantee collision avoidance at every possible departure pose.
+
+Reserve the mining and field reference frames for planets 2 and 3. Other destinations use the astronomical ship pose for exterior culling. The distant sky uses a narrower blue-gray stellar band with a dark dust lane and subdued rare effects. The navigation chart palette is independent.

@@ -191,7 +191,7 @@ In Play Mode check that the alarm and HMI warnings start after 25 seconds, norma
 
 ## Phase 3F Kestrel round trip
 
-Build KestrelTest and run `Tools/Test-NetworkSpawn.ps1 -Transit` in PowerShell. The host takes the helm, a remote navigator plots planet 3 and walks away from the console during transit, and a third peer joins en route. All three must see both legs and arrival ranges within 0.01 planet radii of the expected 3.6.
+Build KestrelTest and run `Tools/Test-NetworkSpawn.ps1 -Transit` in PowerShell. The host takes the helm, a remote navigator plots planet 3 and walks away from the console during transit, and a third peer joins en route. The current test adds a stop at moon 3a (catalog ID 7) before returning to planet 2. All three peers must see the moon with A-01 hidden and arrival ranges within 0.01 body radii of the expected 3.6.
 
 For a manual check, use E at the navigation table, select planet 3 and set the crew destination. Take the left pilot seat with E and press J. Check window motion, countdown, braking and the final view toward the planet. Try leaving the helm during flight. Confirm EVA and course changes are blocked. Repeat with planet 2. Check with a Relay client before wider playtesting.
 
@@ -210,3 +210,7 @@ Run `Tools/Test-NetworkSpawn.ps1 -Power -Player ./Builds/KestrelTest/KestrelTest
 On seed 7307 use `inspect 0` to verify an M star, six planets and fifteen moons. Use `inspect 21` for moon 6c on page three. Seed 1 shows a supernova remnant and seed 5 an ion veil. Check the cockpit and compare the star report. Listen for small pitch changes on the deck and stairs.
 
 Run the Kestrel `-Transit` test and compare CATALOG lines across host, client and late joiner. The last body at the fixed epoch should have matching coordinates alongside the same stellar classification, temperature, sky event and body count.
+
+### Phase 3J extended routes
+
+Use seed 7307. Plot catalog ID 21 (moon 6c), take the helm and press J. Verify the countdown, braking, moon view and steady range after arrival. Inspect another moon of planet 6 and repeat for a local transfer. Confirm the survey station reports no mining signal. Verify the star cannot be plotted. Return to planet 2 for A-01.

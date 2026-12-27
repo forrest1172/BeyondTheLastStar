@@ -31,7 +31,7 @@ namespace BeyondTheLastStar.Simulation
             return true;
         }
 
-        public int LocalPlanet { get; private set; } = StarSystem.Home;
+        public int LocalBody { get; private set; } = StarSystem.Home;
         public double Arrival { get; private set; }
         public bool InTransit => Arrival > 0;
         private GalacticPose departure;
@@ -39,15 +39,18 @@ namespace BeyondTheLastStar.Simulation
         public double FrameTime => trackedTime;
         public AsteroidField Field { get; private set; }
         public bool FieldIdentified { get; private set; }
-        public bool AtField => !InTransit && LocalPlanet == PlanetTransfer.Outer;
+        public bool AtField => !InTransit && LocalBody == PlanetTransfer.FieldPlanet;
+        public bool AtHome => !InTransit && LocalBody == StarSystem.Home;
+        public string LocalReading => AtField ? FieldReading() :
+            $"{SystemData[LocalBody].Name}   /   {SystemData[LocalBody].Description}   /   No mining signal";
         private GalacticPose localView = Initial;
 
         // Use the same snapshot time for the planet and ship, even on a delayed peer.
         private GalacticPose SitePose()
         {
-            if (trackedTime == 0 || InTransit) return Ship;
-            var anchor = PlanetTransfer.Approach(SystemData, LocalPlanet, trackedTime);
-            var forward = SystemData.Position(LocalPlanet, 0) - PlanetTransfer.Approach(SystemData, LocalPlanet, 0);
+            if (trackedTime == 0 || (!AtHome && !AtField)) return Ship;
+            var anchor = PlanetTransfer.Approach(SystemData, LocalBody, trackedTime);
+            var forward = SystemData.Position(LocalBody, 0) - PlanetTransfer.Approach(SystemData, LocalBody, 0);
             var inverse = Quaternion.Inverse(Quaternion.LookRotation((Vector3)(float3)math.normalize(forward)));
             var offset = inverse * GalacticPose.Relative(Ship.Position, anchor);
             return new GalacticPose(StartPoint + new double3(offset.x, offset.y, offset.z), inverse * Ship.Rotation);
@@ -70,14 +73,14 @@ namespace BeyondTheLastStar.Simulation
             return $"{contact}   /   {metres:N0} m   /   AZ {course.Bearing:+0;-0;0}   EL {course.Elevation:+0;-0;0}";
         }
         public string DriveStatus => InTransit ? $"{(Arrival - orbitTime > 6 ? "TRANSIT" : "BRAKING")}   {Math.Max(0, Arrival - orbitTime):F1}s" :
-            !PlanetTransfer.Supported(Destination) || Destination == LocalPlanet ? $"Plot planet {(LocalPlanet == 2 ? 3 : 2)} at NAV" :
+            !PlanetTransfer.Supported(SystemData, Destination) || Destination == LocalBody ? "Plot another body at NAV" :
             !Grid.Machinery ? "Restore machinery" : Survey.Operator != Empty ? "Release survey seat" :
             Crossings != 0 || RoofLock.Busy ? "Recall EVA crew" : "J   Engage drive";
 
         public bool Launch(ulong owner, int expected, double now)
         {
             if (!bridge || Pilot == Empty || Pilot != owner || InTransit || Destination != expected ||
-                !PlanetTransfer.Supported(expected) || LocalPlanet == expected || !Grid.Machinery ||
+                !PlanetTransfer.Supported(SystemData, expected) || LocalBody == expected || !Grid.Machinery ||
                 Survey.Operator != Empty || Crossings != 0 || RoofLock.Busy) return false;
             departure = Ship;
             launch = now;
@@ -90,11 +93,11 @@ namespace BeyondTheLastStar.Simulation
         private void AdvanceDrive(double now)
         {
             var center = SystemData.Position(Destination, now);
-            var point = PlanetTransfer.Sample(SystemData, Destination, departure.Position, launch, Arrival, now);
+            var point = PlanetTransfer.Sample(SystemData, LocalBody, Destination, departure.Position, launch, Arrival, now);
             var facing = Quaternion.LookRotation((Vector3)(float3)math.normalize(center - point));
             Ship = new GalacticPose(point, Quaternion.Slerp(departure.Rotation, facing, (float)((now - launch) / 3)));
             if (now < Arrival) return;
-            LocalPlanet = Destination;
+            LocalBody = Destination;
             trackedTime = now;
             Arrival = 0;
         }
@@ -174,7 +177,7 @@ namespace BeyondTheLastStar.Simulation
         {
             get
             {
-                var pose = AtField ? Ship : SitePose();
+                var pose = AtHome ? SitePose() : Ship;
                 return new SurveyFix(Quaternion.Inverse(pose.Rotation) *
                     GalacticPose.Relative(rockPosition, pose.Position), Velocity.magnitude);
             }
@@ -265,7 +268,7 @@ namespace BeyondTheLastStar.Simulation
         public string Navigation(Transform camera)
         {
             if (InTransit) return $"{SystemData[Destination].Name}   /   {DriveStatus}";
-            if (AtField && selected == LocalPlanet) return FieldReading() + "   /   N Inspect";
+            if (AtField && selected == LocalBody) return FieldReading() + "   /   N Inspect";
             var vector = SystemData.Position(selected, orbitTime) - displayed.Position;
             var local = Quaternion.Inverse(camera.rotation) * Quaternion.Inverse(displayed.Rotation)
                 * (Vector3)(float3)math.normalizesafe(vector);
@@ -287,7 +290,7 @@ namespace BeyondTheLastStar.Simulation
             Destination = selected = StarSystem.Home;
             FieldIdentified = false;
             Arrival = trackedTime = 0;
-            LocalPlanet = StarSystem.Home;
+            LocalBody = StarSystem.Home;
             Fault = false;
             BeaconOnline = false;
             Grid.Restart();
@@ -368,7 +371,7 @@ namespace BeyondTheLastStar.Simulation
             }
             if (trackedTime > 0)
             {
-                var drift = PlanetTransfer.Approach(SystemData, LocalPlanet, now) - PlanetTransfer.Approach(SystemData, LocalPlanet, trackedTime);
+                var drift = PlanetTransfer.Approach(SystemData, LocalBody, now) - PlanetTransfer.Approach(SystemData, LocalBody, trackedTime);
                 Ship = new GalacticPose(Ship.Position + drift, Ship.Rotation);
                 trackedTime = now;
             }
@@ -399,13 +402,13 @@ namespace BeyondTheLastStar.Simulation
         public void Receive(int tick, int seed, ulong pilot, bool automatic, double3 position, Quaternion rotation,
             Vector3 velocity, bool braking, ulong surveyor, bool armed, float progress, Ore ore,
             int cargo, int buffer, float heat, bool cutting, bool tripped, bool fault, bool online, Cooling pump, PrinterSnapshot prints, byte power, float recovery,
-            ulong decks, ulong upper, ulong lower, ulong extra, byte destination, byte localPlanet, double arrival, double frameTime, bool identified)
+            ulong decks, ulong upper, ulong lower, ulong extra, byte destination, byte localBody, double arrival, double frameTime, bool identified)
         {
             if (tick <= latest) return;
             SetSeed(seed);
             FieldIdentified = identified;
             trackedTime = frameTime;
-            LocalPlanet = localPlanet;
+            LocalBody = localBody;
             Arrival = arrival;
             snapPending |= latest == 0 || math.distancesq(displayed.Position, position) > 256 * 256;
             latest = tick;

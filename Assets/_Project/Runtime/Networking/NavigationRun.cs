@@ -8,7 +8,7 @@ namespace BeyondTheLastStar.Networking
         private int step, wait;
         private bool passed;
 
-        private bool outbound, arrived, returning, walked;
+        private bool outbound, arrived, moonVisited, returning, walked;
 
         public Vector2 RoundTrip(CrewPlayer player, Vector3 position, out bool claim)
         {
@@ -16,7 +16,7 @@ namespace BeyondTheLastStar.Networking
             var ship = player.Vessel;
             var owner = player.OwnerClientId;
             if (passed) return Vector2.zero;
-            if (++wait % 300 == 0) Debug.Log($"Trip {owner} at {position} pilot={ship.Pilot} target={ship.Destination} local={ship.LocalPlanet} eta={ship.Arrival}");
+            if (++wait % 300 == 0) Debug.Log($"Trip {owner} at {position} pilot={ship.Pilot} target={ship.Destination} local={ship.LocalBody} eta={ship.Arrival}");
             if (ship.InTransit)
             {
                 if (ship.Destination == 3)
@@ -35,12 +35,12 @@ namespace BeyondTheLastStar.Networking
                         walked = true;
                     }
                 }
-                else returning = true;
+                else if (ship.Destination == 2) returning = true;
             }
             else if (outbound && ship.SystemData.Seed == 81421 &&
-                System.Math.Abs(ship.ReadCourse(ship.LocalPlanet).Km * 1000 / ship.SystemData[ship.LocalPlanet].Radius - 3.6) < .01)
+                System.Math.Abs(ship.ReadCourse(ship.LocalBody).Km * 1000 / ship.SystemData[ship.LocalBody].Radius - 3.6) < .01)
             {
-                if (ship.LocalPlanet == 3)
+                if (ship.LocalBody == 3)
                 {
                     if (!arrived && ship.FieldIdentified && ship.FieldCourse.Km < .151 && !ship.Rock.gameObject.activeSelf)
                     {
@@ -49,18 +49,27 @@ namespace BeyondTheLastStar.Networking
                     }
                     if (!arrived && owner == 1) return Vector2.zero;
                 }
-                else if (arrived && returning && ship.FieldIdentified && ship.Rock.gameObject.activeSelf &&
+                else if (ship.LocalBody == 7)
+                {
+                    if (!moonVisited && arrived && !ship.AtField && !ship.Rock.gameObject.activeSelf)
+                    {
+                        moonVisited = true;
+                        Debug.Log($"MOON PASS owner={owner} at {ship.SystemData[7].Name}");
+                    }
+                    if (!moonVisited && owner == 1) return Vector2.zero;
+                }
+                else if (moonVisited && arrived && returning && ship.FieldIdentified && ship.Rock.gameObject.activeSelf &&
                     ship.Fix.Range > 117 && ship.Fix.Range < 121 && ship.Destination == 2 && (owner != 1 || walked))
                 {
                     passed = true;
-                    Debug.Log($"TRANSIT PASS owner={owner} seed=81421 trip=2-3-2");
+                    Debug.Log($"TRANSIT PASS owner={owner} seed=81421 trip=2-3-7-2");
                 }
             }
             if (owner == 0)
             {
                 if (ship.Pilot == owner)
                 {
-                    if (!ship.InTransit && ship.Destination != ship.LocalPlanet && wait % 15 == 0)
+                    if (!ship.InTransit && ship.Destination != ship.LocalBody && wait % 15 == 0)
                         player.TravelRpc(ship.Destination);
                     return Vector2.zero;
                 }
@@ -74,8 +83,8 @@ namespace BeyondTheLastStar.Networking
             step = 1;
             var delta = new Vector2(-4.5f - position.x, 41 - position.z);
             if (delta.magnitude > .15f) return Vector2.ClampMagnitude(delta * 4, 1);
-            if (wait % 15 == 0 && !ship.InTransit && ship.Destination == ship.LocalPlanet)
-                player.PlotRpc(arrived ? 2 : 3, ship.Destination);
+            if (wait % 15 == 0 && !ship.InTransit && ship.Destination == ship.LocalBody)
+                player.PlotRpc(moonVisited ? 2 : arrived ? 7 : 3, ship.Destination);
             return Vector2.zero;
         }
 

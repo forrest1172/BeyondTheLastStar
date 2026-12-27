@@ -114,7 +114,7 @@ namespace BeyondTheLastStar.Networking
             screen.gameObject.SetActive(open);
             var survey = vessel.Survey;
             bool pilot = player && vessel.Pilot == player.OwnerClientId;
-            bool showTarget = playing && !vessel.InTransit && !vessel.AtField && !open && (pilot || (player && (vessel.Decks?.Kestrel == true ? player.transform.position.y > -1 && player.transform.position.z > 31 : player.transform.position.z > 5)));
+            bool showTarget = playing && vessel.AtHome && !open && (pilot || (player && (vessel.Decks?.Kestrel == true ? player.transform.position.y > -1 && player.transform.position.z > 31 : player.transform.position.z > 5)));
             marker.gameObject.SetActive(showTarget && vessel.Rock.gameObject.activeSelf);
             cross.gameObject.SetActive(playing && pilot);
             hud.gameObject.SetActive(playing && !open && (showTarget));
@@ -140,13 +140,13 @@ namespace BeyondTheLastStar.Networking
                 fill.sizeDelta = new Vector2(0, 8);
                 return;
             }
-            if (vessel.AtField)
+            if (!vessel.AtHome)
             {
                 if (!open) return;
                 state.text = "RECON";
                 state.color = Aqua;
-                telemetry.text = vessel.FieldReading();
-                result.text = vessel.FieldIdentified ? "Survey only   /   Mining available at planet 2" :
+                telemetry.text = vessel.LocalReading;
+                result.text = !vessel.AtField || vessel.FieldIdentified ? "Survey only   /   Mining available at planet 2" :
                     "Approach within 150 m to identify the cluster";
                 fill.sizeDelta = new Vector2(0, 8);
                 return;
@@ -243,10 +243,10 @@ namespace BeyondTheLastStar.Networking
                 output.text = "Command rejected. Machinery has no power.";
                 return;
             }
-            if (vessel.AtField && vessel.Grid.Machinery && key != "exit")
+            if (!vessel.AtHome && vessel.Grid.Machinery && key != "exit")
             {
                 output.text = key == "cut" || key == "bank" ? "Cutter unavailable here. Return to A-01." :
-                    vessel.FieldReading() + "\nIdentification is automatic within 150 m. Type exit to leave.";
+                    vessel.LocalReading + (vessel.AtField ? "\nIdentification is automatic within 150 m." : "\nType exit to leave.");
                 return;
             }
             switch (key)

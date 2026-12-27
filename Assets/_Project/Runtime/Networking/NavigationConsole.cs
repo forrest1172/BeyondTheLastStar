@@ -102,7 +102,7 @@ namespace BeyondTheLastStar.Networking
                 var ship = crew.Vessel;
                 if (ship.InTransit) return "Sensors offline in transit.";
                 if (ship.Lift == null) return "Local scan unavailable.";
-                if (ship.AtField) return ship.FieldReading();
+                if (!ship.AtHome) return ship.LocalReading;
                 return "Planet 2 / A-01 mining site. Planet 3 / " + (ship.FieldIdentified ? ship.Field.Name : "unresolved cluster.");
             }
             if (key == "status") return header.text + "    /    " + destination.text;
@@ -161,9 +161,9 @@ namespace BeyondTheLastStar.Networking
             var eta = TimeSpan.FromSeconds(course.Estimate);
             estimate.text = selected == 0 ? "Reference only" : $"ETA   {(int)eta.TotalHours:00}h {eta.Minutes:00}m {eta.Seconds:00}s";
             if (ship.Lift != null)
-                estimate.text = ship.InTransit ? ship.DriveStatus : !PlanetTransfer.Supported(selected) ? "Drive routes 2 and 3 only" :
-                    selected == ship.LocalPlanet ? "Local planet" : $"Drive   {PlanetTransfer.Duration(course.Km):F0}s   /   J at helm";
-            if (ship.Lift != null && selected == PlanetTransfer.Outer)
+                estimate.text = ship.InTransit ? ship.DriveStatus : !PlanetTransfer.Supported(system, selected) ? "Reference only" :
+                    selected == ship.LocalBody ? "Current location" : $"Drive   {PlanetTransfer.Duration(course.Km):F0}s   /   J at helm";
+            if (ship.Lift != null && selected == PlanetTransfer.FieldPlanet)
                 orbit.text += ship.FieldIdentified ? $"\n{ship.Field.Name}   /   {ship.Field.Count} fragments" : ship.AtField ? "\nLocal cluster   /   Type scan" : "\nUnresolved asteroid cluster";
             action.text = ship.InTransit ? "COURSE LOCKED" : selected == 0 ? "STAR   /   VIEW ONLY" : selected == shown ? "CREW DESTINATION" : "SET CREW DESTINATION";
         }

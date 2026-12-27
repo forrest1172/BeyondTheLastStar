@@ -56,14 +56,16 @@ Shader "BeyondTheLastStar/TransitSky"
             {
                 float dust = clouds(ray*7);
                 float y = ray.y-.38*ray.x+.21*(dust-.5);
-                float band = exp(-7*abs(y));
+                float band = exp(-10*abs(y));
                 float mist = clouds(ray*24+dust);
-                float3 ink = lerp(float3(.018,.21,.43),float3(.32,.038,.45),smoothstep(.24,.72,dust));
-                ink = lerp(ink,float3(.85,.21,.085),smoothstep(.52,.84,mist));
-                float veil = smoothstep(.18,.7,mist)*(.35+.65*smoothstep(.01,.09,abs(y+.09*mist)));
-                float3 sky = float3(.002,.004,.014)+band*ink*veil;
-                sky += band*band*float3(.26,.21,.18)*smoothstep(.35,.7,dust)*mist;
-                sky += stars(ray,84)*float3(1,.8,.64)+(stars(ray,202)+band*stars(ray,380))*float3(.66,.86,1);
+                float3 ink = lerp(float3(.019,.042,.088),float3(.086,.064,.091),dust);
+                float lane = smoothstep(.009,.064,abs(y+.14*(mist-.47)));
+                float core = pow(saturate(dot(ray,normalize(float3(-.55,-.19,1)))),8);
+                float veil = (.16+.84*lane)*smoothstep(.18,.76,mist);
+                float3 sky = float3(.002,.005,.013)+band*ink*veil;
+                sky += band*band*float3(.22,.17,.145)*core*veil*dust;
+                sky += stars(ray,84)*float3(.84,.78,.68)+stars(ray,202)*float3(.54,.69,.92);
+                sky += band*stars(ray,380)*float3(.55,.63,.8)*(.45+lane);
                 return sky;
             }
 
@@ -84,7 +86,7 @@ Shader "BeyondTheLastStar/TransitSky"
                         float dust = clouds(ray*18);
                         float shell = abs(radius-.18-.12*dust);
                         float gas = clouds(ray*60+dust);
-                        sky += lerp(float3(.15,.72,1),float3(1,.13,.24),gas)*gas*
+                        sky += .55*lerp(float3(.15,.72,1),float3(1,.13,.24),gas)*gas*
                             (exp(-95*shell)+.34*exp(-23*shell));
                     }
                 }
@@ -92,7 +94,7 @@ Shader "BeyondTheLastStar/TransitSky"
                 {
                     float wave = ray.y-.18+.13*sin(ray.x*8+ray.z*3);
                     float veil = exp(-8*abs(wave)) * smoothstep(-.1,.06,wave);
-                    sky += veil*lerp(float3(.02,.9,.56),float3(.46,.08,.98),saturate(wave*4))*
+                    sky += .42*veil*lerp(float3(.02,.9,.56),float3(.46,.08,.98),saturate(wave*4))*
                         clouds(float3(ray.x*76,ray.y*3,ray.z*76));
                 }
                 [loop] for (int i=0; i<(int)_BodyCount; i++)

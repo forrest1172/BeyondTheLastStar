@@ -39,7 +39,7 @@ try {
         Write-Output "$role log $log"
         if ($role -eq 'Host') { Start-Sleep -Seconds 4 }
     }
-    $deadline = (Get-Date).AddSeconds($(if ($Transit) { 210 } else { 120 }))
+    $deadline = (Get-Date).AddSeconds($(if ($Transit) { 260 } else { 120 }))
     do {
         Start-Sleep -Milliseconds 500
         $matchesFound = @()
@@ -55,7 +55,7 @@ try {
                 }
                 if ($Transit) {
                     $id = $matchesFound.Count
-                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "TRANSIT PASS owner=$id seed=81421 trip=2-3-2" | Select-Object -First 1)
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "TRANSIT PASS owner=$id seed=81421 trip=2-3-7-2" | Select-Object -First 1)
                     continue
                 }
                 if ($Navigation) {

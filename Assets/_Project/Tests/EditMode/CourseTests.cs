@@ -34,22 +34,63 @@ namespace BeyondTheLastStar.Tests
                 var start = new double3(1e11, 0, 0);
                 var system = new StarSystem(seed, start);
                 double begin = 60;
+                int from = StarSystem.Home;
                 foreach (int id in new[] { 3, 2 })
                 {
                     double end = begin + PlanetTransfer.Duration(math.distance(start, system.Position(id, begin)) / 1000);
-                    Assert.AreEqual(start, PlanetTransfer.Sample(system, id, start, begin, end, begin));
+                    Assert.AreEqual(start, PlanetTransfer.Sample(system, from, id, start, begin, end, begin));
                     for (int i = 0; i <= 600; i++)
                     {
                         double t = math.lerp(begin, end, i / 600.0);
-                        var p = PlanetTransfer.Sample(system, id, start, begin, end, t);
+                        var p = PlanetTransfer.Sample(system, from, id, start, begin, end, t);
                         for (int b = 0; b < system.Count; b++)
                             Assert.Greater(math.distance(p, system.Position(b, t)), system[b].Radius);
                     }
-                    start = PlanetTransfer.Sample(system, id, start, begin, end, end);
+                    start = PlanetTransfer.Sample(system, from, id, start, begin, end, end);
                     Assert.AreEqual(3.6, math.distance(start, system.Position(id, end)) / system[id].Radius, 1e-6);
                     begin = end;
+                    from = id;
                 }
             }
+        }
+
+        [Test]
+        public void EveryPlanetAndMoonAcceptsTransfersAndTracksArrival()
+        {
+            foreach (int seed in new[] { 1, 5, 7307, 81421, 99 })
+            {
+                var system = new StarSystem(seed, new double3(1e11, -8e10, 3e10));
+                Assert.IsFalse(PlanetTransfer.Supported(system, 0));
+                Assert.IsFalse(PlanetTransfer.Supported(system, -1));
+                Assert.IsFalse(PlanetTransfer.Supported(system, system.Count));
+                for (int id = 1; id < system.Count; id++)
+                {
+                    Assert.IsTrue(PlanetTransfer.Supported(system, id));
+                    int from = system[id].Parent > 0 ? system[id].Parent : id == 2 ? 3 : 2;
+                    CheckTrip(system, from, id);
+                    CheckTrip(system, id, from);
+                    if (system[id].Satellite > 1) CheckTrip(system, system[id].Slot + 4 <= 8 ? system[id].Slot + 4 : id - 1, id);
+                }
+            }
+        }
+
+        private static void CheckTrip(StarSystem system, int from, int to)
+        {
+            double begin = 10000 + from * 771;
+            var start = PlanetTransfer.Approach(system, from, begin);
+            double end = begin + PlanetTransfer.Duration(math.distance(start, system.Position(to, begin)) / 1000);
+            Assert.That(end - begin, Is.InRange(20.0, 60.0));
+            Assert.AreEqual(start, PlanetTransfer.Sample(system, from, to, start, begin, end, begin));
+            for (int step = 0; step <= 120; step++)
+            {
+                double t = math.lerp(begin, end, step / 120.0);
+                var p = PlanetTransfer.Sample(system, from, to, start, begin, end, t);
+                for (int b = 0; b < system.Count; b++)
+                    if (math.distance(p, system.Position(b, t)) <= system[b].Radius)
+                        Assert.Fail($"Seed {system.Seed} trip {from}-{to} intersects {b}");
+            }
+            var arrival = PlanetTransfer.Sample(system, from, to, start, begin, end, end);
+            Assert.AreEqual(3.6, math.distance(arrival, system.Position(to, end)) / system[to].Radius, 1e-6);
         }
 
         [Test]
