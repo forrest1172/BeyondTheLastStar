@@ -230,3 +230,7 @@ BusLighting keeps the dark ambient baseline fixed. Powered fixtures on every dec
 ShipAudio scales the two cabin loops by 0.75 and uses 0.27 for a footstep. The drive loop follows the nearest point along the engine pair with an extra reduction away from the Systems deck.
 
 KestrelFurniture temporarily adjusts merged furniture at FBX import. The source artwork is unchanged. Mesh selection checks palette, ship-space bounds, vertex counts and triangle boundaries before moving the kitchen island, galley table, Forum seating and cabinet backing. Replace these corrections when separate furniture objects are available in the Blender source. The open Security rack is a physical placeholder with no inventory.
+
+### Kestrel passageway lighting
+
+BusLighting centres emissive strips under measured ceiling panels and mounts the associated spotlights 0.19 m below the ceiling. Their range includes the floor between fixtures. They use the existing deck circuits and distance fade. See [Blender handoff](BlenderHandoff.md) before replacing authored positions or merging new fixtures into the hull.

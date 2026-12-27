@@ -48,8 +48,17 @@ namespace BeyondTheLastStar.Presentation
                 kestrel = true;
                 RenderSettings.ambientLight = new Color(.025f,.032f,.046f);
                 RenderSettings.reflectionIntensity = .008f;
+                lamp = new Material(bridge.Guide);
+                lamp.EnableKeyword("_EMISSION");
+                lamp.SetColor("_BaseColor", new Color(.64f,.77f,.85f));
                 foreach (var lamp in bridge.Lighting.GetComponentsInChildren<Light>())
                 {
+                    // Replace the old three widely spaced pools leading to the bridge.
+                    if (lamp.transform.position.z < 30)
+                    {
+                        lamp.enabled = false;
+                        continue;
+                    }
                     lamp.range = 4.7f;
                     lamp.spotAngle = 158;
                     lights.Add((lamp, 0, 8));
@@ -72,7 +81,8 @@ namespace BeyondTheLastStar.Presentation
                     Fill(KestrelBridge.Landing(deck) + new Vector3(.4f,1.1f,-.45f),deck);
                     for (int z = -34; z <= 36; z += 6)
                     {
-                        if (deck != 0 || z < 14) Ceiling(new Vector3(0, 3.3f - 5*deck, z), deck, 9);
+                        if ((deck == 2 && z == -10) || ((deck == 1 || deck == 2) && z == 14)) continue;
+                        if (deck < 3 && z < 14) Ceiling(new Vector3(0, 3.3f - 5*deck, z), deck, 9);
                         foreach (int side in new[] { -1, 1 })
                         {
                             Ceiling(new Vector3(14*side, 3.3f - 5*deck, z), deck, 9);
@@ -80,6 +90,7 @@ namespace BeyondTheLastStar.Presentation
                         }
                     }
                 }
+                Passageways();
                 AddFixtureLights();
                 // Follow the command dome seating arc between the existing corridor rows.
                 for (int i = 0; i < 10; i++)
@@ -130,6 +141,51 @@ namespace BeyondTheLastStar.Presentation
             }
         }
 
+        // Panel centres measured in the imported hull. A single strip lights both lanes.
+        private void Passageways()
+        {
+            foreach (float z in new[] { 14.29f, 17.58f, 20.9f, 24.22f })
+                Strip(0, 0, z);
+            Strip(0, 0, 27.55f, ceiling: 4.29f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int z = -11; z <= 9; z += 4) Strip(0, side * 18, z);
+                for (int deck = 1; deck <= 2; deck++)
+                    for (int i = -2; i <= 2; i++) Strip(deck, side * 18, .96f + i * 3.84f);
+            }
+            for (int deck = 1; deck <= 2; deck++)
+            {
+                for (int i = -4; i <= 4; i++) Strip(deck, i * 3.96f, 14.22f, true);
+                for (int i = 0; i < 8; i++) Strip(deck, 0, 19.55f + i * 3.407f);
+            }
+            foreach (float z in new[] { -27.62f, -24.39f, -19.73f, -15, -11.44f, -7.36f, -3.44f,
+                .48f, 4.4f, 8.32f, 12.44f, 15.62f, 19.56f, 23.5f, 27.45f, 31.39f, 35.33f, 39.28f, 43.22f })
+                Strip(3, 0, z);
+            // Aft service passages have a higher ceiling than the inset centre panels.
+            for (int i = -4; i <= 4; i++) Strip(2, i * 4, -10, true, 4.64f);
+        }
+
+        private void Strip(int deck, float x, float z, bool across = false, float ceiling = 4.18f)
+        {
+            var point = new Vector3(x, ceiling - 5 * deck, z);
+            var panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panel.name = "Passage light";
+            panel.GetComponent<Collider>().enabled = false;
+            panel.transform.SetParent(transform.root, false);
+            panel.transform.position = point + Vector3.down * .035f;
+            panel.transform.localScale = across ? new Vector3(1.54f,.06f,.24f) : new Vector3(.24f,.06f,1.54f);
+            var surface = panel.GetComponent<Renderer>();
+            surface.shadowCastingMode = ShadowCastingMode.Off;
+            surface.sharedMaterial = lamp;
+            fixtures.Add((surface, deck));
+
+            // Keep the cone above eye level and its falloff beyond the floor midpoint.
+            var light = Ceiling(point + Vector3.down * .19f, deck, 15);
+            light.range = ceiling + 1.55f;
+            light.innerSpotAngle = 80;
+            light.spotAngle = 126;
+        }
+
         private void AddFixtureLights()
         {
             // Group paired strips and continuous runs so each pool covers several modules.
@@ -147,18 +203,9 @@ namespace BeyondTheLastStar.Presentation
                 for (int deck = 0; deck <= 2; deck++)
                 {
                     float y = 3.45f - 5 * deck;
-                    for (int z = -9; z <= 11; z += 5)
-                        Ceiling(new Vector3(17.7f * side, y, z), deck, 7);
                     for (int z = 38; z <= 43; z += 5)
                         Ceiling(new Vector3(13 * side, y, z), deck, 10);
                 }
-            }
-            for (int deck = 1; deck <= 2; deck++)
-            {
-                for (int x = -16; x <= 16; x += 4)
-                    Ceiling(new Vector3(x, 3.45f - 5 * deck, 14.4f), deck, 6);
-                for (int z = 17; z <= 43; z += 5)
-                    Ceiling(new Vector3(0, 3.45f - 5 * deck, z), deck, 6);
             }
             foreach (float x in new[] { -9.9f, -2.1f, 1.9f, 12.1f })
                 for (int z = -2; z <= 8; z += 5)
@@ -195,7 +242,7 @@ namespace BeyondTheLastStar.Presentation
             lights.Add((light,deck,strength));
         }
 
-        private void Ceiling(Vector3 point, int deck, float strength)
+        private Light Ceiling(Vector3 point, int deck, float strength)
         {
             var light = new GameObject("Cabin downlight").AddComponent<Light>();
             light.transform.SetParent(transform.root, false);
@@ -207,6 +254,7 @@ namespace BeyondTheLastStar.Presentation
             light.color = new Color(.74f,.88f,1);
             light.shadows = LightShadows.None;
             lights.Add((light,deck,kestrel ? strength * 1.25f : strength));
+            return light;
         }
 
         public void AimStar(double3 delta, Quaternion attitude, int temperature)
@@ -233,7 +281,7 @@ namespace BeyondTheLastStar.Presentation
                 block.SetColor("_EmissionColor", Color.white * (.55f * level));
                 foreach (var item in surfaces)
                     if (item.deck == i) item.surface.SetPropertyBlock(block);
-                block.SetColor("_EmissionColor", new Color(.32f,.62f,.8f) * level);
+                block.SetColor("_EmissionColor", (kestrel ? new Color(.85f,1.05f,1.2f) : new Color(.32f,.62f,.8f)) * level);
                 foreach (var item in fixtures)
                 {
                     if (item.deck != i) continue;
