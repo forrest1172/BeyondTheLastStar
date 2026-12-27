@@ -110,6 +110,6 @@ Keep FourDeckTest as the playable baseline. The imported prefab spans approximat
 
 #### First playable Kestrel route
 
-KestrelTest covers Command spawn through automatic D02 to piloting and survey with overhead lights and F flashlight. All 34 interior doors are bound. Lift panels provide instantaneous access to four decks. Deck switches control lights and surface emission. FourDeckTest remains the gameplay baseline.
+KestrelTest covers Command spawn through automatic D02 to piloting and survey with overhead lights and F flashlight. All 34 interior doors are bound. The moving lift serves four decks with synchronized gates and passenger movement. Deck switches control lights and surface emission. FourDeckTest remains the gameplay baseline.
 
-Next verify remote door and lift behavior under latency, refine collision around individual machines, and replace landing transfers with a moving car. Navigation, power, printing, locker access and pump repair are connected. Verify a two-person repair with mined ore. D01 now supports roof EVA and beacon repair. Keep D32 sealed for docking. Check simultaneous crew returns and visual clearance around rooftop equipment.
+Next verify remote door and lift behavior under latency, check mid-trip joins and refine collision around individual machines. Navigation, power, printing, locker access and pump repair are connected. Verify a two-person repair with mined ore. D01 now supports roof EVA and beacon repair. Keep D32 sealed for docking. Check simultaneous crew returns and visual clearance around rooftop equipment.

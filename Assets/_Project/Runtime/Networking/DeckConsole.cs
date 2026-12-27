@@ -17,7 +17,7 @@ namespace BeyondTheLastStar.Networking
         private ulong shown;
         private int first, page;
         private readonly RectTransform pages, destinations;
-        private readonly Text pageLabel, guidance;
+        private readonly Text pageLabel, guidance, call;
 
         public DeckConsole(Transform canvas, Font font) : base(font)
         {
@@ -41,13 +41,8 @@ namespace BeyondTheLastStar.Networking
             pageLabel = Write(pages,"",0,0,165,14,Mint);
             Click(pages, () => page = (page + 1) % PageCount());
             destinations = Box(root,"Lift",-92,-157,488,32,Slate);
-            for (int i = 0; i < 4; i++)
-            {
-                int deck = i;
-                var stop = Box(destinations, "Lift " + i, -180 + 120*i,0,116,30,new Color(.025f,.065f,.09f));
-                Click(stop, () => crew.LiftRpc(deck));
-                Write(stop, (i+1) + " " + KestrelBridge.Groups[i],0,0,115,14,Mint);
-            }
+            Click(destinations, () => crew.LiftRpc(crew.DeckPanel));
+            call = Write(destinations, "", 0,0,470,15,Mint);
             Write(root,"Override opens for 6 s. Occupied thresholds stay clear.",-88,-204,520,15,Amber);
             var exit = Box(root,"Exit deck",268,-204,150,37,Slate);
             Click(exit, () => crew.CloseDeck());
@@ -78,6 +73,8 @@ namespace BeyondTheLastStar.Networking
             pages.gameObject.SetActive(count > 1);
             pageLabel.text = $"PAGE {page+1} / {count}    NEXT";
             destinations.gameObject.SetActive(crew.AtLift);
+            if (crew.AtLift) call.text = crew.Vessel.Grid.Machinery ?
+                "CALL LIFT    /    " + crew.Vessel.Lift.Status : "LIFT OFFLINE";
             guidance.gameObject.SetActive(!crew.AtLift && count == 1);
             shown = decks.Settings;
             title.text = $"D0{deck+1}    /    DECK CONTROL";
@@ -105,7 +102,7 @@ namespace BeyondTheLastStar.Networking
         protected override string Execute(string key)
         {
             if (key == "exit") { crew.CloseDeck(); return ""; }
-            if (key == "help") return (crew.AtLift ? "lift 1-4    " : "") + "status    lights on/off    vent on/off    door 1 active/soft/hard/override    exit";
+            if (key == "help") return (crew.AtLift ? "call    " : "") + "status    lights on/off    vent on/off    door 1 active/soft/hard/override    exit";
             if (key == "status") return title.text + "    /    " + services.text;
             var words = key.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 2 && (words[0] == "lights" || words[0] == "vent") &&
@@ -118,11 +115,10 @@ namespace BeyondTheLastStar.Networking
                 crew.DeckRpc(first, lighting ? DeckCommand.Lights : DeckCommand.Ventilation, decks.Settings);
                 return "Requested " + key + ". Check deck indicators.";
             }
-            if (words.Length == 2 && words[0] == "lift" && crew.AtLift &&
-                int.TryParse(words[1], out int stop) && stop >= 1 && stop <= 4)
+            if (key == "call" && crew.AtLift)
             {
-                crew.LiftRpc(stop-1);
-                return "Requested landing " + stop;
+                crew.LiftRpc(crew.DeckPanel);
+                return "Lift requested";
             }
             int start = crew.Vessel.Decks.First(crew.DeckPanel);
             if (words.Length == 3 && words[0] == "door" && int.TryParse(words[1],out int number) &&

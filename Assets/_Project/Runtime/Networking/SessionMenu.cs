@@ -26,9 +26,10 @@ namespace BeyondTheLastStar.Networking
         private SurveyConsole survey;
         private PowerConsole power;
         private DeckConsole deckConsole;
+        private LiftConsole lift;
         private PrinterConsole printer;
         private NavigationConsole chart;
-        private ConsoleLayout Terminal => power?.Active == true ? power :
+        private ConsoleLayout Terminal => lift?.Active == true ? lift : power?.Active == true ? power :
             deckConsole?.Active == true ? deckConsole : printer?.Active == true ? printer :
             chart?.Active == true ? chart : null;
 
@@ -127,6 +128,7 @@ namespace BeyondTheLastStar.Networking
                 if (vessel.Decks != null)
                 {
                     deckConsole = new DeckConsole(canvas.transform, font);
+                    if (vessel.Lift != null) lift = new LiftConsole(canvas.transform, font);
                     power = new PowerConsole(canvas.transform, font, vessel.FourDeck ? "D04" : "D03");
                     printer = new PrinterConsole(canvas.transform, font, vessel.FourDeck ? "D03" : "D02");
                     chart = new NavigationConsole(canvas.transform, font);
@@ -178,9 +180,10 @@ namespace BeyondTheLastStar.Networking
             var crew = player ? player.GetComponent<CrewPlayer>() : null;
             power?.Show(crew);
             deckConsole?.Show(crew);
+            lift?.Show(crew);
             printer?.Show(crew);
             chart?.Show(crew);
-            surveyOpen = crew && (crew.ChartOpen || crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
+            surveyOpen = crew && (crew.LiftOpen || crew.ChartOpen || crew.Surveying || crew.PowerOpen || crew.FabricatorOpen || crew.DeckPanel >= 0);
             panel.gameObject.SetActive(!surveyOpen && (!connected || Cursor.lockState != CursorLockMode.Locked));
             bool playing = !panel.gameObject.activeSelf && !surveyOpen;
             gravityHint.gameObject.SetActive(playing);

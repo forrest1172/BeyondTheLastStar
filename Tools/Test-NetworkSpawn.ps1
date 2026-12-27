@@ -1,5 +1,6 @@
-param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power, [switch]$Navigation)
+param([string]$Player, [switch]$Vessel, [switch]$Survey, [switch]$Solo, [switch]$Drill, [switch]$Eva, [switch]$Seal, [switch]$Power, [switch]$Navigation, [switch]$Lift)
 $ErrorActionPreference = 'Stop'
+if ($Lift -and ($Navigation -or $Power -or $Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Lift alone' }
 if ($Navigation -and ($Power -or $Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Navigation alone' }
 if ($Power -and ($Drill -or $Eva -or $Survey -or $Solo -or $Seal -or $Vessel)) { throw 'Use -Power alone' }
 if ($Seal) { $Survey = $true }
@@ -7,9 +8,9 @@ if ($Solo -and !$Survey) { throw 'Use -Solo with -Survey' }
 if ($Survey) { $Vessel = $true }
 if ($Drill -and ($Survey -or $Solo -or $Vessel)) { throw 'Use -Drill alone' }
 if ($Eva -and ($Survey -or $Solo -or $Vessel -or $Drill)) { throw 'Use -Eva alone' }
-$scene = if ($Navigation -or $Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
+$scene = if ($Lift) { 'KestrelTest' } elseif ($Navigation -or $Power -or $Drill -or $Eva -or $Seal) { 'FourDeckTest' } elseif ($Vessel) { 'VesselTest' } else { 'NetworkTest' }
 if (!$Player) { $Player = "$PSScriptRoot/../Builds/$scene/$scene.exe" }
-$scenario = if ($Navigation) { '-testNavigation' } elseif ($Power) { '-testPower' } elseif ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
+$scenario = if ($Lift) { '-testLift' } elseif ($Navigation) { '-testNavigation' } elseif ($Power) { '-testPower' } elseif ($Eva) { '-testEva' } elseif ($Drill) { '-testDrill' } elseif ($Solo) { '-testSurvey -soloSurvey' } elseif ($Survey) { '-testSurvey' } elseif ($Vessel) { '-testVessel' } else { '-testMovement' }
 if ($Seal) { $scenario += ' -testSeal' }
 $checks = if ($Vessel) { 'VESSEL','FLIGHT','ORIGIN','SYSTEM' } else { 'MOVE','GRAVITY','FRAME' }
 $exe = (Resolve-Path -LiteralPath $Player).Path
@@ -45,6 +46,12 @@ try {
             if ($peer.Process.HasExited) { throw "Player exited. Check $($peer.Log)" }
             if (Test-Path -LiteralPath $peer.Log) {
                 $lines = Get-Content -LiteralPath $peer.Log
+                if ($Lift) {
+                    if ($lines -match 'Lift rider lost floor') { throw 'Lift floor separation' }
+                    $id = $matchesFound.Count
+                    $matchesFound += @(Select-String -LiteralPath $peer.Log -Pattern "LIFT PASS owner=$id " | Select-Object -First 1)
+                    continue
+                }
                 if ($Navigation) {
                     if ($lines -match 'NAV unauthorized') { throw 'Navigation authority failure' }
                     $id = $matchesFound.Count
@@ -89,7 +96,7 @@ try {
             }
         }
         if (($Eva -or $Navigation) -and $matchesFound.Count -eq 3) { $matchesFound.Line; return }
-        if (($Drill -or $Power) -and $matchesFound.Count -eq 2) {
+        if (($Lift -or $Drill -or $Power) -and $matchesFound.Count -eq 2) {
             $matchesFound.Line
             return
         }

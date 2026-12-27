@@ -36,6 +36,7 @@ namespace BeyondTheLastStar.Simulation
             Vector3.Dot(p - Switchboard.position, Switchboard.forward) < -.1f;
         public bool NearPump(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Pump) : InReach(p, CoolantPump);
         public bool NearPrinter(Vector3 p) => bridge ? KestrelBridge.AtStation(p, bridge.Printer) : InReach(p, Fabricator) && p.x > Fabricator.x;
+        public KestrelLift Lift { get; private set; }
         public KestrelAirlock RoofLock { get; private set; }
         public EvaMotion Airlock { get; private set; } = new();
         public int Crossings { get; set; }
@@ -57,6 +58,14 @@ namespace BeyondTheLastStar.Simulation
         public string ServiceHint(Vector3 position, ulong viewer)
         {
             if (Decks == null) return null;
+            if (Lift != null)
+            {
+                if (Lift.Inside(position)) return "E   /   Lift controls    /    " + Lift.Status;
+                int landing = KestrelLift.LandingAt(position);
+                if (landing >= 0)
+                    return Lift.Open && Lift.Docked == landing ? "LIFT   /   Walk inside and press E" :
+                        Grid.Machinery ? "E   /   Call lift    /    " + Lift.Status : "Lift offline    /    Restore machinery";
+            }
             if (Airlock.Near(position)) return RoofLock?.Busy == true ? "AIRLOCK    /    Cycle in progress" :
                 "E    /    Cycle airlock and attach tether";
             if (NearChart(position)) return "E   /   Navigation   /   System map";
@@ -128,6 +137,7 @@ namespace BeyondTheLastStar.Simulation
             if (bridge)
             {
                 bridge.Initialize();
+                Lift = new KestrelLift(bridge.transform);
                 Airlock = new EvaMotion(true);
                 RoofLock = new KestrelAirlock(Airlock, bridge);
                 TetherMaterial = bridge.Guide;
@@ -198,6 +208,7 @@ namespace BeyondTheLastStar.Simulation
             BeaconOnline = false;
             Grid.Restart();
             Decks?.Reset();
+            Lift?.Reset();
             drillTime = 25;
             Survey.Restore(Empty, false, 0, Ore.Unknown);
             Pilot = Empty;
@@ -256,6 +267,7 @@ namespace BeyondTheLastStar.Simulation
             Exterior.Rebase(displayed);
             if (!manager.IsServer) return;
             Grid.Step(Time.fixedDeltaTime);
+            Lift?.Step(manager, Time.fixedDeltaTime, Grid.Machinery);
             Decks?.Step(manager, Time.fixedDeltaTime, Grid.Tripped);
             if (fourDeck && drillTime > 0)
             {

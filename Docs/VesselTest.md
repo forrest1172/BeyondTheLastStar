@@ -161,11 +161,11 @@ Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming
 
 ### KestrelTest bridge
 
-Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 41.
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 42.
 
 On KestrelTest use E at the panel beside D02 or the bridge-side panel. Set door 1 to soft, press E at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.
 
-Walk aft through D35, around the central Forum console and out D34. Turn toward the bow for the port lift. Use E at the panel to the right of the landing. Select a destination or use the CLI command lift 1 through lift 4. Check deck-specific lights, panel pagination and button reach from each side. Verify a second peer sees the same lock state across all pages and arrives at the same landing. Compare the corridor in normal light, with lights off and with F enabled.
+Walk aft through D35, around the central Forum console and out D34. Turn toward the bow for the port lift. Press E in front of the gates or use CALL LIFT on the landing panel. Board, then press E and select a destination or use the CLI command lift 1 through lift 4. Check deck-specific lights, panel pagination and button reach from each side. Verify a second peer sees the same lock state across all pages and arrives at the same landing. Compare the corridor in normal light, with lights off and with F enabled.
 
 ### Kestrel station checks
 
@@ -174,3 +174,7 @@ Use E at the port bridge table. Inspect a different body, plot and confirm the d
 ### Kestrel roof EVA regression
 
 Build KestrelTest for Windows and run `Tools/Test-NetworkSpawn.ps1 -Eva -Player ./Builds/KestrelTest/KestrelTest.exe`. The host takes the helm, client 1 walks to D01 and a third observer joins during drift. Expect three EVA PASS lines after tether extension, rewind, repair and return. In the editor also try automatic flight, check that adjacent crew cannot walk through the cycling hatch, and verify the printer file unlock.
+
+### Kestrel moving lift regression
+
+Run `Tools/Test-NetworkSpawn.ps1 -Lift` after rebuilding KestrelTest. Both peers walk from Command spawn to the port lift. The client requests Flight from inside the car. Expect two LIFT PASS lines after disembarking. In Play Mode call the car back from an empty landing, check that waiting crew cannot enter the shaft, and stand across an open threshold during departure. Check that the doors stay open until clear. Repeat under Relay latency and join mid-trip.

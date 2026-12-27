@@ -55,11 +55,6 @@ namespace BeyondTheLastStar.Simulation
             for (int deck = 0; deck < 4; deck++)
             {
                 DoorView.Panel(transform, alloy, LiftPanel(deck), deck, lettering, alloy, true).rotation = Quaternion.Euler(0,90,0);
-                // Keep the shaft sealed during instant landing transfers.
-                var barrier = new GameObject("Lift landing").AddComponent<BoxCollider>();
-                barrier.transform.SetParent(transform, false);
-                barrier.transform.position = Landing(deck) + new Vector3(0,.5f,1.67f);
-                barrier.size = new Vector3(3.1f,3.3f,.19f);
             }
 
             var open = Resources.Load<AudioClip>("Hydraulics/Open");

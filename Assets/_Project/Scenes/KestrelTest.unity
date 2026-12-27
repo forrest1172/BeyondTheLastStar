@@ -3716,6 +3716,9 @@ GameObject:
   m_Component:
   - component: {fileID: 648170104}
   - component: {fileID: 648170105}
+  - component: {fileID: 648170108}
+  - component: {fileID: 648170107}
+  - component: {fileID: 648170106}
   m_Layer: 0
   m_Name: Deck 1
   m_TagString: Untagged
@@ -3757,8 +3760,71 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 37, y: 0.24, z: 60}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 37, y: 0.24, z: 37.75}
+  m_Center: {x: 0, y: 0, z: -11.125}
+--- !u!65 &648170106
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648170103}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 31.8, y: 0.24, z: 3.3999996}
+  m_Center: {x: 2.6, y: 0, z: 9.45}
+--- !u!65 &648170107
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648170103}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9799995, y: 0.24, z: 3.3999996}
+  m_Center: {x: -17.51, y: 0, z: 9.45}
+--- !u!65 &648170108
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648170103}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 37, y: 0.24, z: 18.85}
+  m_Center: {x: 0, y: 0, z: 20.575}
 --- !u!1 &682649312
 GameObject:
   m_ObjectHideFlags: 0
@@ -5093,6 +5159,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1011453673}
   - component: {fileID: 1011453674}
+  - component: {fileID: 1011453677}
+  - component: {fileID: 1011453676}
+  - component: {fileID: 1011453675}
   m_Layer: 0
   m_Name: Deck 3
   m_TagString: Untagged
@@ -5134,8 +5203,71 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 37, y: 0.24, z: 64}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 37, y: 0.24, z: 39.75}
+  m_Center: {x: 0, y: 0, z: -12.125}
+--- !u!65 &1011453675
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1011453672}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 31.8, y: 0.24, z: 3.3999996}
+  m_Center: {x: 2.6, y: 0, z: 9.45}
+--- !u!65 &1011453676
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1011453672}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9799995, y: 0.24, z: 3.3999996}
+  m_Center: {x: -17.51, y: 0, z: 9.45}
+--- !u!65 &1011453677
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1011453672}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 37, y: 0.24, z: 20.85}
+  m_Center: {x: 0, y: 0, z: 21.575}
 --- !u!1 &1018330539
 GameObject:
   m_ObjectHideFlags: 0
@@ -5412,6 +5544,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1049291127}
   - component: {fileID: 1049291128}
+  - component: {fileID: 1049291131}
+  - component: {fileID: 1049291130}
+  - component: {fileID: 1049291129}
   m_Layer: 0
   m_Name: Deck 2
   m_TagString: Untagged
@@ -5453,8 +5588,71 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 37, y: 0.24, z: 64}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 37, y: 0.24, z: 39.75}
+  m_Center: {x: 0, y: 0, z: -12.125}
+--- !u!65 &1049291129
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1049291126}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 31.8, y: 0.24, z: 3.3999996}
+  m_Center: {x: 2.6, y: 0, z: 9.45}
+--- !u!65 &1049291130
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1049291126}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9799995, y: 0.24, z: 3.3999996}
+  m_Center: {x: -17.51, y: 0, z: 9.45}
+--- !u!65 &1049291131
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1049291126}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 37, y: 0.24, z: 20.85}
+  m_Center: {x: 0, y: 0, z: 21.575}
 --- !u!1 &1060686778
 GameObject:
   m_ObjectHideFlags: 0
@@ -7598,6 +7796,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1555005935}
   - component: {fileID: 1555005936}
+  - component: {fileID: 1555005939}
+  - component: {fileID: 1555005938}
+  - component: {fileID: 1555005937}
   m_Layer: 0
   m_Name: Deck 4
   m_TagString: Untagged
@@ -7639,8 +7840,71 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 37, y: 0.24, z: 64}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 37, y: 0.24, z: 39.75}
+  m_Center: {x: 0, y: 0, z: -12.125}
+--- !u!65 &1555005937
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555005934}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 31.8, y: 0.24, z: 3.3999996}
+  m_Center: {x: 2.6, y: 0, z: 9.45}
+--- !u!65 &1555005938
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555005934}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.9799995, y: 0.24, z: 3.3999996}
+  m_Center: {x: -17.51, y: 0, z: 9.45}
+--- !u!65 &1555005939
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555005934}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 37, y: 0.24, z: 20.85}
+  m_Center: {x: 0, y: 0, z: 21.575}
 --- !u!1 &1582879539
 GameObject:
   m_ObjectHideFlags: 0
