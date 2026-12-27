@@ -451,6 +451,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BeyondTheLastStar.Simulation.KestrelBridge
   left: {fileID: 304255907}
   right: {fileID: 304255906}
+  corridorButton: {fileID: 1869765094}
+  bridgeButton: {fileID: 1619906471}
+  alloy: {fileID: 2100000, guid: 3b0e98b63242cbb498537446f05552ad, type: 2}
+  lettering: {fileID: 2100000, guid: 8b0bd122b264a104d81e3dbde16e55a4, type: 2}
+  lighting: {fileID: 443258251}
 --- !u!1 &107669333
 GameObject:
   m_ObjectHideFlags: 0
@@ -6979,6 +6984,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1619906471 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4774217015806002342, guid: 344e77657a448204c97a22107bae88ee, type: 3}
+  m_PrefabInstance: {fileID: 1584688418}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1637352040
 GameObject:
   m_ObjectHideFlags: 0
@@ -7643,6 +7653,11 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2796298100924175320, guid: a8203359f21a7d14fbebaa4d0309afef, type: 3}
+--- !u!23 &1869765094 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4096954980133648101, guid: 344e77657a448204c97a22107bae88ee, type: 3}
+  m_PrefabInstance: {fileID: 1584688418}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1872209517
 GameObject:
   m_ObjectHideFlags: 0

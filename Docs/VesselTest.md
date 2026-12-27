@@ -161,4 +161,6 @@ Host FourDeckTest, cut the lighting bus and toggle F in a corridor. Check aiming
 
 ### KestrelTest bridge
 
-Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 35.
+Host locally. Walk through D02 and between the circular stations. Approach the left chair from behind. Use E to take the helm, W to accelerate, X to brake and E to leave. Confirm a second player cannot claim an occupied seat. Walk across to the right chair and use E to open survey. Sprint toward the forward glass through the centre and both outer aisles. All three paths must stop inside the window with the player supported. Rebuild both peers for protocol 36.
+
+On KestrelTest use E at the left corridor panel or the bridge-side panel. Set door 1 to soft, press E at a jamb and verify automatic closure after crossing. Set hard, confirm the button cannot open it, then override. Stand in the opening past the six-second timer and confirm closure waits for clearance. Check lights off/on in the CLI, join mid-cycle and compare panel status and door travel across peers.

@@ -33,7 +33,7 @@ namespace BeyondTheLastStar.Simulation
             return cube.transform;
         }
 
-        private static void Tint(Renderer renderer, Color color)
+        internal static void Tint(Renderer renderer, Color color)
         {
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);
@@ -41,7 +41,7 @@ namespace BeyondTheLastStar.Simulation
             renderer.SetPropertyBlock(block);
         }
 
-        public static void Panel(Transform ship, Material material, Vector3 position, int deck, Material lettering, Material indicator)
+        public static Transform Panel(Transform ship, Material material, Vector3 position, int deck, Material lettering, Material indicator)
         {
             var root = new GameObject($"D0{deck+1} deck console").transform;
             root.SetParent(ship, false);
@@ -61,6 +61,7 @@ namespace BeyondTheLastStar.Simulation
             // Default TextMesh lettering ignores depth. Use the same one-sided atlas as the hull.
             label.GetComponent<MeshRenderer>().sharedMaterial = lettering;
             label.text = $"D0{deck+1}   /   E\nDECK CONTROL";
+            return root;
         }
 
         public DoorView(Transform room, Material material, Vector3 center, float width, AudioClip up, AudioClip down, Material indicator)

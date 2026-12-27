@@ -25,9 +25,6 @@ namespace BeyondTheLastStar.Networking
         private Quaternion basis = Quaternion.identity;
         private Quaternion cameraBasis = Quaternion.identity;
         private GravityChamber chamber;
-        private KestrelBridge bridge;
-        private readonly NetworkVariable<bool> bridgeSensor = new();
-        public bool AtBridgeDoor => bridgeSensor.Value;
         [SerializeField] private Animator crewModel;
         private Animator avatar;
         private Kestrel.Crew.EvaOutfit outfit;
@@ -206,8 +203,6 @@ namespace BeyondTheLastStar.Networking
         {
             motor.Position = target = spawn = transform.position;
             targetRotation = transform.rotation;
-            bridge = FindAnyObjectByType<KestrelBridge>();
-            if (bridge) bridge.Register(this);
             if (!IsOwner && !Application.isBatchMode && crewModel)
             {
                 GetComponent<Renderer>().enabled = false;
@@ -278,7 +273,6 @@ namespace BeyondTheLastStar.Networking
                 Vessel.Survey.Inventory.Move(Vessel.Survey.Inventory.Held(OwnerClientId), OwnerClientId, SurveyState.Vacant);
                 Vessel.Release(OwnerClientId);
             }
-            if (bridge) bridge.Remove(this);
             if (avatar) Destroy(avatar.gameObject);
             if (beam) Destroy(beam.gameObject);
             controls?.Disable();
@@ -323,7 +317,7 @@ namespace BeyondTheLastStar.Networking
             }
             if (DeckPanel >= 0)
             {
-                if (!CanHandle || Vessel.Decks.PanelAt(motor.Position) != DeckPanel ||
+                if (!CanUseDeck || Vessel.Decks.PanelAt(motor.Position) != DeckPanel ||
                     Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                     CloseDeck();
                 return;
@@ -408,13 +402,13 @@ namespace BeyondTheLastStar.Networking
             else if (CanHandle && EvaMotion.Near(motor.Position)) EvaRpc(EvaAction.Exit, Vector3.zero);
             else if (CanHandle && VesselFlight.InReach(motor.Position, VesselFlight.CoolantPump)) ServiceRpc();
             else if (Vessel.Fault && VesselFlight.AtRegulator(motor.Position)) RepairRpc();
-            else if (CanHandle && Vessel.Decks.PanelAt(motor.Position) >= 0)
+            else if (CanUseDeck && Vessel.Decks.PanelAt(motor.Position) >= 0)
             {
                 DeckPanel = Vessel.Decks.PanelAt(motor.Position);
                 jump = false;
                 Capture(false);
             }
-            else if (CanHandle && Vessel.Decks.ButtonAt(motor.Position) >= 0)
+            else if (CanUseDeck && Vessel.Decks.ButtonAt(motor.Position) >= 0)
                 ButtonRpc(Vessel.Decks.ButtonAt(motor.Position));
             else if (HelmInReach) HelmRpc(true);
             else if (SurveyInReach) StationRpc(StationCommand.Enter);
@@ -451,13 +445,13 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void ButtonRpc(int id)
         {
-            if (CanHandle) Vessel.Decks.Press(motor.Position, id);
+            if (CanUseDeck) Vessel.Decks.Press(motor.Position, id);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void DeckRpc(int id, DeckCommand command, ulong expected)
         {
-            if (CanHandle) Vessel.Decks.Command(motor.Position, id, command, expected);
+            if (CanUseDeck) Vessel.Decks.Command(motor.Position, id, command, expected);
         }
 
         public bool FabricatorOpen { get; private set; }
@@ -484,6 +478,9 @@ namespace BeyondTheLastStar.Networking
             if (take) stock.Move(id, SurveyState.Vacant, OwnerClientId);
             else stock.Move(id, OwnerClientId, SurveyState.Vacant);
         }
+
+        private bool CanUseDeck => IsSpawned && Vessel && Vessel.Decks != null &&
+            Phase == EvaPhase.Cabin && !Piloting && !Surveying;
 
         private bool CanHandle => IsSpawned && Vessel && Vessel.FourDeck &&
             Phase == EvaPhase.Cabin && !Piloting && !Surveying;
@@ -816,7 +813,6 @@ namespace BeyondTheLastStar.Networking
             }
 
             if (!IsServer) return;
-            if (bridge) bridgeSensor.Value = bridge.Near(motor.Position);
             if (Vessel && Vessel.FourDeck) Footfall(previous);
             SnapshotRpc(++tick, acknowledged, motor.Position, motor.Velocity, yaw, mode, active, frameTime, carriedYaw, Phase);
             if (Vessel && !IsOwner)

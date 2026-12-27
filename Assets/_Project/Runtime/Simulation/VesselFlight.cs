@@ -53,6 +53,7 @@ namespace BeyondTheLastStar.Simulation
 
         public string ServiceHint(Vector3 position, ulong viewer)
         {
+            if (bridge) return Decks.Hint(position);
             if (!fourDeck) return null;
             if (NearChart(position)) return "E   /   Navigation   /   System map";
             if (NearPower(position)) return "E    /    Engineering power console";
@@ -120,6 +121,11 @@ namespace BeyondTheLastStar.Simulation
         private void Awake()
         {
             bridge = FindAnyObjectByType<KestrelBridge>();
+            if (bridge)
+            {
+                bridge.Initialize(this);
+                Decks = new DeckSystems(bridge);
+            }
             if (fourDeck)
             {
                 Audio = FindAnyObjectByType<ShipAudio>();
@@ -330,7 +336,7 @@ namespace BeyondTheLastStar.Simulation
             }
             string state = Automatic ? "AUTO" : Pilot == Empty ? "HOLD" : $"PILOT {Pilot}";
             if (inReach) return Pilot == Empty ? "E    /    Take helm" : "Helm occupied    /    " + state;
-            if (bridge) return position.z < 30 ? "COMMAND    /    D02 automatic    /    F Flashlight" :
+            if (bridge) return position.z < 30 ? "COMMAND    /    D02 bridge    /    F Flashlight" :
                 "BRIDGE    /    Forward seats    /    Left helm    /    Right survey";
             if (position.z > 5) return "COCKPIT    /    E    Left: helm     Right: survey console";
             if (fourDeck && EvaMotion.Near(position)) return "E    /    Cycle airlock and attach tether";

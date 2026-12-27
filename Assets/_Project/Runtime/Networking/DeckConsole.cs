@@ -64,8 +64,8 @@ namespace BeyondTheLastStar.Networking
             for (int row = 0; row < 6; row++)
             {
                 int id = first + row;
-                bool exists = DeckSystems.Rooms[id] != null;
-                names[row].text = exists ? $"{row+1}  {DeckSystems.Rooms[id]}" + (decks.IsOpen(id) ? "   /   OPEN" : "   /   SHUT") : "";
+                bool exists = decks.Rooms[id] != null;
+                names[row].text = exists ? $"{row+1}  {decks.Rooms[id]}" + (decks.IsOpen(id) ? "   /   OPEN" : "   /   SHUT") : "";
                 for (int col = 0; col < 4; col++)
                 {
                     var text = commands[row,col];
@@ -97,7 +97,7 @@ namespace BeyondTheLastStar.Networking
                 return "Requested " + key + ". Check deck indicators.";
             }
             if (words.Length == 3 && words[0] == "door" && int.TryParse(words[1],out int number) &&
-                number >= 1 && number <= DeckSystems.Slots && DeckSystems.Rooms[first+number-1] != null)
+                number >= 1 && number <= DeckSystems.Slots && crew.Vessel.Decks.Rooms[first+number-1] != null)
             {
                 int mode = System.Array.IndexOf(new[] { "active","soft","hard","override" }, words[2]);
                 if (mode >= 0)

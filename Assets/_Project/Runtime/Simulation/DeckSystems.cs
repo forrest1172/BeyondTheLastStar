@@ -14,7 +14,7 @@ namespace BeyondTheLastStar.Simulation
             { "D01 COMMAND", "D02 HABITATION", "D03 OPERATIONS", "D04 ENGINEERING" };
 
         public static int DeckIndex(Transform group) => System.Math.Max(0, System.Array.IndexOf(DeckNames, group.name));
-        public static readonly string[] Rooms =
+        public readonly string[] Rooms =
         {
             "CAPTAIN", "BRIEFING", "CHART ROOM", "SECURITY", "LOCKERS", null,
             "BUNKS A", "MEDBAY", "KITCHEN", "BUNKS B", "MESS HALL", "GALLEY",
@@ -37,6 +37,18 @@ namespace BeyondTheLastStar.Simulation
         public DoorMode Mode(int id) => (DoorMode)((Settings >> (id * 2)) & 3);
         public bool IsOpen(int id) => (Motion(id) & 16) != 0;
         private int Motion(int id) => (int)(((id < 12 ? UpperMotion : LowerMotion) >> (id % 12 * 5)) & 31);
+
+        private readonly KestrelBridge bridge;
+
+        public DeckSystems(KestrelBridge bridge)
+        {
+            this.bridge = bridge;
+            Rooms = new string[24];
+            Rooms[0] = "D02 BRIDGE";
+            rules[0] = new HydraulicDoor();
+            centers[0] = bridge.Center;
+            Reset();
+        }
 
         public DeckSystems(Transform ship, Material lettering, Material indicator)
         {
@@ -81,6 +93,7 @@ namespace BeyondTheLastStar.Simulation
 
         public int PanelAt(Vector3 p)
         {
+            if (bridge) return bridge.AtPanel(p) ? 0 : -1;
             for (int i = 0; i < panels.Length; i++)
                 if (p.x > -1.95f && Vector3.Distance(p, panels[i]) < 1.52f) return i;
             return -1;
@@ -88,6 +101,7 @@ namespace BeyondTheLastStar.Simulation
 
         public int ButtonAt(Vector3 p)
         {
+            if (bridge) return bridge.AtButton(p) ? 0 : -1;
             int closest = -1;
             float distance = 1.68f;
             for (int i = 0; i < rules.Length; i++)
@@ -110,7 +124,7 @@ namespace BeyondTheLastStar.Simulation
             int id = ButtonAt(p);
             if (id < 0) return null;
             if (Mode(id) == DoorMode.HardLock)
-                return Rooms[id] + (IsOpen(id) ? "   /   Override" : "   /   Hard lock   /   Use aft deck console");
+                return Rooms[id] + (IsOpen(id) ? "   /   Override" : "   /   Hard lock   /   Use deck console");
             return Rooms[id] + (Mode(id) == DoorMode.Active ? "   /   Auto" : "   /   Soft lock") + "   /   E   Open";
         }
 
@@ -151,6 +165,15 @@ namespace BeyondTheLastStar.Simulation
                 {
                     if (!client.PlayerObject) continue;
                     var delta = client.PlayerObject.transform.position - centers[id];
+                    if (bridge)
+                    {
+                        if (Mathf.Abs(delta.y) < 2 && Mathf.Abs(delta.x) < 2.3f)
+                        {
+                            near |= Mathf.Abs(delta.z) < 4;
+                            blocked |= Mathf.Abs(delta.z) < 1.05f;
+                        }
+                        continue;
+                    }
                     if (Mathf.Abs(delta.y) > 1.95f || Mathf.Abs(delta.z) > widths[id] * .5f + .48f) continue;
                     near |= Mathf.Abs(delta.x) < 1.85f;
                     blocked |= Mathf.Abs(delta.x) < .68f;
@@ -175,6 +198,11 @@ namespace BeyondTheLastStar.Simulation
 
         private void Present(bool play)
         {
+            if (bridge)
+            {
+                bridge.Present(Mode(0), IsOpen(0), (Motion(0) & 15) / 15f, play);
+                return;
+            }
             for (int i = 0; i < views.Length; i++)
                 views[i]?.Set(Mode(i), IsOpen(i), (Motion(i) & 15) / 15f, play);
         }

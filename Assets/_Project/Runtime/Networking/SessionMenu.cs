@@ -124,10 +124,10 @@ namespace BeyondTheLastStar.Networking
                 navigation.gameObject.AddComponent<Shadow>();
                 survey = gameObject.AddComponent<SurveyConsole>();
                 survey.Build(canvas.transform, font, vessel);
+                if (vessel.Decks != null) deckConsole = new DeckConsole(canvas.transform, font);
                 if (vessel.FourDeck)
                 {
                     power = new PowerConsole(canvas.transform, font);
-                    deckConsole = new DeckConsole(canvas.transform, font);
                     printer = new PrinterConsole(canvas.transform, font);
                     chart = new NavigationConsole(canvas.transform, font);
                 }
