@@ -78,7 +78,7 @@ namespace BeyondTheLastStar.Core.Survey
             if (File.Exists(path)) Read(directory, seed, generator);
             var prints = new System.Collections.Generic.List<Design>();
             foreach (var part in state.Inventory.Parts)
-                if (part.Id != Design.Flashlight) prints.Add(part.Id);
+                if (!PrintedPart.Equipment(part.Id)) prints.Add(part.Id);
             var record = new Record
             {
                 schema = Schema, generator = generator, deposit = DepositVersion, seed = seed,

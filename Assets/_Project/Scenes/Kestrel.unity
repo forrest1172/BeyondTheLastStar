@@ -1830,6 +1830,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeyondTheLastStar.Networking.NetworkTest
   playerPrefab: {fileID: 1618029373789083049, guid: a2d1cb09ada1b0546b179dc6f17b6f0b, type: 3}
+  kit: {fileID: 8457671883224223545, guid: 7af87374f89f57b43b04a4c9e2697e39, type: 3}
+  sable: {fileID: 1106130078810052030, guid: 4ca4f044aa635b841aa58c4fda474ee9, type: 3}
+  vesper: {fileID: 4515326783300846073, guid: a1ac1d4b3a10e1b4d9012e4b246ed2e8, type: 3}
+  beacon: {fileID: 5560183236153720596, guid: 9fa5b63355c337b49b0c11da7a0da98f, type: 3}
+  pip: {fileID: 8494701796725898791, guid: e601b6ea289161f43bfe0f48ce38782c, type: 3}
 --- !u!4 &71384392
 Transform:
   m_ObjectHideFlags: 0

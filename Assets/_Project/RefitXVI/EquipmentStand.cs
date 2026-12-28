@@ -12,17 +12,17 @@ namespace BeyondTheLastStar.Refit
         public Animator machine;
         public Animator actor;
         int slot;
-        InputAction next,fire,reload,light,spin,print;
+        InputAction next,fire,reload,light,spin,printAction;
         InputAction[] roles;
         InputAction Bind(string key) => new InputAction(binding:"<Keyboard>/"+key);
         void Awake()
         {
             next=Bind("q");fire=Bind("space");reload=Bind("r");
-            light=Bind("f");spin=Bind("e");print=Bind("p");
+            light=Bind("f");spin=Bind("e");printAction=Bind("p");
             roles=new InputAction[5];
             for(int i=0;i<5;i++)roles[i]=Bind((i+1).ToString());
             foreach(var a in roles)a.Enable();
-            foreach(var a in new[]{next,fire,reload,light,spin,print})a.Enable();
+            foreach(var a in new[]{next,fire,reload,light,spin,printAction})a.Enable();
             Equip(0);
         }
         void Equip(int i)
@@ -39,13 +39,13 @@ namespace BeyondTheLastStar.Refit
             if(slot<2&&fire.WasPressedThisFrame())actor.Play(props[slot].name+"_Fire",0,0);
             if(slot<2&&reload.WasPressedThisFrame())actor.Play(props[slot].name+"_Reload",0,0);
             if(spin.IsPressed())actor.transform.Rotate(0,70*Time.deltaTime,0);
-            if(print.WasPressedThisFrame())machine.speed=machine.speed==0?1:0;
+            if(printAction.WasPressedThisFrame())machine.speed=machine.speed==0?1:0;
         }
         void OnDestroy()
         {
             if(roles==null)return;
             foreach(var a in roles)a.Dispose();
-            foreach(var a in new[]{next,fire,reload,light,spin,print})a.Dispose();
+            foreach(var a in new[]{next,fire,reload,light,spin,printAction})a.Dispose();
         }
     }
 }

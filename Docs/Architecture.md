@@ -1,5 +1,11 @@
 # Architecture
 
+## Kestrel XVI production scene
+
+Assets/_Project/Scenes/Kestrel.unity is the promoted XVI scene. Its original GUID is preserved. It is the sole Windows build scene, protocol 82. Earlier scene numbers in this document are historical. NetworkTest references the refit prefabs directly. The review controls are excluded from the scene. Keep historical scenes for regression checks.
+
+Each carried record can include a magazine and reserve. The server bounds the session to twelve printed records and eight equipment sets (36 total). Equipment is excluded from mining saves. The server checks weapon ownership, selection, time and ammo, limits hits to walking crew and checks line of sight. Uniform choice is independent of captain authority. A connected host owns Pip and replicates its ship-local position. The bounded obstacle search is for Command only. Production vents use the authored graph and server-side Travel, replicate route endpoints and use existing player snapshots for motion. Check entry obstruction and validate both directions after any hull changes. Network test flags -testHost or -testClient with -batchmode -nographics -testKit exercise two local peers. Never mix protocol versions.
+
 ## Baseline
 
 Unity 6000.4.6f1 with URP quality profiles, Input System and Unity Test Framework. Start with GameObjects and MonoBehaviours. Consider ECS/DOTS only when profiling demonstrates a specific performance need. These constraints guide future milestones.

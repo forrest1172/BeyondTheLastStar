@@ -230,3 +230,9 @@ On Kestrel approach a door from both sides, ride the lift and cycle the roof air
 ### Hotbar and item transfer
 
 Join a host on matching builds. With only the starting lamp, scroll both ways through all nine slots and wrap around. Press Tab, move the lamp to storage and swap it back. Split a stack by right-clicking its destination. Merge it and drop one unit. Confirm Tab and Escape restore mouse look. Select 1 and left-click, switch to 2 and verify both peers see the beam shut off. Both players drop their lamps with G. Swap them with F. Try taking a second lamp, dropping in the lift and dropping during EVA. No extra items should appear. Verify that all three prints fit together, G drops only the selected item and F installs a carried seal at the pump. At the helm confirm Q/E roll and F exits. Check a late join and disconnect with prints carried.
+
+## Kestrel XVI Windows rehearsal
+
+Use [FriendsRun](FriendsRun.md) and the single Kestrel production scene. Protocol 82 requires matching builds. For a local smoke test launch two hidden Windows copies with separate log files. Both take -batchmode -nographics -testKit. Give the first -testHost and the second -testClient. Look for SPAWN PASS and KIT PASS in both logs. Check the editor host separately. In this rehearsal, a batch client connected to a rendered editor host caused receive queue warnings at 128 and 512. Two Windows players ran for 75 seconds without the warnings. Keep monitoring loss, stalls and late joins on Relay. Do not infer eight-player performance from loopback.
+
+The local checks covered magazine replication, class selection, shield damage and recovery, Forge consumption with seeded test cargo, vent endpoint clearance and route completion from each port. Still walk all stairs, test lift and blackout sightlines across decks and compare timings on intended player hardware. Exercise simultaneous vent users and dropped weapons in a full crew.

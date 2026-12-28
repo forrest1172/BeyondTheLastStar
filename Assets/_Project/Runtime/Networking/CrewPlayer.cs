@@ -10,7 +10,7 @@ using Field = BeyondTheLastStar.Simulation.GravityChamber.Field;
 
 namespace BeyondTheLastStar.Networking
 {
-    public sealed class CrewPlayer : NetworkBehaviour
+    public sealed partial class CrewPlayer : NetworkBehaviour
     {
         public enum Duty : byte { Unassigned, Pilot, Engineer, Navigator, Miner, Medic, Security }
 
@@ -52,7 +52,7 @@ namespace BeyondTheLastStar.Networking
 
         private void AnimateCrew()
         {
-            if (!avatar) return;
+            if (!avatar || !avatar.gameObject.activeInHierarchy) return;
             var planar = Vector3.ProjectOnPlane(transform.position - lastPosition, transform.up);
             lastPosition = transform.position;
             visualSpeed = Mathf.Lerp(visualSpeed, planar.magnitude / Mathf.Max(.001f, Time.deltaTime),
@@ -155,12 +155,12 @@ namespace BeyondTheLastStar.Networking
                 var part = stock.Parts[i];
                 // The local player presents all loose parts once. Other crew show their carried item.
                 if (part.Dropped ? !IsOwner : part.Carrier != OwnerClientId || part.Slot != SelectedSlot || shownHeld ||
-                    (IsOwner && (part.Id != Design.Flashlight || !view || Piloting || Surveying ||
+                    (IsOwner && (!PrintedPart.Equipment(part.Id) || !view || Piloting || Surveying ||
                     Cursor.lockState != CursorLockMode.Locked))) continue;
                 if (!part.Dropped) shownHeld = true;
                 if (used == printViews.Count)
                     printViews.Add(new Presentation.PrintView(transform, GetComponent<Renderer>().sharedMaterial));
-                printViews[used++].Show(part.Id, part.Point, part.Dropped, view, LampOn);
+                printViews[used++].Show(part.Id, part.Point, part.Dropped, view, LampOn, refit ? refit.Prop(part.Id) : null);
             }
             for (; used < printViews.Count; used++) printViews[used].Show(Design.None, default, false);
         }
@@ -211,7 +211,13 @@ namespace BeyondTheLastStar.Networking
                 localSlot = (byte)next;
                 SelectRpc(localSlot);
             }
-            if (flashlight.WasPressedThisFrame()) ToggleLampRpc(Mathf.RoundToInt(pitch));
+            if (flashlight.WasPressedThisFrame())
+            {
+                if (Selected == Design.Flashlight) ToggleLampRpc(Mathf.RoundToInt(pitch));
+                else if (PrintedPart.Magazine(Selected) > 0) WeaponRpc(Selected, false, yaw, pitch);
+            }
+            if (reload.WasPressedThisFrame() && PrintedPart.Magazine(Selected) > 0 && CanUseDeck)
+                WeaponRpc(Selected, true, yaw, pitch);
             if (CanUseDeck && dropItem.WasPressedThisFrame() && Selected != Design.None) DropRpc(Selected);
         }
 
@@ -272,6 +278,7 @@ namespace BeyondTheLastStar.Networking
         public override void OnNetworkSpawn()
         {
             motor.Position = target = spawn = transform.position;
+            SetupFieldKit();
             targetRotation = transform.rotation;
             if (!IsOwner && !Application.isBatchMode && crewModel)
             {
@@ -313,6 +320,7 @@ namespace BeyondTheLastStar.Networking
 
             if (Vessel)
             {
+                reload = controls.AddAction("ReloadMagazine", binding: "<Keyboard>/r");
                 flashlight = controls.AddAction("Flashlight", binding: "<Mouse>/leftButton");
                 scroll = controls.AddAction("HotbarScroll", binding: "<Mouse>/scroll/y");
                 for (int i = 0; i < slotKeys.Length; i++)
@@ -351,6 +359,7 @@ namespace BeyondTheLastStar.Networking
                 Vessel.Survey.Inventory.Release(OwnerClientId);
                 Vessel.Release(OwnerClientId);
             }
+            CleanupFieldKit();
             if (avatar) Destroy(avatar.gameObject);
             if (beam) Destroy(beam.gameObject);
             controls?.Disable();
@@ -471,6 +480,7 @@ namespace BeyondTheLastStar.Networking
         // Resolve exactly one interaction. A loose item takes priority over the station beside it.
         private void Interact()
         {
+            if (duct.Value != 0 || (CanUseDeck && Port() >= 0)) { DuctRpc(); return; }
             int index = PickupIndex();
             if (Piloting) HelmRpc(false);
             else if (Phase != EvaPhase.Cabin)
@@ -602,7 +612,7 @@ namespace BeyondTheLastStar.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         public void CraftRpc(Design id)
         {
-            if (AtPress && Vessel.Grid.Machinery) Vessel.Survey.Print(id, OwnerClientId);
+            if (AtPress && Vessel.Grid.Machinery && Vessel.Survey.Print(id, OwnerClientId)) PrintCycleRpc();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -614,7 +624,7 @@ namespace BeyondTheLastStar.Networking
             else stock.Move(id, OwnerClientId, SurveyState.Vacant);
         }
 
-        private bool CanUseDeck => IsSpawned && Vessel && Vessel.Decks != null &&
+        private bool CanUseDeck => duct.Value == 0 && IsSpawned && Vessel && Vessel.Decks != null &&
             Phase == EvaPhase.Cabin && !Piloting && !Surveying;
 
         private static bool Reachable(Vector3 a, Vector3 b) =>
@@ -648,7 +658,7 @@ namespace BeyondTheLastStar.Networking
             for (int i = 0; i < parts.Count; i++)
             {
                 var item = parts[i];
-                if (!item.Dropped || (item.Id == Design.Flashlight && HasItem(item.Id)) || !Reachable(motor.Position, item.Point)) continue;
+                if (!item.Dropped || (PrintedPart.Equipment(item.Id) && HasItem(item.Id)) || !Reachable(motor.Position, item.Point)) continue;
                 float distance = (motor.Position - item.Point).sqrMagnitude;
                 if (distance >= best) continue;
                 best = distance;
@@ -669,7 +679,9 @@ namespace BeyondTheLastStar.Networking
         {
             get
             {
+                if (duct.Value != 0) return "VENT    /    W-S crawl    /    F at either end to exit";
                 if (!CanUseDeck) return null;
+                if (Port() >= 0) return "F    /    Enter service duct";
                 var s = Vessel.Survey;
                 int index = PickupIndex();
                 if (index >= 0) return "F   /   Pick up " + Blueprint.Get(s.Inventory.Parts[index].Id).Label;
@@ -790,6 +802,7 @@ namespace BeyondTheLastStar.Networking
         private void LateUpdate()
         {
             UpdateView();
+            PresentFieldKit();
             UpdateLamp();
             if (IsSpawned && Vessel && !Application.isBatchMode) ShowPrints();
             AnimateCrew();
@@ -813,7 +826,7 @@ namespace BeyondTheLastStar.Networking
             cameraBasis = Quaternion.RotateTowards(cameraBasis, basis, 210 * Time.deltaTime);
             // Tuck the view toward the capsule centre while rolling past a wall.
             float alignment = Mathf.Max(0, Vector3.Dot(cameraBasis * Vector3.up, basis * Vector3.up));
-            view.transform.SetPositionAndRotation(motor.Position + cameraBasis * new Vector3(0, 0.65f * alignment, 0),
+            view.transform.SetPositionAndRotation(motor.Position + cameraBasis * new Vector3(0, duct.Value == 0 ? .65f * alignment : 0, 0),
                 cameraBasis * Quaternion.Euler(pitch, yaw + carriedYaw, 0));
         }
 
@@ -945,9 +958,15 @@ namespace BeyondTheLastStar.Networking
             if (IsServer && Vessel && !issued)
             {
                 Vessel.Survey.Inventory.IssueLamp(OwnerClientId);
+                if (refit)
+                {
+                    Vessel.Survey.Inventory.Issue(OwnerClientId, Design.Sable);
+                    Vessel.Survey.Inventory.Issue(OwnerClientId, Design.Vesper);
+                }
                 issued = true;
             }
             var previous = motor.Position;
+            if (IsServer && refit) StepFieldKit();
             if (IsServer) frameTime = Time.fixedTimeAsDouble - Time.fixedDeltaTime;
             if (IsOwner)
             {
@@ -993,6 +1012,11 @@ namespace BeyondTheLastStar.Networking
             if (!IsOwner) yaw = input.Yaw;
             if (Vessel)
             {
+                if (duct.Value != 0)
+                {
+                    if (IsServer) Crawl(input.Move.y);
+                    return;
+                }
                 if (Piloting || Surveying)
                 {
                     motor.Position = Piloting ? Vessel.HelmSeat : Vessel.SurveySeat;

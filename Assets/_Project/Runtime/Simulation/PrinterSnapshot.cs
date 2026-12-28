@@ -4,7 +4,7 @@ using Unity.Netcode;
 
 namespace BeyondTheLastStar.Simulation
 {
-    // At most twelve prints and eight crew flashlights. Only occupied entries go over the wire.
+    // At most twelve prints and eight sets of equipment. Only occupied entries go over the wire.
     public struct PrinterSnapshot : INetworkSerializable
     {
         private FixedList4096Bytes<PrintedPart> parts;
@@ -34,6 +34,11 @@ namespace BeyondTheLastStar.Simulation
             {
                 var part = serializer.IsReader ? default : parts[i];
                 serializer.SerializeValue(ref part.Id);
+                if (PrintedPart.Magazine(part.Id) > 0)
+                {
+                    serializer.SerializeValue(ref part.Ammo);
+                    serializer.SerializeValue(ref part.Reserve);
+                }
                 serializer.SerializeValue(ref part.Dropped);
                 if (part.Dropped)
                 {

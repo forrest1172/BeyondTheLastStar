@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BeyondTheLastStar.Core.Survey
 {
     // Stable IDs in mining saves and network messages. Asset paths never come from peers.
-    public enum Design : byte { None, Seal, Capsule, Mount, Flashlight }
+    public enum Design : byte { None, Seal, Capsule, Mount, Flashlight, Sable, Vesper }
 
     public readonly struct Blueprint
     {
@@ -30,6 +30,7 @@ namespace BeyondTheLastStar.Core.Survey
 
         public static Blueprint Get(Design id)
         {
+            if (id == Design.Sable || id == Design.Vesper) return new Blueprint(id, "", id.ToString(), 0, "Crew equipment");
             if (id == Design.Flashlight) return new Blueprint(id, "", "Flashlight", 0, "Crew equipment");
             for (int i = 0; i < Library.Count; i++)
                 if (Library[i].Id == id) return Library[i];
@@ -41,16 +42,21 @@ namespace BeyondTheLastStar.Core.Survey
     {
         public Design Id;
         public ulong Carrier;
-        public byte Slot;
+        public byte Slot, Ammo, Reserve;
         public bool Dropped;
         public Vector3 Point;
         public bool Stored => !Dropped && Carrier == SurveyState.Vacant;
+
+        public static byte Magazine(Design id) => (byte)(id == Design.Sable ? 12 : id == Design.Vesper ? 24 : 0);
+        public static bool Equipment(Design id) => id is Design.Flashlight or Design.Sable or Design.Vesper;
 
         public PrintedPart(Design id, ulong carrier)
         {
             Id = id;
             Carrier = carrier;
             Slot = byte.MaxValue;
+            Ammo = Magazine(id);
+            Reserve = (byte)(Ammo * 2);
             Dropped = false;
             Point = default;
         }
@@ -141,23 +147,25 @@ namespace BeyondTheLastStar.Core.Survey
             return -1;
         }
 
-        public const int MaxItems = SurveyState.Deposit + 8;
+        public const int MaxItems = SurveyState.Deposit + 24;
 
         public bool Has(Design id, ulong owner) =>
             owner != SurveyState.Vacant && id != Design.None && Find(id, owner) >= 0;
 
         // Reissue a loose lamp after disconnects so repeated joins cannot grow the snapshot.
-        public void IssueLamp(ulong owner)
+        public void IssueLamp(ulong owner) => Issue(owner, Design.Flashlight);
+
+        public void Issue(ulong owner, Design id)
         {
-            if (owner == SurveyState.Vacant || Has(Design.Flashlight, owner)) return;
+            if (!PrintedPart.Equipment(id) || owner == SurveyState.Vacant || Has(id, owner)) return;
             int lamps = 0, loose = -1;
             for (int i = 0; i < parts.Count; i++)
             {
-                if (parts[i].Id != Design.Flashlight) continue;
+                if (parts[i].Id != id) continue;
                 lamps++;
                 if (parts[i].Dropped) loose = i;
             }
-            var lamp = new PrintedPart(Design.Flashlight, owner) { Slot = Destination(owner, Design.Flashlight) };
+            var lamp = new PrintedPart(id, owner) { Slot = Destination(owner, id) };
             if (lamps < 8) parts.Add(lamp);
             else if (loose >= 0) parts[loose] = lamp;
         }
@@ -168,7 +176,7 @@ namespace BeyondTheLastStar.Core.Survey
             for (int i = parts.Count - 1; i >= 0; i--)
             {
                 if (parts[i].Carrier != owner) continue;
-                if (parts[i].Id == Design.Flashlight) parts.RemoveAt(i);
+                if (PrintedPart.Equipment(parts[i].Id)) parts.RemoveAt(i);
                 else parts[i] = new PrintedPart(parts[i].Id, SurveyState.Vacant);
             }
         }
@@ -184,7 +192,7 @@ namespace BeyondTheLastStar.Core.Survey
         public bool Move(Design id, ulong from, ulong to)
         {
             int index = Find(id, from);
-            if (id == Design.None || index < 0 || id == Design.Flashlight || from == to) return false;
+            if (id == Design.None || index < 0 || PrintedPart.Equipment(id) || from == to) return false;
             parts[index] = new PrintedPart(id, to) { Slot = Destination(to, id) };
             return true;
         }
@@ -198,16 +206,43 @@ namespace BeyondTheLastStar.Core.Survey
                 index = parts.FindIndex(p => p.Carrier == owner && p.Id == id && p.Slot == slot);
             }
             if (id == Design.None || owner == SurveyState.Vacant || index < 0) return false;
-            parts[index] = new PrintedPart(parts[index].Id, SurveyState.Vacant) { Dropped = true, Point = point };
+            var part = parts[index];
+            part.Carrier = SurveyState.Vacant;
+            part.Dropped = true;
+            part.Point = point;
+            parts[index] = part;
             return true;
         }
 
         public bool Pickup(ulong owner, int index)
         {
             if (owner == SurveyState.Vacant || (uint)index >= parts.Count ||
-                !parts[index].Dropped || (parts[index].Id == Design.Flashlight && Has(Design.Flashlight, owner))) return false;
+                !parts[index].Dropped || (PrintedPart.Equipment(parts[index].Id) && Has(parts[index].Id, owner))) return false;
             var id = parts[index].Id;
-            parts[index] = new PrintedPart(id, owner) { Slot = Destination(owner, id) };
+            var part = parts[index];
+            part.Slot = Destination(owner, id);
+            part.Carrier = owner;
+            part.Dropped = false;
+            parts[index] = part;
+            return true;
+        }
+
+        public bool UseWeapon(ulong owner, Design id, bool reload)
+        {
+            int i = Find(id, owner);
+            int capacity = PrintedPart.Magazine(id);
+            if (owner == SurveyState.Vacant || i < 0 || capacity == 0) return false;
+            var part = parts[i];
+            if (reload)
+            {
+                int n = System.Math.Min(capacity - part.Ammo, (int)part.Reserve);
+                if (n <= 0) return false;
+                part.Ammo += (byte)n;
+                part.Reserve -= (byte)n;
+            }
+            else if (part.Ammo > 0) part.Ammo--;
+            else return false;
+            parts[i] = part;
             return true;
         }
 

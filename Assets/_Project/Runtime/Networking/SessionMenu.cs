@@ -10,7 +10,7 @@ namespace BeyondTheLastStar.Networking
     public sealed partial class SessionMenu : MonoBehaviour
     {
         private RectTransform panel, roster;
-        private Text rosterHint;
+        private Text rosterHint, classLabel, kitStatus, crosshair;
         private readonly Text[] dutyLabels = new Text[8];
         private readonly System.Collections.Generic.List<CrewPlayer> members = new(8);
         private CrewPlayer localCrew;
@@ -20,7 +20,9 @@ namespace BeyondTheLastStar.Networking
             roster = Box(panel, "Crew roster", 0, 320, 394);
             roster.anchoredPosition = new Vector2(354, 0);
             roster.GetComponent<Image>().color = panel.GetComponent<Image>().color;
-            Label(roster, "CREW   /   DUTIES", 169, 19);
+            var cycle = Button(roster, "Uniform", 169, () => localCrew?.NextStyle());
+            ((RectTransform)cycle.transform).sizeDelta = new Vector2(292,34);
+            classLabel = cycle.GetComponentInChildren<Text>();
             rosterHint = Label(roster, "", 138, 14);
             for (int i = 0; i < dutyLabels.Length; i++)
             {
@@ -48,6 +50,7 @@ namespace BeyondTheLastStar.Networking
             panel.anchoredPosition = crew ? new Vector2(-168, 0) : Vector2.zero;
             if (!crew || !panel.gameObject.activeSelf) return;
 
+            classLabel.text = crew.StyleLabel;
             members.Clear();
             foreach (var obj in crew.NetworkManager.SpawnManager.SpawnedObjectsList)
                 if (obj.IsPlayerObject && obj.TryGetComponent<CrewPlayer>(out var member))
@@ -173,6 +176,12 @@ namespace BeyondTheLastStar.Networking
             if (vessel)
             {
                 BuildPack(canvas.transform);
+                crosshair = Label(canvas.transform, "+", 0, 16);
+                crosshair.gameObject.AddComponent<Shadow>();
+                kitStatus = Label(canvas.transform, "", 122, 14);
+                kitStatus.rectTransform.anchorMin = kitStatus.rectTransform.anchorMax = new Vector2(.5f,0);
+                kitStatus.rectTransform.sizeDelta = new Vector2(700,24);
+                kitStatus.gameObject.AddComponent<Shadow>();
                 seedText = vessel.SystemData.Seed.ToString();
                 seedBox = Box(panel, "Host seed", -222, 312, 38).gameObject;
                 seedBox.AddComponent<Selectable>().targetGraphic = seedBox.GetComponent<Image>();
@@ -250,6 +259,8 @@ namespace BeyondTheLastStar.Networking
             bool aboard = !panel.gameObject.activeSelf && !surveyOpen;
             if (vessel) ShowPack(aboard ? crew : null);
             bool playing = aboard && !(crew && crew.PackOpen);
+            if (crosshair) crosshair.gameObject.SetActive(playing && crew && crew.Aiming);
+            if (kitStatus) kitStatus.text = playing && crew ? crew.KitStatus : "";
             gravityHint.gameObject.SetActive(playing);
             bool outside = playing && crew && crew.Phase != Simulation.EvaPhase.Cabin;
             bool alert = outside || (playing && crew && vessel && vessel.Fault && vessel.AtRegulator(player.transform.position));

@@ -1,5 +1,9 @@
 # Beyond the Last Star
 
+## Crew playtest
+
+Launch Kestrel XVI. See [FriendsRun](FriendsRun.md) for controls and the first cooperative route. Each player gets Beacon, Sable and Vesper. Nonlethal shield damage provides feedback for training while the broader combat direction remains open. Uniform selection provides passive bonuses and does not transfer captain permissions. The host retains Pip control. F selects a nearby vent when in reach. Vent routes connect a port to a reachable neighbor. The crew can reverse along the route.
+
 A first-person survival RPG for one to eight explorers. The crew lives aboard a pilotable ship and follows the Origin Signal across a persistent, procedurally generated galaxy.
 
 ## An expedition

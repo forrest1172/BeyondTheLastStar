@@ -8,6 +8,8 @@ namespace BeyondTheLastStar.Presentation
         private readonly MeshFilter filter;
         private readonly MeshRenderer renderer;
         private Design current;
+        private GameObject model, source;
+        private Vector3 originalScale;
         private Transform lamp;
         private Renderer lens;
         private readonly MaterialPropertyBlock colors = new();
@@ -51,8 +53,35 @@ namespace BeyondTheLastStar.Presentation
             renderer.sharedMaterial = material;
         }
 
-        public void Show(Design id, Vector3 point, bool dropped, Camera view = null, bool lit = false)
+        public void Show(Design id, Vector3 point, bool dropped, Camera view = null, bool lit = false, GameObject prefab = null)
         {
+            if (model && source != prefab) model.SetActive(false);
+            if (prefab)
+            {
+                if (source != prefab)
+                {
+                    if (model) Object.Destroy(model);
+                    source = prefab;
+                    model = Object.Instantiate(prefab, filter.transform.parent);
+                    originalScale = model.transform.localScale;
+                    foreach (var light in model.GetComponentsInChildren<Light>(true)) light.enabled = false;
+                    foreach (var col in model.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+                }
+                if (!model.activeSelf) model.SetActive(true);
+                renderer.enabled = false;
+                var pose = model.transform;
+                bool rifle = id == Design.Vesper && view && !dropped;
+                pose.localScale = originalScale * (rifle ? .72f : 1f);
+                if (dropped) pose.SetPositionAndRotation(point, Quaternion.Euler(0,55,90));
+                else if (view) pose.SetPositionAndRotation(view.transform.TransformPoint(.2f,rifle ? -.23f : -.18f,.36f),
+                    view.transform.rotation * Quaternion.Euler(-4,-7,0));
+                else
+                {
+                    pose.localPosition = new Vector3(.28f,.17f,.35f);
+                    pose.localRotation = Quaternion.identity;
+                }
+                return;
+            }
             bool torch = id == Design.Flashlight;
             renderer.enabled = !torch && id != Design.None;
             if (torch && !lamp) BuildLamp();

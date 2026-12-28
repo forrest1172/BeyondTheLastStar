@@ -15,6 +15,12 @@ namespace BeyondTheLastStar.Networking
     public sealed class NetworkTest : MonoBehaviour
     {
         [SerializeField] private GameObject playerPrefab;
+        [SerializeField] private GameObject kit, sable, vesper, beacon, pip;
+        public GameObject CrewModel => kit;
+        public GameObject Drone => pip;
+        public GameObject Prop(Design id) => id == Design.Sable ? sable : id == Design.Vesper ? vesper :
+            id == Design.Flashlight ? beacon : null;
+
         private const int Capacity = 8;
         private readonly Dictionary<ulong, int> slots = new();
         private NetworkManager manager;
@@ -37,11 +43,13 @@ namespace BeyondTheLastStar.Networking
             bridge = FindAnyObjectByType<Simulation.KestrelBridge>();
             var root = new GameObject("Session");
             transport = root.AddComponent<UnityTransport>();
+            // Leave room for bursts from seven crew while the host loads assets.
+            if (kit) transport.MaxPacketQueueSize = 512;
             manager = root.AddComponent<NetworkManager>();
             manager.NetworkConfig = new NetworkConfig
             {
                 NetworkTransport = transport,
-                ProtocolVersion = (ushort)(bridge ? 77 : aboard ? (vessel.FourDeck ? 74 : 75) : 76),
+                ProtocolVersion = (ushort)(bridge ? (kit ? 82 : 81) : aboard ? (vessel.FourDeck ? 78 : 79) : 80),
                 PlayerPrefab = playerPrefab,
                 EnableSceneManagement = false,
                 ConnectionApproval = true

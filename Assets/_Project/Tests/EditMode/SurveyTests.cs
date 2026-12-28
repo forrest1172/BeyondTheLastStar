@@ -69,6 +69,25 @@ namespace BeyondTheLastStar.Tests
             Assert.AreEqual(Design.Flashlight, stock.At(0, 35, out _));
         }
 
+        [Test]
+        public void MagazineSurvivesDropAndTransfer()
+        {
+            var items = new PrintInventory();
+            items.Issue(0, Design.Sable);
+            items.Issue(0, Design.Sable);
+            Assert.AreEqual(1, items.Parts.Count);
+            Assert.IsFalse(items.UseWeapon(1, Design.Sable, false));
+            for (int i = 0; i < 12; i++) Assert.IsTrue(items.UseWeapon(0, Design.Sable, false));
+            Assert.IsFalse(items.UseWeapon(0, Design.Sable, false));
+            Assert.IsTrue(items.Drop(0, Vector3.one, Design.Sable));
+            Assert.IsTrue(items.Pickup(1, 0));
+            Assert.IsFalse(items.UseWeapon(1, Design.Sable, false));
+            Assert.IsTrue(items.UseWeapon(1, Design.Sable, true));
+            Assert.AreEqual(12, items.Parts[0].Ammo);
+            Assert.AreEqual(12, items.Parts[0].Reserve);
+            Assert.AreEqual(0, items.Spent);
+        }
+
         private static SurveyFix Fix(float range = 65, float angle = 0, float speed = 0) =>
             new(Quaternion.Euler(0, angle, 0) * Vector3.forward * range, speed);
 

@@ -1,5 +1,9 @@
 # Roadmap
 
+## First crew build
+
+Use [the friends run](FriendsRun.md) on Kestrel XVI before continuing Phase 3 survival. The production scene supersedes the older FourDeckTest and KestrelTest launch instructions below. Keep both as regression fixtures. Verify remote joins, class and equipment state, door and lift use, vents, Forge, Pip and blackout performance. Phase 3O now has a limited Command deck follow/hold prototype. Station dispatch, lift use and remote orders remain open.
+
 Complete one measurable milestone at a time. Use placeholder geometry and defer speculative features and abstractions. Record decisions and open issues, verify compilation, run relevant tests and checkpoint each completed milestone locally.
 
 | Stage | Exit check |

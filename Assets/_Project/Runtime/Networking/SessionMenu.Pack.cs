@@ -91,6 +91,8 @@ namespace BeyondTheLastStar.Networking
                 string title = id switch
                 {
                     Design.Flashlight => lit ? "Light ON" : "Light",
+                    Design.Sable => "Sable",
+                    Design.Vesper => "Vesper",
                     Design.Seal => "Seal",
                     Design.Capsule => "Capsule",
                     Design.Mount => "Mount",
