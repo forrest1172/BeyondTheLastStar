@@ -52,7 +52,7 @@ namespace BeyondTheLastStar.Simulation
             {
                 if (leaf.TryGetComponent<Collider>(out var collider)) collider.enabled = false;
                 var bounds = leaf.GetComponent<Renderer>().bounds;
-                leaf.position += Vector3.right * (X + offset - bounds.center.x);
+                leaf.position += (KestrelBridge.LiftRotation * Vector3.right) * (X + offset - KestrelBridge.InLiftFrame(bounds.center).x);
                 return leaf.localPosition;
             }
 
@@ -60,7 +60,7 @@ namespace BeyondTheLastStar.Simulation
             {
                 barrier.enabled = aperture < 1;
                 // Imported transforms have rotated/scaled parents. Travel is measured in ship metres.
-                var delta = Vector3.right * (travel * aperture);
+                var delta = KestrelBridge.LiftRotation * Vector3.right * (travel * aperture);
                 left.position = left.parent.TransformPoint(leftShut) - delta;
                 right.position = right.parent.TransformPoint(rightShut) + delta;
             }
@@ -68,6 +68,15 @@ namespace BeyondTheLastStar.Simulation
 
         public KestrelLift(Transform root)
         {
+            KestrelBridge.ConfigureLift();
+            if (KestrelBridge.SideEntry)
+            {
+                var frame = new GameObject("Lift coordinates").transform;
+                frame.SetParent(root, false);
+                frame.localPosition = KestrelBridge.LiftOrigin;
+                frame.localRotation = KestrelBridge.LiftRotation;
+                root = frame;
+            }
             car = new GameObject("Lift car frame").transform;
             car.SetParent(root,false);
             var model = GameObject.Find("Kestrel_Car").transform;
@@ -110,11 +119,13 @@ namespace BeyondTheLastStar.Simulation
             received = false;
         }
 
-        public bool Inside(Vector3 p) => Mathf.Abs(p.x-X) < 1.43f && p.z >= 8.36f &&
+        public bool Inside(Vector3 point) => InCabin(KestrelBridge.InLiftFrame(point));
+        private bool InCabin(Vector3 p) => Mathf.Abs(p.x-X) < 1.43f && p.z >= 8.36f &&
             p.z < 10.85f && p.y > Height && p.y < Height + 3.1f;
 
         public static int LandingAt(Vector3 p)
         {
+            p = KestrelBridge.InLiftFrame(p);
             int deck = Mathf.RoundToInt((1.13f-p.y)/5);
             return (uint)deck < 4 && Mathf.Abs(p.y + 5*deck - 1.13f) < 1.15f &&
                 Mathf.Abs(p.x-X) < 1.18f && p.z > 5.8f && p.z < 7.6f ? deck : -1;
@@ -132,7 +143,7 @@ namespace BeyondTheLastStar.Simulation
             foreach (var client in net.ConnectedClientsList)
             {
                 if (!client.PlayerObject) continue;
-                var p = client.PlayerObject.transform.position;
+                var p = KestrelBridge.InLiftFrame(client.PlayerObject.transform.position);
                 if (Mathf.Abs(p.x-X) < 1.6f && Mathf.Abs(p.y-Height-1.55f) < 1.7f &&
                     p.z > 7.05f && p.z < 8.36f) blocked = true;
             }

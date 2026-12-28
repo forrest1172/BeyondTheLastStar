@@ -20,8 +20,16 @@ namespace BeyondTheLastStar.Simulation
         public static Vector3 Spawn(int slot) =>
             new(slot % 2 == 0 ? -.62f : .62f, 1.16f, 25f - 1.4f * (slot / 2));
 
-        public static Vector3 Landing(int deck) => new(-14.91f, 1.16f - 5 * deck, 6);
-        private static Vector3 LiftPanel(int deck) => Landing(deck) + new Vector3(1.86f,.36f,1.26f);
+        // Keep the legacy landing frame for ships without the recessed Flight deck.
+        internal static bool SideEntry { get; private set; }
+        internal static Quaternion LiftRotation => SideEntry ? Quaternion.Euler(0,-90,0) : Quaternion.identity;
+        internal static Vector3 LiftOrigin => SideEntry
+            ? new Vector3(-17.25f,0,9.45f) - LiftRotation * new Vector3(-14.91f,0,9.45f)
+            : Vector3.zero;
+        internal static Vector3 InLiftFrame(Vector3 p) => Quaternion.Inverse(LiftRotation) * (p - LiftOrigin);
+        internal static void ConfigureLift() => SideEntry = GameObject.Find("Flight_XVI_Recess") != null;
+        public static Vector3 Landing(int deck) => LiftOrigin + LiftRotation * new Vector3(-14.91f, 1.16f - 5 * deck, 6);
+        private static Vector3 LiftPanel(int deck) => Landing(deck) + LiftRotation * new Vector3(1.86f,.36f,1.26f);
 
         public Transform Navigation { get; private set; }
         public Transform Power { get; private set; }
@@ -80,7 +88,8 @@ namespace BeyondTheLastStar.Simulation
         public void Initialize()
         {
             Hull = GameObject.Find("Kestrel").transform;
-            SecurityRack();
+            ConfigureLift();
+            if (!SideEntry || !GameObject.Find("Command_Security_Rack")) SecurityRack();
             Navigation = Station("NAVIGATION", 0, -4.5f, 42.25f);
             // Inside D17 Workshop and D21 Reactor, facing forward from the entrance walls.
             Printer = Station("3D PRINTER", 1, 12.6f, 16.81f);
@@ -98,7 +107,7 @@ namespace BeyondTheLastStar.Simulation
             DoorView.Panel(transform, alloy, BridgePanel, 0, lettering, alloy).rotation = Quaternion.Euler(0,-90,0);
             for (int deck = 0; deck < 4; deck++)
             {
-                DoorView.Panel(transform, alloy, LiftPanel(deck), deck, lettering, alloy, true).rotation = Quaternion.Euler(0,90,0);
+                DoorView.Panel(transform, alloy, LiftPanel(deck), deck, lettering, alloy, true).rotation = LiftRotation * Quaternion.Euler(0,90,0);
             }
 
             foreach (var button in Hull.GetComponentsInChildren<Renderer>())
@@ -123,7 +132,7 @@ namespace BeyondTheLastStar.Simulation
         public static int LiftAt(Vector3 p)
         {
             for (int i = 0; i < 4; i++)
-                if (p.z < LiftPanel(i).z && Vector3.Distance(p, LiftPanel(i)) < 1.85f) return i;
+                if (Vector3.Dot(p - LiftPanel(i), LiftRotation * Vector3.forward) < 0 && Vector3.Distance(p, LiftPanel(i)) < 1.85f) return i;
             return -1;
         }
 
